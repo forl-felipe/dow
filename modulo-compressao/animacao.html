@@ -359,7 +359,7 @@ function renderWorld(t){
         if(t<tb)continue;
         const x=x0+90*(t-tb);
         if(x<1652){P(x,yb);continue;}
-        const th=tb+(1652-x0)/90, dest=flapLab(th+.22)?'L':'P';
+        const th=tb+(1652-x0)/90, dest=(m%2)?'L':'P'; // divisão simultânea: cada incremento se reparte entre prensa e laboratório
         const d=(t-th)*250;
         if(d<LEN[dest]){onRoute(dest,d,(m-2)*2,0);continue;}
         if(dest==='L')continue;
@@ -378,8 +378,8 @@ function renderWorld(t){
   // cortador secundário
   W.cut2.setAttribute('transform',`translate(${f1(cutter2X(t))},680)`);
   // flap
-  const fa=flapAng(t), ang=lerp(-32,32,fa)*Math.PI/180;
-  W.flap.setAttribute('x2',f1(1690+Math.sin(ang)*42*-1));W.flap.setAttribute('y2',f1(905+Math.cos(ang)*42));
+  // divisor fixo (lâmina central) separando o fluxo nas duas pernas
+  W.flap.setAttribute('x2','1690');W.flap.setAttribute('y2','872');
   // mini prensa
   const mp=mod(t,1.0), py=mp<.35?sm(mp/.35)*50:(mp<.5?50:50-sm((mp-.5)/.3)*50);
   W.miniPist.setAttribute('transform',`translate(0,${f1(py)})`);
@@ -666,7 +666,7 @@ const STEPS=[
   {a:9.4,b:15.1,n:'01',t:'Amostrador primário corta-fluxo',d:'Atravessa todo o fluxo da correia em intervalos regulares e retira um incremento representativo.'},
   {a:15.4,b:21.1,n:'02',t:'Amostrador secundário',d:'Reduz o incremento primário à massa do ensaio. O excedente retorna ao processo.'},
   {a:21.4,b:26.7,n:'03',t:'Correia de amostra',d:'Conduz a amostra reduzida até o desviador.'},
-  {a:27.0,b:32.7,n:'04',t:'Bypass desviador',d:'Direciona a amostra: parte para a prensa de compressão, parte para os baldes do laboratório.'},
+  {a:27.0,b:32.7,n:'04',t:'Bypass desviador',d:'Divide a amostra ao mesmo tempo: uma parte segue para a prensa de compressão e a outra para os baldes do laboratório.'},
   {a:33.0,b:38.6,n:'05',t:'Peneirador circular',d:'Separa a faixa granulométrica de pelotas que segue para o ensaio. O restante vai para a caçamba.'},
   {a:40.0,b:64.0,n:'06',t:'Prensa elétrica de compressão',d:'Comprime cada pelota até a ruptura e registra a força máxima suportada.'},
   {a:64.2,b:71.0,n:'07',t:'Resultado online',d:'Média, distribuição e fração abaixo de 200 kgf disponíveis em tempo real para a operação.'},
