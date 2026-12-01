@@ -47,7 +47,8 @@ const C={azul:'#00335A',medio:'#004070',titulo:'#003B6C',prof:'#002643',amarelo:
   claro:'#59C6F2',laranja:'#F37021',cinza:'#B5BEC4',acinz:'#61889B',aco:'#9AAAB6',acoE:'#5E6E7A',
   correia:'#2B3640',fundo:'#F3F5F7',linha:'#DDE3E8',texto:'#1D2B36'};
 
-const TOTAL=78;
+const TOTAL=80, HOLD_AT=3.5, HOLD=2;
+const mapT=t=>t<HOLD_AT?t:(t<HOLD_AT+HOLD?HOLD_AT:t-HOLD);
 const svg=document.getElementById('svg');
 
 /* ====================================================================
@@ -699,7 +700,8 @@ el('rect',{width:1920,height:1080,fill:C.azul},gTitle);
 el('rect',{width:1920,height:1080,fill:'url(#grid)',opacity:.0},gTitle);
 el('image',{href:'logo-branca.svg',x:130,y:120,width:280,height:61},gTitle);
 const tA=el('g',null,gTitle);
-el('rect',{x:130,y:430,width:120,height:8,fill:C.amarelo},tA);
+el('rect',{x:130,y:356,width:230,height:58,rx:29,fill:C.amarelo},tA);
+tx(tA,245,397,'USINA 4',{'font-size':32,'font-weight':800,fill:C.azul,'text-anchor':'middle','letter-spacing':3});
 tx(tA,130,540,'Módulo de Compressão Online',{'font-size':92,'font-weight':800,fill:'#fff','letter-spacing':-1});
 tx(tA,130,610,'Ensaio de resistência à compressão de pelotas queimadas, direto na linha',{'font-size':34,fill:'#CFE3F1','font-weight':400});
 const tB=el('g',null,gTitle);
@@ -738,7 +740,8 @@ el('rect',{width:1920,height:1080,fill:C.azul},gEnd);
 el('image',{href:'logo-branca.svg',x:760,y:300,width:400,height:88},gEnd);
 el('rect',{x:900,y:470,width:120,height:8,fill:C.amarelo},gEnd);
 tx(gEnd,960,580,'Módulo de Compressão Online',{'font-size':76,'font-weight':800,fill:'#fff','text-anchor':'middle'});
-tx(gEnd,960,650,'Da correia ao resultado, em linha.',{'font-size':34,fill:'#CFE3F1','text-anchor':'middle'});
+el('rect',{x:830,y:630,width:260,height:66,rx:33,fill:C.amarelo},gEnd);
+tx(gEnd,960,676,'USINA 4',{'font-size':36,'font-weight':800,fill:C.azul,'text-anchor':'middle','letter-spacing':3});
 
 [gTags,gRes,gCards,logoCorner,gProg,gEnd,gTitle].forEach(e=>gHud.appendChild(e));
 
@@ -755,7 +758,8 @@ function cam(t){for(let i=0;i<CAM.length-1;i++){const a=CAM[i],b=CAM[i+1];if(t<=
 /* ====================================================================
    Render principal
    ==================================================================== */
-function render(t){
+function render(tIn){
+  const t=mapT(tIn);
   const [cx,cy,z]=cam(t);
   gWorld.setAttribute('transform',`translate(${f1(960-cx*z)},${f1(540-cy*z)}) scale(${z.toFixed(4)})`);
   const detOp=t<38.9?0:(t<39.9?ease(seg(t,38.9,39.9)):(t<70.6?1:1-ease(seg(t,70.6,71.4))));
