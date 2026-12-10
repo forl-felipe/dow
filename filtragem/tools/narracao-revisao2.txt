@@ -1,0 +1,5 @@
+02|A bomba elétrica recalca essa água quente de volta para o topo da torre. No processo tradicional, a água apenas recircula.
+03|Na torre, a água perde de cinco a sete graus e volta para a bomba de vácuo. É um circuito fechado: as perdas são compensadas pela água de reposição, adicionada aqui embaixo, antes da alimentação da bomba de vácuo.
+06|Essa água aquecida forma um novo fluxo, com duas aplicações: aquecimento por diluição e aquecimento por aspersão.
+07|A primeira é o aquecimento por diluição: a água quente entra no mangote abaixo da caixa, com um medidor de vazão. Nesse momento, o foco é a vazão, porque a densidade da polpa é mais importante que a temperatura.
+08|A segunda é o aquecimento por aspersão: um barrilete de água quente passa sobre os Filtros oito, nove e dez, e alimenta sprays que aplicam a água diretamente sobre os discos.
