@@ -317,6 +317,15 @@ const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
   const vo = add(new THREE.CylinderGeometry(0.4, 0.4, 0.32, 32), mat.hot, ex + 0.35, 0.75, ez); vo.rotation.x = Math.PI / 2;
   rod([ex + 0.75, 0.62, ez], [ex + 1.4, 0.62, ez], 0.12, mat.steelD);   // sucção
   anchors.hotPump = [ex, 1.15, ez];
+  // água aquecida na bomba de vácuo (+10 a 15 °C) → sucção da bomba elétrica
+  A.VH = [[vx + 1.15, 1.03, vz], [vx + 1.6, 1.03, vz], [vx + 1.6, 0.62, vz], [vx + 1.6, 0.62, 3.45], [ex + 1.7, 0.62, 3.45], [ex + 1.7, 0.62, ez], [ex + 1.4, 0.62, ez]];
+  pipe(A.VH, 0.12, mat.hot, false);
+  anchors.vh = [ex - 1.2, 0.62, 3.45];
+  // água de reposição (complementação) antes da alimentação da bomba de vácuo
+  A.MK = [[-10.4, 0.35, 5.4], [-10.4, 1.95, 5.4], [-10.4, 1.95, 3.05]];
+  pipe(A.MK, 0.09, M({ color: '#1FA7B8', metalness: .25, roughness: .35 }), false);
+  box(0.24, 0.24, 0.24, M({ color: '#1FA7B8', metalness: .25, roughness: .35 }), -10.4, 1.95, 4.4);
+  anchors.mk = [-10.4, 1.4, 5.4];
 })();
 
 /* ---------- circuito de água quente (vermelho) ---------- */
@@ -419,7 +428,7 @@ function pill(anchor, dx, dy, text, bg, fg = '#fff', fs = 19) {
 function legend() {
   let x = 640; const y = 1046;
   sel('rect', { x: 600, y: 1018, width: 1300, height: 56, rx: 28, fill: '#FFFFFF', opacity: .9 });
-  [['Água quente', C.quente], ['Água fria', C.fria], ['Água quente → mangote da caixa', C.roxo], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
+  [['Água quente', C.quente], ['Água fria', C.fria], ['Mangote da caixa', C.roxo], ['Reposição', '#1FA7B8'], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
     sel('line', { x1: x, y1: y, x2: x + 36, y2: y, stroke: c, 'stroke-width': 9, 'stroke-linecap': 'round' });
     const tt = sel('text', { x: x + 48, y: y + 6, 'font-size': 18, 'font-weight': 600, fill: '#003B6C' }); tt.textContent = t; x += 48 + tt.getComputedTextLength() + 34;
   });
@@ -427,7 +436,7 @@ function legend() {
 }
 if (!ANIM) document.fonts.ready.then(() => {
   renderer.render(scene, camera);
-  pill(anchors.tower, -70, -60, 'Torre de resfriamento', C.azul);
+  pill(anchors.tower, -70, -60, 'Torre de resfriamento (−5 a 7 °C)', C.azul);
   pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
   pill(anchors.dil, 170, 25, 'Água quente → mangote abaixo da caixa', C.roxo, '#fff', 17);
@@ -441,8 +450,9 @@ if (!ANIM) document.fonts.ready.then(() => {
   pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
   pill(anchors.header, -80, 60, 'Água quente → sprays (aspersão) dos 3 filtros', C.quente, '#fff', 17);
   pill(anchors.hotRiser, 130, -10, 'Recalque de água quente', C.quente, '#fff', 17);
-  pill(anchors.vacPump, -60, 90, 'Bomba de vácuo', C.azul);
-  pill(anchors.hotPump, 30, 95, 'Bomba elétrica (água quente)', C.azul);
+  pill(anchors.vacPump, -40, 40, 'Bomba de vácuo (+10 a 15 °C)', C.azul);
+  pill(anchors.mk, -40, 110, 'Água de reposição', '#1FA7B8', '#fff', 17);
+  pill(anchors.hotPump, 30, 95, 'Bomba elétrica (recalque)', C.azul);
   // detalhe ampliado do Filtro 9 (instrumentação)
   const IX = 1352, IY = 600, IW = 540, IH = 380;
   const cam2 = new THREE.PerspectiveCamera(30, IW / IH, 0.3, 200);
