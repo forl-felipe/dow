@@ -265,7 +265,9 @@ const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
   anchors.box = [x + 3.3, yb + BOX.h + 0.1, z];
   // polpa: caixa → barrilete de polpa → tanques dos 3 filtros
   const PY = L2 - 0.88, PZ = 1.0; A.PY = PY; A.PZ = PZ; A.yb = yb;
-  pipe([[x, yb - 0.7, z], [x, PY, PZ]], 0.13, mat.pulpP, false);
+  rod([x, yb - 0.7, z], [x, PY + 0.12, PZ], 0.15, M({ color: '#1d2226', roughness: .7, metalness: .05 }), 24);   // mangote de saída da caixa
+  [yb - 0.75, PY + 0.15].forEach(y => rod([x, y - 0.04, z], [x, y + 0.04, z], 0.19, mat.steelD, 24));
+  anchors.boxHose = [x, L2 - 0.3, z + 0.15];
   pipe([[FX[0] + 2.15, PY, PZ], [FX[2] + 2.15, PY, PZ]], 0.12, mat.pulpP);
   FX.forEach(cx => { pipe([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.1, mat.pulpP, false);
     box(0.3, 0.24, 0.3, mat.pulpP, cx + 2.15, L1 + 3.35, PZ); rod([cx + 2.15, L1 + 3.47, PZ], [cx + 2.15, L1 + 3.75, PZ], 0.03, mat.steelD); rod([cx + 1.92, L1 + 3.75, PZ], [cx + 2.38, L1 + 3.75, PZ], 0.045, mat.steelD); });
@@ -322,26 +324,13 @@ const RX = -4.0, RZ = 2.8, HY = L1 + 3.85, TY = 15.4;
 // recalque principal: bomba elétrica → sobe → entra no topo da torre
 pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, TY, RZ], [TOWER.x, TY, RZ], [TOWER.x, TY, TOWER.z + 1.42]], 0.15, mat.hot);
 add(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 24), mat.steelD, TOWER.x, TY, TOWER.z + 1.45).rotation.x = Math.PI / 2;
-// ===== PROPOSTA: derivação → barrilete → válvula + mangote em cada filtro + sprays =====
+// ===== PROPOSTA: derivação → barrilete → sprays (aspersão) sobre os 3 filtros =====
 ROOT = gProp;
-const VALVE_Y = L1 + 3.1;
 pipe([[RX, HY, RZ], [RX, HY, FZ]], 0.1, mat.hot, false);
-pipe([[FX[0] - 2.55, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.09, mat.hot);
-box(0.3, 0.3, 0.3, mat.hot, RX, HY, 1.6); rod([RX, HY + 0.15, 1.6], [RX, HY + 0.45, 1.6], 0.03, mat.steelD); rod([RX - 0.25, HY + 0.45, 1.6], [RX + 0.25, HY + 0.45, 1.6], 0.045, mat.steelD);
-const matHose = M({ color: '#1d2226', roughness: .7, metalness: .05 });
-A.sprays = []; A.hose = [];
+pipe([[FX[0] - 2.2, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.09, mat.hot);
+box(0.3, 0.3, 0.3, mat.hot, RX, HY, 1.6); rod([RX, HY, 1.75], [RX, HY, 2.05], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, RX, HY, 2.07);
+A.sprays = [];
 FX.forEach((cx, i) => {
-  // alimentação de água quente do filtro: descida + válvula de controle + mangote até o tanque
-  const fx = cx - 2.2;
-  pipe([[fx, HY, FZ], [fx, VALVE_Y - 0.12, FZ]], 0.075, mat.hot, false);
-  box(0.3, 0.26, 0.3, mat.hot, fx, VALVE_Y, FZ);
-  rod([fx - 0.2, VALVE_Y, FZ], [fx + 0.2, VALVE_Y, FZ], 0.13, mat.steelD, 16); // flanges da válvula
-  rod([fx, VALVE_Y, FZ + 0.15], [fx, VALVE_Y, FZ + 0.45], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, fx, VALVE_Y, FZ + 0.47);
-  const hc = new THREE.CatmullRomCurve3([[fx, VALVE_Y - 0.14, FZ], [fx, VALVE_Y - 0.45, FZ + 0.15], [fx + 0.05, VALVE_Y - 0.75, FZ + 0.85], [fx + 0.2, L1 + 1.95, FZ + 1.2]].map(p => new THREE.Vector3(...p)));
-  add(new THREE.TubeGeometry(hc, 40, 0.085, 14, false), matHose);
-  add(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16), mat.steelD, fx, VALVE_Y - 0.15, FZ);
-  A.hose.push(hc.getPoints(24).map(v => [v.x, v.y, v.z]));
-  // sprays (aspersão) sobre os discos
   const sp = { cones: [], drops: [] }; A.sprays.push(sp);
   for (let k = 0; k < 9; k++) {
     const x = cx - 1.75 + k * 0.44;
@@ -352,30 +341,24 @@ FX.forEach((cx, i) => {
       const m = add(new THREE.SphereGeometry(0.022 + rnd(id + 2) * 0.02, 8, 6), mat.drop, x + Math.cos(a) * r * .7, HY - 0.4 - t * 0.66, FZ + Math.sin(a) * r, ROOT, false);
       sp.drops.push({ m, x, a, ph: t }); }
   }
-  anchors['feed' + i] = [fx, VALVE_Y, FZ];
-  if (i === 1) {
-    // medidor de vazão (eletromagnético) na alimentação de água quente do Filtro 9
-    const fy = VALVE_Y + 0.42;
-    rod([fx, fy - 0.17, FZ], [fx, fy + 0.17, FZ], 0.13, mat.navy, 24);
-    [-0.19, 0.19].forEach(d => rod([fx, fy + d - 0.025, FZ], [fx, fy + d + 0.025, FZ], 0.17, mat.steelD, 24));
-    rod([fx, fy, FZ + 0.1], [fx, fy, FZ + 0.26], 0.04, mat.steelD, 12);
-    box(0.3, 0.26, 0.14, mat.navy, fx, fy, FZ + 0.33);
-    add(new THREE.PlaneGeometry(0.2, 0.12), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7, roughness: .3 }), fx, fy + 0.02, FZ + 0.405, ROOT, false);
-    anchors.flow9 = [fx, fy, FZ + 0.4];
-    // medidores no tanque do Filtro 9: temperatura (TT) e densidade (DT)
-    const yc = L1 + 1.95, R = 1.55, ty = yc - 0.32, tz = FZ + Math.sqrt(R * R - 0.32 * 0.32);
-    const inst = (x, col, lab) => {
-      rod([x, ty, tz - 0.05], [x, ty, tz + 0.2], 0.035, mat.steelD, 12);
-      const h = add(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 28), col, x, ty, tz + 0.28); h.rotation.x = Math.PI / 2;
-      add(new THREE.CircleGeometry(0.12, 28), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .6, roughness: .3 }), x, ty, tz + 0.365, ROOT, false);
-      add(new THREE.PlaneGeometry(0.34, 0.13), M({ map: texLabel(lab, '#FFC000', '#00335A'), roughness: .5 }), x, ty + 0.28, tz + 0.2, ROOT, false);
-      return [x, ty, tz + 0.36];
-    };
-    anchors.tt9 = inst(cx - 0.9, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'TT');
-    anchors.dt9 = inst(cx + 0.9, M({ color: '#1C62A0', metalness: .3, roughness: .35 }), 'DT');
-  }
-  anchors['hose' + i] = [fx + 0.06, VALVE_Y - 0.7, FZ + 0.8];
+  anchors['spray' + i] = [cx + 0.6, HY - 0.55, FZ + 0.25];
 });
+// instrumentos
+const screenMat = () => M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7, roughness: .3 });
+function instFace(x, y, z, col, lab) {  // transmissor com visor voltado para a frente (+z)
+  const h = add(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 28), col, x, y, z); h.rotation.x = Math.PI / 2;
+  add(new THREE.CircleGeometry(0.12, 28), screenMat(), x, y, z + 0.085, ROOT, false);
+  add(new THREE.PlaneGeometry(0.34, 0.13), M({ map: texLabel(lab, '#FFC000', '#00335A'), roughness: .5 }), x, y + 0.28, z - 0.08, ROOT, false);
+  return [x, y, z + 0.08];
+}
+// Filtro 9 (filtro espelho): temperatura (TT) e densidade (DT) da polpa no tanque
+{
+  const cx = FX[1], yc = L1 + 1.95, R = 1.55, ty = yc - 0.32, tz = FZ + Math.sqrt(R * R - 0.32 * 0.32);
+  rod([cx - 0.9, ty, tz - 0.05], [cx - 0.9, ty, tz + 0.2], 0.035, mat.steelD, 12);
+  rod([cx + 0.9, ty, tz - 0.05], [cx + 0.9, ty, tz + 0.2], 0.035, mat.steelD, 12);
+  anchors.tt9 = instFace(cx - 0.9, ty, tz + 0.28, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'TT');
+  anchors.dt9 = instFace(cx + 0.9, ty, tz + 0.28, M({ color: '#1C62A0', metalness: .3, roughness: .35 }), 'DT');
+}
 ROOT = scene;
 anchors.hotRiser = [-6.55, 2.9, 2.75];
 anchors.toTower = [TOWER.x + 1.6, TY, RZ];
@@ -386,6 +369,14 @@ const DIL = [[RX, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, BOX
 pipe(DIL, 0.065, mat.dil, false);
 box(0.24, 0.24, 0.24, mat.dil, -2.6, L2 + 0.45, RZ);
 anchors.dil = [BOX.x, L2 + 0.45, BOX.z + 0.12];
+// PROPOSTA: medidor de temperatura na linha de água quente do mangote da caixa
+ROOT = gProp;
+{
+  const y = L2 + 0.45, z = RZ;
+  rod([0.3, y + 0.06, z], [0.3, y + 0.34, z], 0.035, mat.steelD, 12);
+  anchors.ttM = instFace(0.3, y + 0.48, z, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'TT');
+}
+ROOT = scene;
 gToday.visible = false;
 
 /* ---------- balanças ---------- */
@@ -440,6 +431,7 @@ if (!ANIM) document.fonts.ready.then(() => {
   pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
   pill(anchors.dil, 170, 25, 'Água quente → mangote abaixo da caixa', C.roxo, '#fff', 17);
+  pill(anchors.ttM, 380, -60, 'Medidor de temperatura da água (mangote)', C.amarelo, C.azul, 17);
   pill(anchors.scale0, 40, 55, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
   pill(anchors.scale1, 60, 70, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
   pill(anchors.belt, -40, 150, 'Correia (material filtrado)', C.azul, '#fff', 17);
@@ -447,7 +439,7 @@ if (!ANIM) document.fonts.ready.then(() => {
   pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
   pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
   pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
-  pill(anchors.header, -80, 60, 'Água quente → alimentação + sprays dos 3 filtros', C.quente, '#fff', 17);
+  pill(anchors.header, -80, 60, 'Água quente → sprays (aspersão) dos 3 filtros', C.quente, '#fff', 17);
   pill(anchors.hotRiser, 130, -10, 'Recalque de água quente', C.quente, '#fff', 17);
   pill(anchors.vacPump, -60, 90, 'Bomba de vácuo', C.azul);
   pill(anchors.hotPump, 30, 95, 'Bomba elétrica (água quente)', C.azul);
@@ -474,20 +466,18 @@ if (!ANIM) document.fonts.ready.then(() => {
     g.insertBefore(sel('rect', { x: bx, y: by - 15, width: w, height: 30, rx: 15, fill: C.amarelo, stroke: C.azul, 'stroke-width': 1.5 }, g), t);
     t.setAttribute('x', bx + 12); t.setAttribute('y', by + 5);
   }
-  tag2(anchors.flow9, 50, -45, 'Medidor de vazão (água quente)');
-  tag2([anchors.flow9[0], VALVE_Y, FZ + 0.47], 40, 18, 'Válvula de controle');
-  tag2([anchors.flow9[0] + 0.06, VALVE_Y - 0.75, FZ + 0.85], -35, 40, 'Mangote');
-  tag2(anchors.tt9, -30, 70, 'Medidor de temperatura');
-  tag2(anchors.dt9, -20, 112, 'Medidor de densidade');
+  tag2(anchors.spray1, -40, -90, 'Sprays de água quente (aspersão)');
+  tag2(anchors.tt9, -30, 70, 'Medidor de temperatura da polpa');
+  tag2(anchors.dt9, -20, 112, 'Medidor de densidade da polpa');
   legend();
   // selo PROPOSTA (canto superior direito)
   { const g = sel('g', {}); sel('rect', { x: 1150, y: 36, width: 734, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
     sel('rect', { x: 1172, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
     const a = sel('text', { x: 1251, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
-    const b = sel('text', { x: 1350, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente direto nos filtros';
-    const c = sel('text', { x: 1350, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Mangote da caixa + alimentação dos filtros + aspersão'; }
+    const b = sel('text', { x: 1350, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente: mangote da caixa + aspersão';
+    const c = sel('text', { x: 1350, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Sprays novos sobre os discos · Filtro 9 espelho (TT / DT)'; }
   window.__ready = true;
 });
 
-export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, VALVE_Y, W, Hh, proj, sel, ov, C };
+export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, W, Hh, proj, sel, ov, C };
 if (ANIM) import('./anim.js');
