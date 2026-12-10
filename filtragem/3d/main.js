@@ -338,11 +338,6 @@ anchors.hotRiser = [-6.55, 2.9, 2.75];
 anchors.toTower = [TOWER.x + 1.6, TY, RZ];
 anchors.header = [FX[0] + 1.1, HY, FZ];
 
-/* ---------- diluição da polpa (roxo, tubo fino) → caixa única ---------- */
-pipe([[RX, 12.6, RZ], [-2.7, 12.6, RZ], [-2.7, 12.6, BOX.z], [BOX.x - BOX.w / 2, 12.6, BOX.z]], 0.065, mat.dil, false);
-box(0.24, 0.24, 0.24, mat.dil, -3.35, 12.6, RZ);
-anchors.dil = [-2.7, 12.6, RZ - 0.6];
-
 /* ---------- água fria (azul) — sai por baixo da torre → bomba de vácuo ---------- */
 pipe([[TOWER.x + 0.9, L2 + 0.6, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, 3.05], [-11.4, L2 + 0.36, 3.05], [-11.4, 1.95, 3.05], [-9.2, 1.95, 3.05], [-9.2, 1.35, 3.05]], 0.13, mat.cold);
 box(0.3, 0.3, 0.3, mat.cold, -11.4, 3.2, 3.05);
@@ -381,7 +376,7 @@ function pill(anchor, dx, dy, text, bg, fg = '#fff', fs = 19) {
 function legend() {
   let x = 640; const y = 1046;
   sel('rect', { x: 600, y: 1018, width: 1300, height: 56, rx: 28, fill: '#FFFFFF', opacity: .9 });
-  [['Água quente', C.quente], ['Água fria', C.fria], ['Diluição da polpa', C.roxo], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
+  [['Água quente', C.quente], ['Água fria', C.fria], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
     sel('line', { x1: x, y1: y, x2: x + 36, y2: y, stroke: c, 'stroke-width': 9, 'stroke-linecap': 'round' });
     const tt = sel('text', { x: x + 48, y: y + 6, 'font-size': 18, 'font-weight': 600, fill: '#003B6C' }); tt.textContent = t; x += 48 + tt.getComputedTextLength() + 34;
   });
@@ -394,7 +389,6 @@ document.fonts.ready.then(() => {
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
   pill(anchors.cold, -60, 0, 'Água fria → bomba de vácuo', C.fria);
   pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
-  pill(anchors.dil, 40, -100, 'Água quente p/ diluição da polpa', C.roxo, '#fff', 17);
   pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
   pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
   pill(anchors.header, -80, 60, 'Água quente → alimentação + sprays dos 3 filtros', C.quente, '#fff', 17);
@@ -405,5 +399,11 @@ document.fonts.ready.then(() => {
   pill(anchors.scale1, 60, 90, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
   pill(anchors.belt, 40, 80, 'Correia (material filtrado)', C.azul, '#fff', 17);
   legend();
+  // selo PROPOSTA (canto superior direito)
+  { const g = sel('g', {}); sel('rect', { x: 1230, y: 36, width: 654, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
+    sel('rect', { x: 1252, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
+    const a = sel('text', { x: 1331, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
+    const b = sel('text', { x: 1430, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente direto nos filtros';
+    const c = sel('text', { x: 1430, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Alimentação + aspersão · sem diluição na caixa'; }
   window.__ready = true;
 });
