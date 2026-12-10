@@ -64,6 +64,7 @@ ROOT = [38, 33, 35, 31]
 ARP = [[74, 78, 81, 78], [73, 76, 81, 76], [74, 78, 83, 78], [74, 79, 83, 79]]
 
 T_BEAT_IN, T_TR, T_FULL, T_END = 5.4, 21.6, 23.6, 66.4
+if len(sys.argv) > 3: T_BEAT_IN, T_TR, T_FULL, T_END = map(float, sys.argv[3].split(','))
 nbars = int(np.ceil(DUR / BAR))
 for b in range(nbars):
     t0 = b * BAR; c = b % 4

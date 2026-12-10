@@ -1,4 +1,5 @@
 // Animação da Área de Filtragem
+const BR = process.env.BR || '5M';
 // uso: node render-anim.js snap 5,12,30 [pasta]   → PNGs nos instantes indicados
 //      node render-anim.js video saida.mp4 [fps] [t0] [t1]
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path'); const { spawn } = require('child_process');
@@ -16,7 +17,7 @@ srv.listen(0, async () => {
     for (const t of process.argv[3].split(',').map(Number)) { const t0 = Date.now(); await p.evaluate(t => renderAt(t), t); await p.screenshot({ path: path.join(dir, `snap-${t}.png`) }); console.log(t, Date.now() - t0, 'ms'); }
   } else {
     const out = process.argv[3], fps = +(process.argv[4] || 30), T0 = +(process.argv[5] || 0), T1 = +(process.argv[6] || await p.evaluate(() => window.TOTAL));
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', '5M', '-minrate', '5M', '-maxrate', '5M', '-bufsize', '5M', '-x264-params', 'nal-hrd=cbr:force-cfr=1:keyint=30:min-keyint=30:scenecut=0', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', BR, '-minrate', BR, '-maxrate', BR, '-bufsize', BR, '-x264-params', 'nal-hrd=cbr:force-cfr=1:keyint=30:min-keyint=30:scenecut=0', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round((T1 - T0) * fps), st = Date.now();
     for (let f = 0; f < n; f++) {
       await p.evaluate(t => renderAt(t), T0 + f / fps); const buf = await p.screenshot({ type: 'png' });
