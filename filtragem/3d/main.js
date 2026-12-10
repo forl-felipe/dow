@@ -25,8 +25,8 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.32;
 
 const camera = new THREE.PerspectiveCamera(30, W / Hh, 0.5, 400);
-camera.position.set(-2, 12.2, 50);
-camera.lookAt(1.5, 8.1, 0);
+camera.position.set(-1.2, 12.2, 50);
+camera.lookAt(3.4, 8.1, 0);
 
 // luzes
 scene.add(new THREE.HemisphereLight('#ffffff', '#9aa6ae', 0.38));
@@ -196,25 +196,6 @@ stair(SX2, 2.5, 0.0, L1, -3.3); landing(-13.0, L1, -3.75, 1.4, 1.3);
 stair(SX1, L1, -3.3, 7.5, 0.0); landing(-13.62, 7.5, 0.55, 2.5, 1.1);
 stair(SX2, 7.5, 0.0, L2, 3.3); landing(-13.0, L2, 3.75, 1.4, 1.3);
 
-/* ---------- correia transportadora (térreo) ---------- */
-(function () {
-  const x0 = -14.6, x1 = 16.5, L = x1 - x0, cx = (x0 + x1) / 2;
-  box(L, 0.07, 1.0, mat.belt, cx, BELT_Y, FZ);
-  [-0.58, 0.58].forEach(dz => box(L, 0.28, 0.08, mat.beltFrame, cx, BELT_Y - 0.12, FZ + dz));
-  for (let x = x0 + 0.5; x < x1; x += 2.6) [-0.58, 0.58].forEach(dz => box(0.1, BELT_Y - 0.25, 0.1, mat.beltFrame, x, (BELT_Y - 0.25) / 2 + 0.25, FZ + dz));
-  for (let x = x0 + 0.3; x < x1; x += 0.9) { const r = rod([x, BELT_Y - 0.1, FZ - 0.55], [x, BELT_Y - 0.1, FZ + 0.55], 0.06, mat.steel, 10); }
-  [x0, x1].forEach(x => rod([x, BELT_Y - 0.06, FZ - 0.55], [x, BELT_Y - 0.06, FZ + 0.55], 0.2, mat.steelD, 20));
-  // material filtrado sobre a correia (aumenta a cada filtro)
-  const geo = new THREE.DodecahedronGeometry(0.075, 0), inst = new THREE.InstancedMesh(geo, mat.cake, 5200); inst.castShadow = true; inst.receiveShadow = true;
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(); let n = 0;
-  FX.forEach((fx, i) => { for (let x = fx - 0.3; x < x1 - 0.2; x += 0.055) for (let k = 0; k < 3; k++) { if (n >= 5200) break; const id = n * 7.31;
-    p.set(x + rnd(id) * .05, BELT_Y + 0.06 + i * 0.035 + rnd(id + 1) * 0.06, FZ + (rnd(id + 2) - .5) * 0.62 * (1 - 0.25 * rnd(id + 5)));
-    q.setFromEuler(new THREE.Euler(rnd(id + 3) * 6, rnd(id + 4) * 6, 0)); s.setScalar(0.7 + rnd(id + 6) * 0.6); m4.compose(p, q, s); inst.setMatrixAt(n++, m4); } });
-  inst.count = n; scene.add(inst);
-  A.belt = { inst, x0: FX[0] - 0.3, x1: x1 - 0.2, n };
-  anchors.belt = [12.5, BELT_Y + 0.1, FZ + 0.5];
-})();
-
 /* ---------- filtros a disco (1º andar) ---------- */
 function filtro(cx, i) {
   const g = new THREE.Group(); g.position.set(cx, 0, FZ); scene.add(g);
@@ -242,8 +223,8 @@ function filtro(cx, i) {
   // tremonha de descarga + chute até a correia
   const hg = new THREE.CylinderGeometry(1.25, 0.45, 0.9, 4, 1, true); hg.rotateY(Math.PI / 4);
   add(hg, mat.tank, 0, L1 - 0.1, 0, g);
-  box(0.62, L1 - 0.55 - (BELT_Y + 0.75), 0.62, mat.steel, 0, (L1 - 0.55 + BELT_Y + 0.75) / 2, 0, g);
-  box(0.8, 0.12, 0.8, mat.steelD, 0, BELT_Y + 0.75, 0, g);
+  box(0.62, 1.0, 0.62, mat.steel, 0, L1 - 1.05, 0, g);
+  box(0.8, 0.1, 0.8, mat.steelD, 0, L1 - 1.55, 0, g);
   // placa de identificação no tanque
   const pl = add(new THREE.PlaneGeometry(2.0, 0.5), M({ map: texLabel(`FILTRO ${8 + i}`), roughness: .5 }), 0, yc - 0.75, R + 0.01, g, false);
   anchors['f' + i] = [cx, yc - 0.75, FZ + R];
@@ -336,7 +317,7 @@ FX.forEach((cx, i) => {
   pipe([[fx, HY, FZ], [fx, VALVE_Y - 0.12, FZ]], 0.075, mat.hot, false);
   box(0.3, 0.26, 0.3, mat.hot, fx, VALVE_Y, FZ);
   rod([fx - 0.2, VALVE_Y, FZ], [fx + 0.2, VALVE_Y, FZ], 0.13, mat.steelD, 16); // flanges da válvula
-  rod([fx, VALVE_Y + 0.13, FZ], [fx, VALVE_Y + 0.45, FZ], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, fx, VALVE_Y + 0.47, FZ).rotation.x = Math.PI / 2;
+  rod([fx, VALVE_Y, FZ + 0.15], [fx, VALVE_Y, FZ + 0.45], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, fx, VALVE_Y, FZ + 0.47);
   const hc = new THREE.CatmullRomCurve3([[fx, VALVE_Y - 0.14, FZ], [fx, VALVE_Y - 0.45, FZ + 0.15], [fx + 0.05, VALVE_Y - 0.75, FZ + 0.85], [fx + 0.2, L1 + 1.95, FZ + 1.2]].map(p => new THREE.Vector3(...p)));
   add(new THREE.TubeGeometry(hc, 40, 0.085, 14, false), matHose);
   add(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16), mat.steelD, fx, VALVE_Y - 0.15, FZ);
@@ -353,6 +334,27 @@ FX.forEach((cx, i) => {
       sp.drops.push({ m, x, a, ph: t }); }
   }
   anchors['feed' + i] = [fx, VALVE_Y, FZ];
+  if (i === 1) {
+    // medidor de vazão (eletromagnético) na alimentação de água quente do Filtro 9
+    const fy = VALVE_Y + 0.42;
+    rod([fx, fy - 0.17, FZ], [fx, fy + 0.17, FZ], 0.13, mat.navy, 24);
+    [-0.19, 0.19].forEach(d => rod([fx, fy + d - 0.025, FZ], [fx, fy + d + 0.025, FZ], 0.17, mat.steelD, 24));
+    rod([fx, fy, FZ + 0.1], [fx, fy, FZ + 0.26], 0.04, mat.steelD, 12);
+    box(0.3, 0.26, 0.14, mat.navy, fx, fy, FZ + 0.33);
+    add(new THREE.PlaneGeometry(0.2, 0.12), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7, roughness: .3 }), fx, fy + 0.02, FZ + 0.405, ROOT, false);
+    anchors.flow9 = [fx, fy, FZ + 0.4];
+    // medidores no tanque do Filtro 9: temperatura (TT) e densidade (DT)
+    const yc = L1 + 1.95, R = 1.55, ty = yc - 0.32, tz = FZ + Math.sqrt(R * R - 0.32 * 0.32);
+    const inst = (x, col, lab) => {
+      rod([x, ty, tz - 0.05], [x, ty, tz + 0.2], 0.035, mat.steelD, 12);
+      const h = add(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 28), col, x, ty, tz + 0.28); h.rotation.x = Math.PI / 2;
+      add(new THREE.CircleGeometry(0.12, 28), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .6, roughness: .3 }), x, ty, tz + 0.365, ROOT, false);
+      add(new THREE.PlaneGeometry(0.34, 0.13), M({ map: texLabel(lab, '#FFC000', '#00335A'), roughness: .5 }), x, ty + 0.28, tz + 0.2, ROOT, false);
+      return [x, ty, tz + 0.36];
+    };
+    anchors.tt9 = inst(cx - 0.9, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'TT');
+    anchors.dt9 = inst(cx + 0.9, M({ color: '#1C62A0', metalness: .3, roughness: .35 }), 'DT');
+  }
   anchors['hose' + i] = [fx + 0.06, VALVE_Y - 0.7, FZ + 0.8];
 });
 ROOT = scene;
@@ -376,15 +378,6 @@ box(0.3, 0.3, 0.3, mat.cold, -11.4, 3.2, 3.05);
 anchors.coldOut = [-10.2, L2 + 0.36, 3.05];
 anchors.cold = [-11.4, 3.6, 3.05];
 
-/* ---------- balanças ---------- */
-[-3.2, 3.2].forEach((x, i) => {
-  box(1.2, 0.3, 1.36, mat.yellow, x, BELT_Y - 0.32, FZ);
-  [-0.5, 0.5].forEach(dx => box(0.14, BELT_Y - 0.45, 0.14, mat.yellow, x + dx, (BELT_Y - 0.45) / 2 + 0.25, FZ + 0.62));
-  box(0.1, 2.0, 0.1, mat.steelD, x + 0.9, 1.25, FZ + 1.25);
-  box(0.62, 0.42, 0.14, mat.navy, x + 0.9, 2.3, FZ + 1.25);
-  add(new THREE.PlaneGeometry(0.5, 0.28), M({ map: texLabel('t/h', '#0E1E2A', '#3DDC84'), emissive: '#0a2a14', roughness: .3 }), x + 0.9, 2.3, FZ + 1.33, scene, false);
-  anchors['scale' + i] = [x, BELT_Y - 0.2, FZ + 0.7];
-});
 
 /* ============================================================
    Render + rótulos 2D
@@ -419,17 +412,42 @@ if (!ANIM) document.fonts.ready.then(() => {
   pill(anchors.tower, -70, -60, 'Torre de resfriamento', C.azul);
   pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
-  pill(anchors.cold, -60, 0, 'Água fria → bomba de vácuo', C.fria);
+  pill(anchors.cold, 30, -10, 'Água fria → bomba de vácuo', C.fria);
   pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
   pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
   pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
   pill(anchors.header, -80, 60, 'Água quente → alimentação + sprays dos 3 filtros', C.quente, '#fff', 17);
-  pill(anchors.hotRiser, 70, -10, 'Recalque de água quente', C.quente, '#fff', 17);
+  pill(anchors.hotRiser, 130, -10, 'Recalque de água quente', C.quente, '#fff', 17);
   pill(anchors.vacPump, -60, 90, 'Bomba de vácuo', C.azul);
   pill(anchors.hotPump, 30, 95, 'Bomba elétrica (água quente)', C.azul);
-  pill(anchors.scale0, 40, 55, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.scale1, 60, 90, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.belt, 40, 80, 'Correia (material filtrado)', C.azul, '#fff', 17);
+  // detalhe ampliado do Filtro 9 (instrumentação)
+  const IX = 1352, IY = 600, IW = 540, IH = 380;
+  const cam2 = new THREE.PerspectiveCamera(30, IW / IH, 0.3, 200);
+  cam2.position.set(-2.1, 8.3, 9.2); cam2.lookAt(-0.75, 7.25, 1.4); cam2.updateMatrixWorld();
+  renderer.setScissorTest(true); renderer.setViewport(IX, Hh - IY - IH, IW, IH); renderer.setScissor(IX, Hh - IY - IH, IW, IH);
+  renderer.render(scene, cam2);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hh);
+  const p2 = (p) => { const v = new THREE.Vector3(...p).project(cam2); return [IX + (v.x + 1) / 2 * IW, IY + (1 - v.y) / 2 * IH]; };
+  const [fx9, fy9] = proj([1.2, L1 + 0.9, FZ + 1.2]);
+  sel('line', { x1: fx9, y1: fy9, x2: IX, y2: IY + IH * 0.62, stroke: C.amarelo, 'stroke-width': 3, 'stroke-dasharray': '8 6' });
+  sel('circle', { cx: fx9, cy: fy9, r: 7, fill: C.amarelo, stroke: C.azul, 'stroke-width': 2.5 });
+  sel('rect', { x: IX - 2, y: IY - 2, width: IW + 4, height: IH + 4, rx: 10, fill: 'none', stroke: C.azul, 'stroke-width': 5, style: 'filter:drop-shadow(0 4px 8px rgba(0,38,67,.35))' });
+  sel('rect', { x: IX, y: IY - 44, width: 300, height: 44, rx: 8, fill: C.azul });
+  const tt = sel('text', { x: IX + 16, y: IY - 15, 'font-size': 19, 'font-weight': 700, fill: '#fff' }); tt.textContent = 'Detalhe – Filtro 9';
+  function tag2(p, dx, dy, text) {
+    const [ax, ay] = p2(p), g = sel('g', {});
+    const t = sel('text', { 'font-size': 15, 'font-weight': 700, fill: C.azul }, g); t.textContent = text;
+    const w = t.getComputedTextLength() + 24, bx = dx < 0 ? ax + dx - w : ax + dx, by = ay + dy;
+    g.insertBefore(sel('line', { x1: ax, y1: ay, x2: dx < 0 ? bx + w : bx, y2: by, stroke: C.azul, 'stroke-width': 2 }, g), t);
+    g.insertBefore(sel('circle', { cx: ax, cy: ay, r: 5, fill: C.amarelo, stroke: C.azul, 'stroke-width': 2 }, g), t);
+    g.insertBefore(sel('rect', { x: bx, y: by - 15, width: w, height: 30, rx: 15, fill: C.amarelo, stroke: C.azul, 'stroke-width': 1.5 }, g), t);
+    t.setAttribute('x', bx + 12); t.setAttribute('y', by + 5);
+  }
+  tag2(anchors.flow9, 50, -45, 'Medidor de vazão (água quente)');
+  tag2([anchors.flow9[0], VALVE_Y, FZ + 0.47], 40, 18, 'Válvula de controle');
+  tag2([anchors.flow9[0] + 0.06, VALVE_Y - 0.75, FZ + 0.85], -35, 40, 'Mangote');
+  tag2(anchors.tt9, -30, 70, 'Medidor de temperatura');
+  tag2(anchors.dt9, -20, 112, 'Medidor de densidade');
   legend();
   // selo PROPOSTA (canto superior direito)
   { const g = sel('g', {}); sel('rect', { x: 1230, y: 36, width: 654, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);

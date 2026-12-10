@@ -122,13 +122,14 @@ A.sprays.forEach(sp => { sp.mat = mat.spray.clone(); sp.mat.color.set('#c6ecff')
 
 /* ---------------- partes móveis ---------------- */
 const belt = A.belt, beltPieces = [];
-for (let i = 0; i < 3; i++) for (let x = belt.x0; x < belt.x1; x += 0.055) for (let k = 0; k < 3; k++) {
+if (belt) for (let i = 0; i < 3; i++) for (let x = belt.x0; x < belt.x1; x += 0.055) for (let k = 0; k < 3; k++) {
   const id = beltPieces.length * 7.31 + 3;
   beltPieces.push({ L: i, x: x + rnd(id) * .05, y: 1.25 + 0.06 + i * 0.035 + rnd(id + 1) * 0.06, z: FZ + (rnd(id + 2) - .5) * 0.62 * (1 - 0.25 * rnd(id + 5)), e: new THREE.Euler(rnd(id + 3) * 6, rnd(id + 4) * 6, 0), s: 0.7 + rnd(id + 6) * 0.6 });
 }
-belt.inst.count = Math.min(beltPieces.length, 5200);
+if (belt) belt.inst.count = Math.min(beltPieces.length, 5200);
 const _e = new THREE.Quaternion();
 function updateBelt(t) {
+  if (!belt) return;
   const span = belt.x1 - belt.x0, off = t * 0.7;
   for (let n = 0; n < belt.inst.count; n++) {
     const b = beltPieces[n], x = belt.x0 + frac((b.x - belt.x0 + off) / span) * span, vis = x >= FX[b.L] - 0.3;
