@@ -8,4 +8,3 @@
 07|e alimenta sprays que aplicam a água quente por aspersão, diretamente sobre os discos.
 08|O Filtro nove será o filtro espelho: com medidores de temperatura e de densidade da polpa, ele serve de referência para os demais filtros.
 09|A água que não é utilizada retorna à torre, resfria e volta para a bomba de vácuo, fechando o circuito.
-10|Proposta: água quente no mangote da caixa e por aspersão nos filtros. Mais temperatura na polpa, com controle e medição.

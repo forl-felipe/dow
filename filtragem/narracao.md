@@ -32,4 +32,4 @@ O Filtro 9 será o filtro espelho: com medidores de temperatura e de densidade d
 A água que não é utilizada retorna à torre, resfria e volta para a bomba de vácuo, fechando o circuito.
 
 **Encerramento**
-Proposta: água quente no mangote da caixa e por aspersão nos filtros. Mais temperatura na polpa, com controle e medição.
+(sem narração: apenas a trilha sob a tela final)
