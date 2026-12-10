@@ -1,0 +1,6 @@
+e0|Área de Filtragem: o Filtro nove como filtro espelho.
+e1|Os Filtros oito, nove e dez recebem a mesma polpa, vinda da caixa de alimentação única.
+e2|O Filtro nove será o filtro espelho: um filtro instrumentado, que serve de referência para os Filtros oito e dez.
+e3|No tanque do filtro, um medidor de temperatura e um medidor de densidade acompanham a polpa que está sendo filtrada.
+e4|Na correia, uma balança antes e outra depois do Filtro nove. A diferença entre as duas mostra a produção do filtro.
+e5|Com densidade, temperatura e produção medidas em um único filtro, o Filtro nove orienta o ajuste dos demais.

@@ -322,17 +322,48 @@ const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
   pipe(A.VH, 0.12, mat.hot, false);
   anchors.vh = [ex - 1.2, 0.62, 3.45];
   // água de reposição (complementação) antes da alimentação da bomba de vácuo
+  ROOT = gToday;
   A.MK = [[-10.4, 0.35, 5.4], [-10.4, 1.95, 5.4], [-10.4, 1.95, 3.05]];
   pipe(A.MK, 0.09, M({ color: '#1FA7B8', metalness: .25, roughness: .35 }), false);
   box(0.24, 0.24, 0.24, M({ color: '#1FA7B8', metalness: .25, roughness: .35 }), -10.4, 1.95, 4.4);
   anchors.mk = [-10.4, 1.4, 5.4];
+  ROOT = scene;
 })();
 
 /* ---------- circuito de água quente (vermelho) ---------- */
 const RX = -4.0, RZ = 2.8, HY = L1 + 3.85, TY = 15.4;
 // recalque principal: bomba elétrica → sobe → entra no topo da torre
-pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, TY, RZ], [TOWER.x, TY, RZ], [TOWER.x, TY, TOWER.z + 1.42]], 0.15, mat.hot);
+pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, L2 + 0.45, RZ]], 0.15, mat.hot);
+ROOT = gToday;   // HOJE: circuito fechado — retorno ao topo da torre
+pipe([[RX, L2 + 0.45, RZ], [RX, TY, RZ], [TOWER.x, TY, RZ], [TOWER.x, TY, TOWER.z + 1.42]], 0.15, mat.hot);
 add(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 24), mat.steelD, TOWER.x, TY, TOWER.z + 1.45).rotation.x = Math.PI / 2;
+ROOT = gProp;    // PROPOSTA: caixa d'água → topo da torre; sobra → espessador
+const MKM = M({ color: '#1FA7B8', metalness: .25, roughness: .35 });
+{
+  const cx = -17.4, cz = -2.4, r = 1.5, h = 3.6;
+  add(new THREE.CylinderGeometry(r + 0.2, r + 0.2, 0.25, 40), M({ color: '#c3cbd1', roughness: .9 }), cx, 0.12, cz);
+  add(new THREE.CylinderGeometry(r, r, h, 48), M({ color: '#d6dfe6', metalness: .45, roughness: .35 }), cx, 0.25 + h / 2, cz);
+  add(new THREE.CylinderGeometry(r + 0.04, r + 0.04, 0.12, 48), mat.steelD, cx, 0.25 + h, cz);
+  add(new THREE.ConeGeometry(r + 0.04, 0.5, 48), M({ color: '#c3ced6', metalness: .45, roughness: .35 }), cx, 0.25 + h + 0.31, cz);
+  [1.0, 2.0, 3.0].forEach(y => add(new THREE.CylinderGeometry(r + 0.03, r + 0.03, 0.05, 48), mat.steelD, cx, 0.25 + y, cz));
+  const lb = add(new THREE.PlaneGeometry(2.1, 0.5), M({ map: texLabel("CAIXA D'ÁGUA"), roughness: .5 }), cx + r * 0.5 + 0.01, 2.5, cz + r * 0.866 + 0.01, ROOT, false); lb.rotation.y = Math.PI / 6;
+  A.SUP = [[cx + r - 0.05, 0.9, cz], [-15.4, 0.9, cz], [-15.4, TY, cz], [-15.4, TY, TOWER.z], [TOWER.x - 1.45, TY, TOWER.z]];
+  pipe(A.SUP, 0.13, MKM);
+  box(0.3, 0.3, 0.3, MKM, -15.4, 2.2, cz);
+  add(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 24), mat.steelD, TOWER.x - 1.47, TY, TOWER.z).rotation.z = Math.PI / 2;
+  anchors.cxAgua = [cx, 0.25 + h + 0.2, cz];
+  anchors.supTop = [-12.5, TY, TOWER.z];
+  anchors.supRiser = [-15.4, 7.5, cz];
+}
+A.ESP = [[RX, L1 - 1.1, RZ], [6.2, L1 - 1.1, RZ], [6.2, L1 - 1.1, 6.4], [6.2, 0.7, 6.4], [6.2, 0.7, 9.2]];
+pipe(A.ESP, 0.13, mat.hot);
+box(0.3, 0.3, 0.3, mat.hot, 2.0, L1 - 1.1, RZ); rod([2.0, L1 - 0.95, RZ], [2.0, L1 - 0.65, RZ], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, 2.0, L1 - 0.63, RZ).rotation.x = Math.PI / 2;
+{ const c = add(new THREE.ConeGeometry(0.3, 0.6, 24), mat.hot, 6.2, 0.7, 9.5); c.rotation.x = Math.PI / 2;
+  box(0.1, 2.4, 0.1, mat.steelD, 7.9, 1.2, 8.6); box(2.6, 0.62, 0.08, mat.navy, 7.9, 2.5, 8.65);
+  add(new THREE.PlaneGeometry(2.45, 0.5), M({ map: texLabel('↓ ESPESSADOR'), roughness: .5 }), 7.9, 2.5, 8.7, ROOT, false); }
+anchors.esp = [6.2, 0.7, 8.4];
+anchors.espTap = [6.0, L1 - 1.1, RZ];
+ROOT = scene;
 // ===== PROPOSTA: derivação → barrilete → sprays (aspersão) sobre os 3 filtros =====
 ROOT = gProp;
 pipe([[RX, HY, RZ], [RX, HY, FZ]], 0.1, mat.hot, false);
@@ -361,6 +392,7 @@ function instFace(x, y, z, col, lab) {  // transmissor com visor voltado para a 
   return [x, y, z + 0.08];
 }
 // Filtro 9 (filtro espelho): temperatura (TT) e densidade (DT) da polpa no tanque
+A.g9 = new THREE.Group(); scene.add(A.g9); ROOT = A.g9;
 {
   const cx = FX[1], yc = L1 + 1.95, R = 1.55, ty = yc - 0.32, tz = FZ + Math.sqrt(R * R - 0.32 * 0.32);
   rod([cx - 0.9, ty, tz - 0.05], [cx - 0.9, ty, tz + 0.2], 0.035, mat.steelD, 12);
@@ -378,12 +410,14 @@ const DIL = [[RX, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, BOX
 pipe(DIL, 0.065, mat.dil, false);
 box(0.24, 0.24, 0.24, mat.dil, -2.6, L2 + 0.45, RZ);
 anchors.dil = [BOX.x, L2 + 0.45, BOX.z + 0.12];
-// PROPOSTA: medidor de temperatura na linha de água quente do mangote da caixa
+// PROPOSTA: medidor de vazão na linha de água quente do mangote da caixa
 ROOT = gProp;
 {
   const y = L2 + 0.45, z = RZ;
-  rod([0.3, y + 0.06, z], [0.3, y + 0.34, z], 0.035, mat.steelD, 12);
-  anchors.ttM = instFace(0.3, y + 0.48, z, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'TT');
+  rod([0.0, y, z], [0.6, y, z], 0.12, M({ color: '#1C62A0', metalness: .35, roughness: .38 }), 24);
+  [0.0, 0.6].forEach(x => rod([x - 0.03, y, z], [x + 0.03, y, z], 0.16, mat.steelD, 24));
+  rod([0.3, y + 0.1, z], [0.3, y + 0.34, z], 0.035, mat.steelD, 12);
+  anchors.ftM = instFace(0.3, y + 0.48, z, M({ color: '#e9eef2', metalness: .3, roughness: .35 }), 'FT');
 }
 ROOT = scene;
 gToday.visible = false;
@@ -428,7 +462,7 @@ function pill(anchor, dx, dy, text, bg, fg = '#fff', fs = 19) {
 function legend() {
   let x = 640; const y = 1046;
   sel('rect', { x: 600, y: 1018, width: 1300, height: 56, rx: 28, fill: '#FFFFFF', opacity: .9 });
-  [['Água quente', C.quente], ['Água fria', C.fria], ['Mangote da caixa', C.roxo], ['Reposição', '#1FA7B8'], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
+  [['Água quente', C.quente], ['Água fria', C.fria], ['Mangote da caixa', C.roxo], ["Caixa d'água", '#1FA7B8'], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
     sel('line', { x1: x, y1: y, x2: x + 36, y2: y, stroke: c, 'stroke-width': 9, 'stroke-linecap': 'round' });
     const tt = sel('text', { x: x + 48, y: y + 6, 'font-size': 18, 'font-weight': 600, fill: '#003B6C' }); tt.textContent = t; x += 48 + tt.getComputedTextLength() + 34;
   });
@@ -436,23 +470,24 @@ function legend() {
 }
 if (!ANIM) document.fonts.ready.then(() => {
   renderer.render(scene, camera);
-  pill(anchors.tower, -70, -60, 'Torre de resfriamento (−5 a 7 °C)', C.azul);
-  pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
+  pill(anchors.tower, 60, -95, 'Torre de resfriamento', C.azul);
+  pill(anchors.cxAgua, 30, -80, "Caixa d'água", '#1FA7B8');
+  pill(anchors.supTop, 40, -70, "Água da caixa d'água → topo da torre", '#1FA7B8', '#fff', 17);
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
   pill(anchors.dil, 170, 25, 'Água quente → mangote abaixo da caixa', C.roxo, '#fff', 17);
-  pill(anchors.ttM, 380, -60, 'Medidor de temperatura da água (mangote)', C.amarelo, C.azul, 17);
-  pill(anchors.scale0, 40, 55, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.scale1, 60, 70, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.belt, -40, 150, 'Correia (material filtrado)', C.azul, '#fff', 17);
+  pill(anchors.ftM, 380, -60, 'Medidor de vazão da água (mangote)', C.amarelo, C.azul, 17);
+  pill(anchors.scale0, 30, 72, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.scale1, 40, 50, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.belt, -60, -75, 'Correia (material filtrado)', C.azul, '#fff', 17);
   pill(anchors.cold, 30, -10, 'Água fria → bomba de vácuo', C.fria);
   pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
   pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
   pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
   pill(anchors.header, -80, 60, 'Água quente → sprays (aspersão) dos 3 filtros', C.quente, '#fff', 17);
-  pill(anchors.hotRiser, 130, -10, 'Recalque de água quente', C.quente, '#fff', 17);
+  pill(anchors.hotRiser, 130, -10, 'Água aquecida (novo fluxo)', C.quente, '#fff', 17);
+  pill(anchors.esp, -40, 70, 'Sobra → espessador (não volta à torre)', C.quente, '#fff', 17);
   pill(anchors.vacPump, -40, 40, 'Bomba de vácuo (+10 a 15 °C)', C.azul);
-  pill(anchors.mk, -40, 110, 'Água de reposição', '#1FA7B8', '#fff', 17);
-  pill(anchors.hotPump, 30, 95, 'Bomba elétrica (recalque)', C.azul);
+  pill(anchors.hotPump, -60, 120, 'Bomba elétrica (recalque)', C.azul);
   // detalhe ampliado do Filtro 9 (instrumentação)
   const IX = 1352, IY = 600, IW = 540, IH = 380;
   const cam2 = new THREE.PerspectiveCamera(30, IW / IH, 0.3, 200);
@@ -481,13 +516,13 @@ if (!ANIM) document.fonts.ready.then(() => {
   tag2(anchors.dt9, -20, 112, 'Medidor de densidade da polpa');
   legend();
   // selo PROPOSTA (canto superior direito)
-  { const g = sel('g', {}); sel('rect', { x: 1150, y: 36, width: 734, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
-    sel('rect', { x: 1172, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
-    const a = sel('text', { x: 1251, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
-    const b = sel('text', { x: 1350, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente: mangote da caixa + aspersão';
-    const c = sel('text', { x: 1350, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Sprays novos sobre os discos · Filtro 9 espelho (TT / DT)'; }
+  { const g = sel('g', {}); sel('rect', { x: 1090, y: 36, width: 794, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
+    sel('rect', { x: 1112, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
+    const a = sel('text', { x: 1191, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
+    const b = sel('text', { x: 1290, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Circuito aberto: mangote da caixa + aspersão';
+    const c = sel('text', { x: 1290, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = "Caixa d'água → torre → bomba de vácuo · sobra → espessador"; }
   window.__ready = true;
 });
 
 export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, W, Hh, proj, sel, ov, C };
-if (ANIM) import('./anim.js');
+if (ANIM) import(new URLSearchParams(location.search).get('v') === 'espelho' ? './anim-espelho.js' : './anim.js');

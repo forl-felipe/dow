@@ -4,7 +4,7 @@
    ============================================================ */
 import { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, W, Hh, proj, ov, C } from './main.js';
 
-const TOTAL = 93;
+const TOTAL = 95;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -56,7 +56,7 @@ function updateFlows(t) {
 
 /* ---------------- roteiro ---------------- */
 const T = {
-  propIn: 43.6, end: 81.6,
+  propIn: 45.0, end: 90.6,
 };
 const yb = A.yb, PY = A.PY, PZ = A.PZ;
 const H1 = [[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, HY, RZ]];
@@ -71,15 +71,17 @@ FX.forEach(cx => flow([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.125, '
 flow(COLD, 0.155, 'cold', [[8.4, 11.2, INF]]);
 flow(A.VH, 0.12, 'hot', [[12.6, 14.0, INF]], 0.5);
 flow([...H1.slice(0, 3), [RX, L2 + 0.45, RZ]], 0.18, 'hot', [[18.2, 19.8, INF]]);
-flow([[RX, L2 + 0.45, RZ], [RX, 12.6, RZ]], 0.18, 'hot', [[19.8, 21.0, INF]]);
-flow(H3, 0.18, 'hot', [[21.0, 23.2, INF]]);
+flow([[RX, L2 + 0.45, RZ], [RX, 12.6, RZ]], 0.18, 'hot', [[19.8, 21.0, 45.0]]);
+flow(H3, 0.18, 'hot', [[21.0, 23.2, 45.0]]);
 flow(DIL, 0.085, 'dil', [[22.8, 24.2, INF]], 0.5);
-flow(A.MK, 0.1, 'mk', [[36.6, 37.9, INF]], 0.5);
-// PROPOSTA: derivação → barrilete de aspersão
-flow([[RX, HY, RZ], [RX, HY, FZ]], 0.12, 'hot', [[56.0, 56.8, INF]], 0.5);
-flow([[RX, HY, FZ], [FX[0] - 2.2, HY, FZ]], 0.108, 'hot', [[56.8, 58.4, INF]], 0.55);
-flow([[RX, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.108, 'hot', [[56.8, 59.6, INF]], 0.55);
-const SPRAY_ON = [62.0, 61.5, 62.6];
+flow(A.MK, 0.1, 'mk', [[36.6, 37.9, 45.0]], 0.5);
+// PROPOSTA (circuito aberto): caixa d'água → topo da torre; derivação → aspersão; sobra → espessador
+flow(A.SUP, 0.155, 'mk', [[49.8, 52.8, INF]]);
+flow([[RX, HY, RZ], [RX, HY, FZ]], 0.12, 'hot', [[60.6, 61.2, INF]], 0.5);
+flow([[RX, HY, FZ], [FX[0] - 2.2, HY, FZ]], 0.108, 'hot', [[61.2, 62.6, INF]], 0.55);
+flow([[RX, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.108, 'hot', [[61.2, 63.4, INF]], 0.55);
+flow(A.ESP, 0.15, 'hot', [[85.4, 88.4, INF]]);
+const SPRAY_ON = [80.4, 79.9, 81.0];
 
 /* ---------------- câmera ---------------- */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -93,8 +95,11 @@ const SH = {
   TOWER: [V(-1.5, 11.2, 37), V(-7.2, 8.6, 0)],
   CIRC: [V(-0.5, 9.6, 35), V(-7.2, 7.0, 1.5)],
   PUMP: [V(-4.2, 4.6, 14.5), V(-8.4, 1.6, 3.2)],
+  SUP: [V(-5.5, 11.0, 39), V(-11.5, 8.6, -1.0)],
+  SCALE: [V(0.4, 3.8, 13.5), V(0, 1.5, 0.6)],
+  ESP: [V(1.5, 6.4, 26), V(4.6, 2.6, 3.6)],
 };
-const KEYS = [[0, 'OV'], [6.5, 'OV'], [8.2, 'CIRC'], [16.8, 'CIRC'], [18.6, 'TODAY'], [26.8, 'TODAY'], [28.6, 'TOWER'], [33.8, 'TOWER'], [35.8, 'PUMP'], [41.8, 'PUMP'], [44.4, 'OV'], [46.0, 'OV'], [48.0, 'MANG'], [54.6, 'MANG'], [56.4, 'HEAD'], [60.4, 'HEAD'], [62.0, 'SPRAY'], [66.0, 'SPRAY'], [67.8, 'F9'], [74.4, 'F9'], [76.6, 'TOWER'], [TOTAL, 'TOWER']];
+const KEYS = [[0, 'OV'], [6.5, 'OV'], [8.2, 'CIRC'], [16.8, 'CIRC'], [18.6, 'TODAY'], [26.8, 'TODAY'], [28.6, 'TOWER'], [33.8, 'TOWER'], [35.8, 'PUMP'], [41.8, 'PUMP'], [44.4, 'OV'], [48.4, 'OV'], [50.2, 'SUP'], [54.6, 'SUP'], [56.4, 'PUMP'], [58.8, 'PUMP'], [60.4, 'TODAY'], [63.2, 'TODAY'], [65.0, 'MANG'], [73.8, 'MANG'], [75.6, 'HEAD'], [79.0, 'HEAD'], [80.4, 'SPRAY'], [83.6, 'SPRAY'], [85.6, 'ESP'], [TOTAL, 'ESP']];
 const _pos = new THREE.Vector3(), _tg = new THREE.Vector3();
 function cam(t) {
   let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) i++;
@@ -178,23 +183,26 @@ const TAGS = [
   { a: 30.4, b: 33.8, k: anchors.cold, dx: 70, dy: 60, t: 'Volta para a bomba de vácuo', bg: C.fria },
   { a: 36.4, b: 41.8, k: anchors.mk, dx: 80, dy: 60, t: 'Água de reposição', bg: '#1FA7B8' },
   { a: 37.4, b: 41.8, k: anchors.vacPump, dx: -60, dy: -120, t: 'Antes da alimentação da bomba de vácuo', bg: H.azul },
-  // 01 mangote + TT
-  { a: 48.2, b: 54.8, k: anchors.boxHose, dx: 110, dy: 90, t: 'Mangote de saída da caixa', bg: '#1d2226' },
-  { a: 49.0, b: 54.8, k: anchors.ttM, dx: -60, dy: -110, t: 'Medidor de temperatura da água (novo)', bg: H.azul },
-  { a: 49.6, b: 54.8, k: [-1.6, L2 + 0.45, RZ], dx: -80, dy: 80, t: 'Água quente → mangote', bg: '#8B4FC9' },
-  // 02 barrilete
-  { a: 56.6, b: 60.6, k: [RX, HY, 1.6], dx: 60, dy: -120, t: 'Derivação do recalque', bg: C.quente },
-  { a: 57.4, b: 60.6, k: [FX[1] + 1.6, HY, FZ], dx: 80, dy: -150, t: 'Barrilete de aspersão (novo)', bg: C.quente },
-  // 03 sprays
-  { a: 62.6, b: 66.2, k: [FX[1] + 0.9, HY - 0.6, FZ + 0.3], dx: 90, dy: -170, t: 'Sprays de água quente sobre os discos', bg: C.quente },
-  { a: 63.2, b: 66.2, k: [FX[1] - 0.5, L1 + 1.6, FZ + 1.4], dx: -60, dy: 150, t: 'Discos girando — filtragem', bg: H.azul },
-  // 04 filtro espelho
-  { a: 68.6, b: 74.6, k: anchors.tt9, dx: -90, dy: 160, t: 'Medidor de temperatura da polpa', bg: H.azul },
-  { a: 69.4, b: 74.6, k: anchors.dt9, dx: 90, dy: 160, t: 'Medidor de densidade da polpa', bg: H.azul },
-  // 05 retorno
-  { a: 77.0, b: 81.6, k: [TOWER.x + 1.6, TY, RZ], dx: 120, dy: 35, t: 'Sobra de água quente → torre', bg: C.quente },
-  { a: 78.0, b: 81.6, k: anchors.tower, dx: -60, dy: 90, t: 'Resfria 5 a 7 °C', bg: C.fria },
-  { a: 79.0, b: 81.6, k: anchors.vacPump, dx: 140, dy: -70, t: 'Volta à bomba de vácuo', bg: H.azul },
+  // 01 caixa d'água → torre → bomba de vácuo
+  { a: 49.8, b: 54.8, k: anchors.cxAgua, dx: 70, dy: -80, t: "Caixa d'água", bg: '#1FA7B8' },
+  { a: 51.0, b: 54.8, k: anchors.supTop, dx: 40, dy: -80, t: 'Entra no topo da torre', bg: '#1FA7B8' },
+  { a: 52.6, b: 54.8, k: anchors.coldOut, dx: 120, dy: 60, t: 'Desce da torre → bomba de vácuo', bg: C.fria },
+  { a: 56.6, b: 59.0, k: anchors.vacPump, dx: 60, dy: 110, t: 'Bomba de vácuo: aquece +10 a 15 °C', bg: C.quente },
+  // novo fluxo: dois destinos
+  { a: 60.2, b: 63.2, k: [-1.2, L2 + 0.45, RZ], dx: 150, dy: -100, t: 'Opção 1: mangote da caixa', bg: '#8B4FC9' },
+  { a: 61.2, b: 63.2, k: [FX[0] + 1.1, HY, FZ], dx: -60, dy: 120, t: 'Opção 2: aspersão nos filtros', bg: C.quente },
+  // 02 mangote + medidor de vazão
+  { a: 65.2, b: 74.0, k: anchors.boxHose, dx: 110, dy: 90, t: 'Mangote de saída da caixa', bg: '#1d2226' },
+  { a: 66.0, b: 74.0, k: anchors.ftM, dx: -60, dy: -110, t: 'Medidor de vazão da água (novo)', bg: H.azul },
+  { a: 66.6, b: 74.0, k: [-1.6, L2 + 0.45, RZ], dx: -80, dy: 80, t: 'Água quente → mangote', bg: '#8B4FC9' },
+  // 03 barrilete + sprays
+  { a: 75.8, b: 79.2, k: [RX, HY, 1.6], dx: 60, dy: -120, t: 'Derivação da água quente', bg: C.quente },
+  { a: 76.4, b: 79.2, k: [FX[1] + 1.6, HY, FZ], dx: 80, dy: -150, t: 'Barrilete de aspersão (novo)', bg: C.quente },
+  { a: 80.8, b: 84.4, k: [FX[1] + 0.9, HY - 0.6, FZ + 0.3], dx: 90, dy: -170, t: 'Sprays de água quente sobre os discos', bg: C.quente },
+  { a: 81.4, b: 84.4, k: [FX[1] - 0.5, L1 + 1.6, FZ + 1.4], dx: -60, dy: 150, t: 'Discos girando — filtragem', bg: H.azul },
+  // 05 sobra → espessador
+  { a: 86.0, b: 90.6, k: anchors.espTap, dx: 60, dy: -110, t: 'Sobra de água quente', bg: C.quente },
+  { a: 87.0, b: 90.6, k: anchors.esp, dx: -60, dy: 60, t: 'Direto para o espessador', bg: C.quente },
 ];
 TAGS.forEach(tg => {
   tg.g = el('g', { opacity: 0 }, gTags);
@@ -210,11 +218,11 @@ const STEPS = [
   { c: 0, a: 7.6, b: 17.4, n: 'HOJE', t: 'Bomba de vácuo aquece a água', d: ['A água fria da torre de resfriamento alimenta a bomba de vácuo.', 'A bomba gera calor: a água sai de 10 a 15 °C mais quente.'] },
   { c: 0, a: 17.7, b: 27.5, n: 'HOJE', t: 'Recalque e diluição no mangote', d: ['A bomba elétrica recalca a água quente até o topo da torre.', 'Parte dela dilui a polpa no mangote que sai da caixa de alimentação.'] },
   { c: 0, a: 27.8, b: 42.2, n: 'HOJE', t: 'Circuito fechado', d: ['Na torre, a água perde de 5 a 7 °C e volta para a bomba de vácuo.', 'A água retirada é compensada pela reposição, antes da bomba de vácuo.'] },
-  { c: 1, a: 46.8, b: 55.2, n: '01', t: 'Mangote da caixa · medição de temperatura', d: ['Primeira opção: diluição no mangote abaixo da caixa.', 'Um medidor de temperatura mostra quantos graus de água estão entrando.'] },
-  { c: 2, a: 55.4, b: 60.9, n: '02', t: 'Barrilete de aspersão', d: ['Segunda opção: barrilete de água quente sobre os Filtros 8, 9 e 10.'] },
-  { c: 3, a: 61.1, b: 66.5, n: '03', t: 'Aspersão de água quente sobre os discos', d: ['Sprays aplicam a água quente diretamente sobre os discos.'] },
-  { c: 4, a: 66.7, b: 75.0, n: '04', t: 'Filtro 9 · filtro espelho', d: ['Medidores de temperatura e densidade da polpa.', 'O Filtro 9 serve de referência para os Filtros 8 e 10.'] },
-  { c: 5, a: 75.2, b: 81.8, n: '05', t: 'Retorno à torre · circuito fechado', d: ['A água não utilizada volta à torre, resfria e retorna à bomba de vácuo.'] },
+  { c: 1, a: 48.6, b: 59.0, n: '01', t: "Caixa d'água → torre → bomba de vácuo", d: ["A água da caixa d'água alimenta o topo da torre de resfriamento.", 'Da torre, desce para a bomba de vácuo e aquece de 10 a 15 °C.'] },
+  { c: 1, a: 59.2, b: 63.4, n: '01', t: 'Novo fluxo de água quente', d: ['Dois destinos: mangote da caixa ou aspersão nos filtros.'] },
+  { c: 2, a: 63.6, b: 74.4, n: '02', t: 'Mangote da caixa · medidor de vazão', d: ['Primeira opção: diluição da polpa no mangote abaixo da caixa.', 'Foco na vazão: a densidade da polpa é mais importante que a temperatura.'] },
+  { c: 3, a: 74.6, b: 84.6, n: '03', t: 'Aspersão de água quente sobre os discos', d: ['Segunda opção: barrilete sobre os Filtros 8, 9 e 10, com sprays sobre os discos.'] },
+  { c: 4, a: 84.8, b: 90.8, n: '04', t: 'Sobra → espessador', d: ['A água que sobra não volta mais para a torre: segue direto para o espessador.'] },
 ];
 STEPS.forEach(s => {
   s.g = el('g', { opacity: 0 }, gHud);
@@ -238,12 +246,12 @@ function badge(label, sub, fill, fg) {
   const b = tx(g, 0, 40, sub, { 'font-size': 20, 'font-weight': 600, fill: '#fff' });
   return { g, a, b };
 }
-const bHoje = badge('HOJE', 'Circuito da água quente', '#B5BEC4', H.azul), bProp = badge('PROPOSTA', 'Mangote da caixa + aspersão', H.amarelo, H.azul);
+const bHoje = badge('HOJE', 'Circuito da água quente', '#B5BEC4', H.azul), bProp = badge('PROPOSTA', 'Novo processo · circuito aberto', H.amarelo, H.azul);
 
 // barra de etapas
-const CHIPS = ['Hoje', 'Mangote', 'Barrilete', 'Aspersão', 'Filtro espelho', 'Circuito fechado'];
+const CHIPS = ['Hoje', "Caixa d'água", 'Mangote', 'Aspersão', 'Espessador'];
 const gProg = el('g', { opacity: 0 }, gHud);
-const chipW = (1560 - 5 * 10) / 6;
+const chipW = (1560 - (CHIPS.length - 1) * 10) / CHIPS.length;
 const chips = CHIPS.map((c, i) => {
   const g = el('g', { transform: `translate(${f1(60 + i * (chipW + 10))},1018)` }, gProg);
   const r = el('rect', { width: f1(chipW), height: 42, rx: 21, fill: '#FFFFFF', stroke: H.linha, 'stroke-width': 2 }, g);
@@ -257,15 +265,15 @@ const gTr = el('g', { opacity: 0 }, gHud);
 el('rect', { x: 460, y: 440, width: 1000, height: 200, rx: 18, fill: H.azul, opacity: .94, filter: 'url(#sh)' }, gTr);
 el('rect', { x: 840, y: 474, width: 240, height: 56, rx: 28, fill: H.amarelo }, gTr);
 tx(gTr, 960, 513, 'PROPOSTA', { 'font-size': 30, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle', 'letter-spacing': 3 });
-tx(gTr, 960, 586, 'Mangote da caixa + aspersão de água quente nos filtros', { 'font-size': 30, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
+tx(gTr, 960, 586, 'A partir do próximo ano: novo processo, circuito aberto', { 'font-size': 30, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 
 // título de abertura
 const gTitle = el('g', null, gHud);
 el('rect', { width: 1920, height: 1080, fill: H.azul }, gTitle);
 el('image', { href: '../logo-branca.svg', x: 130, y: 120, width: 280, height: 61 }, gTitle);
 const tA = el('g', null, gTitle);
-tx(tA, 130, 520, 'Área de Filtragem', { 'font-size': 96, 'font-weight': 800, fill: '#fff', 'letter-spacing': -1 });
-tx(tA, 130, 595, 'Filtros 8, 9 e 10: aproveitamento da água quente da bomba de vácuo', { 'font-size': 36, fill: '#CFE3F1' });
+tx(tA, 130, 520, 'Aquecimento da Polpa', { 'font-size': 96, 'font-weight': 800, fill: '#fff', 'letter-spacing': -1 });
+tx(tA, 130, 595, 'Área de Filtragem · Filtros 8, 9 e 10: aproveitamento da água quente da bomba de vácuo', { 'font-size': 36, fill: '#CFE3F1' });
 const tB = el('g', null, gTitle);
 [['Hoje', 'none', '#fff'], ['Proposta', H.amarelo, H.azul]].forEach(([s, f, c], i) => {
   const x = 130 + i * 330;
@@ -278,10 +286,10 @@ const tB = el('g', null, gTitle);
 const gEnd = el('g', { opacity: 0 }, gHud);
 el('rect', { width: 1920, height: 1080, fill: H.azul }, gEnd);
 el('image', { href: '../logo-branca.svg', x: 820, y: 300, width: 280, height: 61 }, gEnd);
-tx(gEnd, 960, 520, 'Área de Filtragem', { 'font-size': 84, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
-tx(gEnd, 960, 590, 'Proposta: água quente no mangote da caixa e por aspersão nos filtros', { 'font-size': 32, fill: '#CFE3F1', 'text-anchor': 'middle' });
+tx(gEnd, 960, 520, 'Aquecimento da Polpa', { 'font-size': 84, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+tx(gEnd, 960, 590, 'Proposta: circuito aberto · água quente no mangote da caixa e por aspersão', { 'font-size': 32, fill: '#CFE3F1', 'text-anchor': 'middle' });
 const endPills = el('g', null, gEnd);
-['Mangote da caixa', 'Sprays sobre os discos', 'Medidor de temperatura', 'Filtro 9 espelho'].forEach((s, i) => {
+["Caixa d'água → torre", 'Medidor de vazão', 'Aspersão nos discos', 'Sobra → espessador'].forEach((s, i) => {
   const x = 285 + i * 345; el('rect', { x, y: 680, width: 315, height: 56, rx: 28, fill: 'none', stroke: H.amarelo, 'stroke-width': 2 }, endPills);
   tx(endPills, x + 157, 716, s, { 'font-size': 21, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 });
@@ -300,9 +308,10 @@ function layout() {
 /* ---------------- quadro ---------------- */
 function render(t) {
   cam(t);
-  const todayOp = 1 - seg(t, 42.4, 43.4), propOp = seg(t, T.propIn, T.propIn + 1.4);
-  fadeToday(t < 43.4 ? todayOp : 0); fadeProp(propOp);
+  const todayOp = 1 - seg(t, 44.4, 45.4), propOp = seg(t, T.propIn, T.propIn + 1.4);
+  fadeToday(t < 45.4 ? todayOp : 0); fadeProp(propOp);
   updateFlows(t); updateBelt(t); updateSprays(t, propOp > 0.99);
+  if (A.g9) A.g9.visible = false;
   A.discs.forEach((d, i) => d.rotation.x = -t * 0.45 - i);
   A.fan.rotation.y = t * 5;
   updateSteam(t, seg(t, 22.0, 23.5));
@@ -319,14 +328,14 @@ function render(t) {
   });
   STEPS.forEach(s => { const op = win(t, s.a, s.b, .5); s.g.setAttribute('opacity', f1(op)); s.g.setAttribute('transform', `translate(${f1(56 - (1 - eo(op)) * 40)},46)`); });
   bHoje.g.setAttribute('opacity', f1(win(t, 7.2, 42.6, .6)));
-  bProp.g.setAttribute('opacity', f1(win(t, 46.0, 82.2, .6)));
-  gTr.setAttribute('opacity', f1(win(t, 42.6, 46.9, .5)));
-  gProg.setAttribute('opacity', f1(win(t, 7.4, 82.2, .6))); logo.setAttribute('opacity', f1(win(t, 7.2, 82.2, .6)));
+  bProp.g.setAttribute('opacity', f1(win(t, 48.2, 91.4, .6)));
+  gTr.setAttribute('opacity', f1(win(t, 42.6, 48.6, .5)));
+  gProg.setAttribute('opacity', f1(win(t, 7.4, 91.4, .6))); logo.setAttribute('opacity', f1(win(t, 7.2, 91.4, .6)));
   let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; });
   chips.forEach((c, i) => {
-    const on = i === act, done = i < act || t > 81.4;
-    c.r.setAttribute('fill', on && t <= 81.4 ? H.azul : (done ? '#E3ECF3' : '#FFFFFF')); c.r.setAttribute('stroke', on && t <= 81.4 ? H.amarelo : H.linha); c.r.setAttribute('stroke-width', on ? 3 : 2);
-    c.tt.setAttribute('fill', on && t <= 81.4 ? '#FFFFFF' : (done ? H.titulo : H.cinza));
+    const on = i === act, done = i < act || t > 90.4;
+    c.r.setAttribute('fill', on && t <= 90.4 ? H.azul : (done ? '#E3ECF3' : '#FFFFFF')); c.r.setAttribute('stroke', on && t <= 90.4 ? H.amarelo : H.linha); c.r.setAttribute('stroke-width', on ? 3 : 2);
+    c.tt.setAttribute('fill', on && t <= 90.4 ? '#FFFFFF' : (done ? H.titulo : H.cinza));
   });
   gTitle.setAttribute('opacity', f1(1 - ease(seg(t, 6.4, 7.6))));
   tA.setAttribute('opacity', f1(eo(seg(t, .2, 1.2)))); tA.setAttribute('transform', `translate(${f1((1 - eo(seg(t, .2, 1.2))) * -60)},0)`);

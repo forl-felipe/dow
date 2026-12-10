@@ -11,7 +11,7 @@ srv.listen(0, async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (!/GPU stall|ReadPixels/.test(m.text())) console.log(m.type(), m.text().slice(0, 300)); });
-  await p.goto(`http://localhost:${port}/3d/index.html?anim`); await p.waitForFunction(() => window.__ready, null, { timeout: 300000 });
+  await p.goto(`http://localhost:${port}/3d/index.html?anim${process.env.VARIANT ? '&v=' + process.env.VARIANT : ''}`); await p.waitForFunction(() => window.__ready, null, { timeout: 300000 });
   if (mode === 'snap') {
     const dir = process.argv[4] || '.';
     for (const t of process.argv[3].split(',').map(Number)) { const t0 = Date.now(); await p.evaluate(t => renderAt(t), t); await p.screenshot({ path: path.join(dir, `snap-${t}.png`) }); console.log(t, Date.now() - t0, 'ms'); }

@@ -1,0 +1,307 @@
+/* ============================================================
+   Área de Filtragem — animação "Filtro espelho" (Filtro 9)
+   renderAt(t) desenha o quadro do instante t (segundos)
+   ============================================================ */
+import { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, W, Hh, proj, ov, C } from './main.js';
+
+const TOTAL = 46;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => x * x * (3 - 2 * x);
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const win = (t, a, b, f = .5) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b));
+const frac = (x) => x - Math.floor(x);
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const INF = 1e9;
+
+/* ---------------- fluxo dentro dos tubos (pulsos luminosos) ---------------- */
+const pulseMat = {
+  hot: new THREE.MeshStandardMaterial({ color: '#ff6a3d', emissive: '#ff2a00', emissiveIntensity: .6, roughness: .3 }),
+  cold: new THREE.MeshStandardMaterial({ color: '#62c0ff', emissive: '#0a70ff', emissiveIntensity: .55, roughness: .3 }),
+  pulp: new THREE.MeshStandardMaterial({ color: '#c29268', emissive: '#5a3410', emissiveIntensity: .4, roughness: .4 }),
+  dil: new THREE.MeshStandardMaterial({ color: '#c08aff', emissive: '#7a2be0', emissiveIntensity: .55, roughness: .3 }),
+  mk: new THREE.MeshStandardMaterial({ color: '#5fe3f0', emissive: '#0a9fb0', emissiveIntensity: .55, roughness: .3 }),
+};
+const sphere = new THREE.SphereGeometry(1, 14, 10);
+const inst = {};
+for (const k in pulseMat) { inst[k] = new THREE.InstancedMesh(sphere, pulseMat[k], 2500); inst[k].frustumCulled = false; scene.add(inst[k]); }
+
+const FLOWS = [];
+function flow(pts, r, col, wins, sp = 0.62, v = 2.4) {
+  const P = pts.map(p => new THREE.Vector3(...p)), cum = [0];
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
+  FLOWS.push({ P, cum, L: cum[cum.length - 1], r, col, wins, sp, v });
+}
+const UP = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _d = new THREE.Vector3();
+function at(f, s) {
+  let i = 1; while (i < f.cum.length - 1 && f.cum[i] < s) i++;
+  const a = f.P[i - 1], b = f.P[i], u = (s - f.cum[i - 1]) / Math.max(1e-6, f.cum[i] - f.cum[i - 1]);
+  _p.copy(a).lerp(b, clamp(u)); _d.copy(b).sub(a).normalize();
+}
+function fillOf(f, t) {
+  let v = 0; for (const [a, b, e] of f.wins) if (t >= a && t < e) v = Math.max(v, seg(t, a, b)); return v;
+}
+function updateFlows(t) {
+  const cnt = {}; for (const k in inst) cnt[k] = 0;
+  for (const f of FLOWS) {
+    const fl = fillOf(f, t) * f.L; if (fl <= 0) continue;
+    const im = inst[f.col], ph = frac(t * f.v / f.sp) * f.sp;
+    for (let s = ph; s < fl; s += f.sp) {
+      at(f, s); _q.setFromUnitVectors(UP, _d); _s.set(f.r, 0.2, f.r); _m.compose(_p, _q, _s); im.setMatrixAt(cnt[f.col]++, _m);
+    }
+    if (fl < f.L) { at(f, fl); _q.setFromUnitVectors(UP, _d); _s.set(f.r * 1.12, f.r * 1.4, f.r * 1.12); _m.compose(_p, _q, _s); im.setMatrixAt(cnt[f.col]++, _m); }
+  }
+  for (const k in inst) { inst[k].count = cnt[k]; inst[k].instanceMatrix.needsUpdate = true; }
+}
+
+/* ---------------- roteiro ---------------- */
+const T = { propIn: 0, end: 42.4 };
+const yb = A.yb, PY = A.PY, PZ = A.PZ;
+// somente a polpa (processo em operação)
+flow([[13.2, yb + 1.9, -2.6], [13.2, yb + 1.9, BOX.z], [BOX.x + BOX.w / 2, yb + 1.9, BOX.z]], 0.17, 'pulp', [[5.6, 7.4, INF]]);
+flow([[BOX.x, yb - 0.7, BOX.z], [BOX.x, PY, PZ]], 0.16, 'pulp', [[7.4, 8.0, INF]]);
+flow([[BOX.x, PY, PZ], [FX[0] + 2.15, PY, PZ]], 0.15, 'pulp', [[8.0, 10.0, INF]]);
+flow([[BOX.x, PY, PZ], [FX[2] + 2.15, PY, PZ]], 0.15, 'pulp', [[8.0, 10.0, INF]]);
+FX.forEach(cx => flow([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.125, 'pulp', [[10.0, 11.0, INF]]));
+const SPRAY_ON = [INF, INF, INF];
+
+/* ---------------- câmera ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SH = {
+  OV: [V(-2, 12.2, 50), V(1.5, 8.1, 0)],
+  TODAY: [V(0, 14.8, 39), V(-0.8, 10.6, 0)],
+  MANG: [V(4.0, 14.6, 23), V(0.0, 10.6, 1.6)],
+  HEAD: [V(-1.5, 11.0, 27), V(-1.2, 8.2, 0.6)],
+  SPRAY: [V(2.2, 11.0, 15.5), V(0.1, 8.35, 0.4)],
+  F9: [V(0.6, 8.6, 10.5), V(-0.1, 7.15, 1.2)],
+  TOWER: [V(-1.5, 11.2, 37), V(-7.2, 8.6, 0)],
+  FILT: [V(0.5, 10.2, 30), V(0.5, 6.6, 0.5)],
+  CIRC: [V(-0.5, 9.6, 35), V(-7.2, 7.0, 1.5)],
+  PUMP: [V(-4.2, 4.6, 14.5), V(-8.4, 1.6, 3.2)],
+  SUP: [V(-5.5, 11.0, 39), V(-11.5, 8.6, -1.0)],
+  SCALE: [V(0.4, 3.8, 13.5), V(0, 1.5, 0.6)],
+  ESP: [V(1.5, 6.4, 26), V(4.6, 2.6, 3.6)],
+};
+const KEYS = [[0, 'OV'], [6.0, 'OV'], [12.4, 'FILT'], [19.6, 'FILT'], [21.2, 'F9'], [26.6, 'F9'], [28.4, 'SCALE'], [34.8, 'SCALE'], [37.0, 'FILT'], [TOTAL, 'FILT']];
+const _pos = new THREE.Vector3(), _tg = new THREE.Vector3();
+function cam(t) {
+  let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) i++;
+  const [ta, a] = KEYS[i], [tb, b] = KEYS[i + 1], u = ease(seg(t, ta, tb));
+  _pos.copy(SH[a][0]).lerp(SH[b][0], u); _tg.copy(SH[a][1]).lerp(SH[b][1], u);
+  // leve deriva para dar vida às tomadas paradas
+  _pos.x += Math.sin(t * 0.21) * 0.35; _pos.y += Math.sin(t * 0.17 + 1) * 0.15;
+  camera.position.copy(_pos); camera.lookAt(_tg); camera.updateMatrixWorld();
+}
+
+/* ---------------- materiais com fade (grupos Hoje / Proposta) ---------------- */
+function fadeable(g, skip) {
+  const list = [];
+  g.traverse(o => { if (!o.isMesh || skip.has(o)) return; o.material = o.material.clone(); list.push(o.material); });
+  return (op) => { g.visible = op > 0.001; list.forEach(m => { m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op > 0.5; }); };
+}
+const sprayObjs = new Set(); A.sprays.forEach(sp => { sp.cones.forEach(c => sprayObjs.add(c)); sp.drops.forEach(d => sprayObjs.add(d.m)); });
+const fadeToday = fadeable(gToday, new Set()), fadeProp = fadeable(gProp, sprayObjs);
+A.sprays.forEach(sp => { sp.mat = mat.spray.clone(); sp.mat.color.set('#c6ecff'); sp.mat.emissive = new THREE.Color('#2a8ad0'); sp.mat.emissiveIntensity = .35; sp.cones.forEach(c => c.material = sp.mat); sp.drops.forEach(d => d.m.scale.setScalar(1.5)); });
+
+/* ---------------- partes móveis ---------------- */
+const belt = A.belt, beltPieces = [];
+if (belt) for (let i = 0; i < 3; i++) for (let x = belt.x0; x < belt.x1; x += 0.055) for (let k = 0; k < 3; k++) {
+  const id = beltPieces.length * 7.31 + 3;
+  beltPieces.push({ L: i, x: x + rnd(id) * .05, y: 1.25 + 0.06 + i * 0.035 + rnd(id + 1) * 0.06, z: FZ + (rnd(id + 2) - .5) * 0.62 * (1 - 0.25 * rnd(id + 5)), e: new THREE.Euler(rnd(id + 3) * 6, rnd(id + 4) * 6, 0), s: 0.7 + rnd(id + 6) * 0.6 });
+}
+if (belt) belt.inst.count = Math.min(beltPieces.length, 5200);
+const _e = new THREE.Quaternion();
+function updateBelt(t) {
+  if (!belt) return;
+  const span = belt.x1 - belt.x0, off = t * 0.7;
+  for (let n = 0; n < belt.inst.count; n++) {
+    const b = beltPieces[n], x = belt.x0 + frac((b.x - belt.x0 + off) / span) * span, vis = x >= FX[b.L] - 0.3;
+    _e.setFromEuler(b.e); _p.set(x, b.y, b.z); _s.setScalar(vis ? b.s : 0.0001); _m.compose(_p, _e, _s); belt.inst.setMatrixAt(n, _m);
+  }
+  belt.inst.instanceMatrix.needsUpdate = true;
+}
+function updateSprays(t, propOn) {
+  A.sprays.forEach((sp, i) => {
+    const on = propOn ? seg(t, SPRAY_ON[i], SPRAY_ON[i] + 0.9) : 0;
+    sp.mat.opacity = 0.5 * on; sp.cones.forEach(c => { c.visible = on > 0; c.scale.set(0.4 + 0.6 * on, on, 0.4 + 0.6 * on); });
+    sp.drops.forEach(d => {
+      const p = frac(d.ph + t * 1.35), vis = on > 0 && p < on * 1.05;
+      d.m.visible = vis; if (!vis) return;
+      const r = p * 0.42; d.m.position.set(d.x + Math.cos(d.a) * r * .7, HY - 0.4 - p * 0.66, FZ + Math.sin(d.a) * r);
+    });
+  });
+}
+function updateSteam(t, k) {
+  A.steam.forEach(s => {
+    const p = frac(s.ph + t * 0.22), sc = s.r * (0.55 + p * 1.3) * Math.max(0.0001, k);
+    s.m.position.set(s.x + Math.sin(t * 0.4 + s.ph * 9) * 0.3 * p, s.y + p * 5.0, s.z); s.m.scale.setScalar(sc / s.r);
+    s.m.material.opacity = 0.55 * Math.sin(Math.PI * p) * k; s.m.visible = k > 0.01;
+  });
+}
+
+/* ---------------- HUD (SVG) ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const H = { azul: '#00335A', medio: '#004070', titulo: '#003B6C', amarelo: '#FFC000', claro: '#59C6F2', cinza: '#61889B', linha: '#C9D5DE', texto: '#3C4F5D' };
+function el(tag, a, p) { const e = document.createElementNS(NS, tag); if (a) for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+function tx(p, x, y, s, a) { const e = el('text', Object.assign({ x, y }, a), p); e.textContent = s; return e; }
+const f1 = (v) => (Math.round(v * 10) / 10).toString();
+ov.innerHTML = '';
+const defs = el('defs', null, ov);
+defs.innerHTML = `<filter id="sh" x="-10%" y="-20%" width="120%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#002643" flood-opacity=".25"/></filter>
+<filter id="sh2" x="-10%" y="-30%" width="120%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#002643" flood-opacity=".3"/></filter>`;
+const gTags = el('g', null, ov), gHud = el('g', null, ov);
+
+// etiquetas no mundo
+const TAGS = [
+  { a: 7.0, b: 12.2, k: anchors.box, dx: 150, dy: 50, t: 'Caixa de alimentação única', bg: H.azul },
+  { a: 8.6, b: 12.2, k: anchors.pulpH, dx: 90, dy: 60, t: 'Mesma polpa → Filtros 8, 9 e 10', bg: '#8A6B58' },
+  { a: 13.6, b: 19.6, k: anchors.f0, dx: -40, dy: 110, t: 'Filtro 8', bg: H.cinza },
+  { a: 13.2, b: 19.6, k: anchors.f1, dx: 30, dy: 140, t: 'Filtro 9 · filtro espelho', bg: H.azul },
+  { a: 13.6, b: 19.6, k: anchors.f2, dx: 40, dy: 110, t: 'Filtro 10', bg: H.cinza },
+  { a: 21.4, b: 26.8, k: anchors.tt9, dx: -90, dy: 160, t: 'Medidor de temperatura da polpa', bg: H.azul },
+  { a: 22.2, b: 26.8, k: anchors.dt9, dx: 90, dy: 160, t: 'Medidor de densidade da polpa', bg: H.azul },
+  { a: 28.6, b: 34.8, k: anchors.scale0, dx: -40, dy: 130, t: 'Balança antes do Filtro 9', bg: '#B07A00' },
+  { a: 29.4, b: 34.8, k: anchors.scale1, dx: 40, dy: 130, t: 'Balança depois do Filtro 9', bg: '#B07A00' },
+  { a: 31.4, b: 34.8, k: [0, 1.55, FZ], dx: -150, dy: -150, t: 'Diferença = produção do Filtro 9', bg: H.azul },
+  { a: 37.4, b: 42.0, k: anchors.f1, dx: 30, dy: 140, t: 'Referência', bg: H.azul },
+  { a: 38.2, b: 42.0, k: anchors.f0, dx: -40, dy: 110, t: 'Ajuste pelo Filtro 9', bg: H.cinza },
+  { a: 38.2, b: 42.0, k: anchors.f2, dx: 40, dy: 110, t: 'Ajuste pelo Filtro 9', bg: H.cinza },
+];
+TAGS.forEach(tg => {
+  tg.g = el('g', { opacity: 0 }, gTags);
+  tg.ln = el('line', { stroke: tg.bg, 'stroke-width': 2.5 }, tg.g);
+  tg.dot = el('circle', { r: 6, fill: H.amarelo, stroke: tg.bg, 'stroke-width': 2.5 }, tg.g);
+  tg.box = el('g', null, tg.g);
+  tg.rect = el('rect', { height: 44, rx: 22, fill: tg.bg, filter: 'url(#sh2)' }, tg.box);
+  tg.txt = tx(tg.box, 20, 29, tg.t, { 'font-size': 20, 'font-weight': 600, fill: '#fff' });
+});
+
+// cartões
+const STEPS = [
+  { c: 0, a: 6.2, b: 12.4, n: '01', t: 'Uma polpa, três filtros', d: ['Os Filtros 8, 9 e 10 recebem a mesma polpa da caixa de alimentação única.'] },
+  { c: 1, a: 12.6, b: 19.8, n: '02', t: 'Filtro 9 · filtro espelho', d: ['Um filtro instrumentado, referência para os Filtros 8 e 10.'] },
+  { c: 2, a: 20.0, b: 27.0, n: '03', t: 'Temperatura e densidade da polpa', d: ['Medidores no tanque do Filtro 9 acompanham a polpa em filtração.'] },
+  { c: 3, a: 27.2, b: 35.0, n: '04', t: 'Balanças na correia', d: ['Uma balança antes e outra depois do Filtro 9.', 'A diferença entre as duas mostra a produção do filtro.'] },
+  { c: 4, a: 35.2, b: 42.2, n: '05', t: 'Referência para os demais filtros', d: ['Densidade, temperatura e produção medidas no Filtro 9', 'orientam o ajuste dos Filtros 8 e 10.'] },
+];
+STEPS.forEach(s => {
+  s.g = el('g', { opacity: 0 }, gHud);
+  const h = s.d.length > 1 ? 146 : 118;
+  s.bg = el('rect', { x: 0, y: 0, width: 1100, height: h, rx: 10, fill: '#FFFFFF', filter: 'url(#sh)' }, s.g);
+  const nb = s.n === 'HOJE' ? H.cinza : H.azul;
+  el('rect', { x: 0, y: 0, width: 128, height: h, rx: 10, fill: nb }, s.g);
+  el('rect', { x: 118, y: 0, width: 10, height: h, fill: nb }, s.g);
+  el('rect', { x: 0, y: h - 8, width: 128, height: 8, fill: H.amarelo }, s.g);
+  tx(s.g, 64, h / 2 + (s.n.length > 2 ? 11 : 17), s.n, { 'font-size': s.n.length > 2 ? 30 : 50, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle' });
+  s.tt = [tx(s.g, 158, 50, s.t, { 'font-size': 34, 'font-weight': 700, fill: H.azul })];
+  s.d.forEach((d, i) => s.tt.push(tx(s.g, 158, 88 + i * 30, d, { 'font-size': 20, fill: H.texto })));
+});
+
+// selo de seção (canto superior direito)
+function badge(label, sub, fill, fg) {
+  const g = el('g', { opacity: 0 }, gHud);
+  el('rect', { x: 0, y: 0, width: 10, height: 64, rx: 32, fill: H.azul, filter: 'url(#sh)' }, g);
+  el('rect', { x: 10, y: 10, width: 10, height: 44, rx: 22, fill }, g);
+  const a = tx(g, 0, 41, label, { 'font-size': 21, 'font-weight': 800, fill: fg, 'text-anchor': 'middle', 'letter-spacing': 2 });
+  const b = tx(g, 0, 40, sub, { 'font-size': 20, 'font-weight': 600, fill: '#fff' });
+  return { g, a, b };
+}
+const bHoje = badge('FILTRO 9', 'Filtro espelho', H.amarelo, H.azul), bProp = bHoje;
+
+// barra de etapas
+const CHIPS = ['Três filtros', 'Filtro espelho', 'Temperatura · densidade', 'Balanças', 'Referência'];
+const gProg = el('g', { opacity: 0 }, gHud);
+const chipW = (1560 - (CHIPS.length - 1) * 10) / CHIPS.length;
+const chips = CHIPS.map((c, i) => {
+  const g = el('g', { transform: `translate(${f1(60 + i * (chipW + 10))},1018)` }, gProg);
+  const r = el('rect', { width: f1(chipW), height: 42, rx: 21, fill: '#FFFFFF', stroke: H.linha, 'stroke-width': 2 }, g);
+  const tt = tx(g, chipW / 2, 27, `${i + 1}  ${c}`, { 'font-size': 17, 'font-weight': 600, fill: H.cinza, 'text-anchor': 'middle' });
+  return { r, tt };
+});
+const logo = el('image', { href: '../logo-azul.svg', x: 1690, y: 1020, width: 176, height: 39, opacity: 0 }, gHud);
+
+// transição PROPOSTA
+const gTr = el('g', { opacity: 0 }, gHud);
+el('rect', { x: 460, y: 440, width: 1000, height: 200, rx: 18, fill: H.azul, opacity: .94, filter: 'url(#sh)' }, gTr);
+el('rect', { x: 840, y: 474, width: 240, height: 56, rx: 28, fill: H.amarelo }, gTr);
+tx(gTr, 960, 513, 'PROPOSTA', { 'font-size': 30, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle', 'letter-spacing': 3 });
+tx(gTr, 960, 586, 'A partir do próximo ano: novo processo, circuito aberto', { 'font-size': 30, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
+
+// título de abertura
+const gTitle = el('g', null, gHud);
+el('rect', { width: 1920, height: 1080, fill: H.azul }, gTitle);
+el('image', { href: '../logo-branca.svg', x: 130, y: 120, width: 280, height: 61 }, gTitle);
+const tA = el('g', null, gTitle);
+tx(tA, 130, 520, 'Filtro Espelho', { 'font-size': 96, 'font-weight': 800, fill: '#fff', 'letter-spacing': -1 });
+tx(tA, 130, 595, 'Área de Filtragem · o Filtro 9 como referência para os Filtros 8 e 10', { 'font-size': 36, fill: '#CFE3F1' });
+const tB = el('g', null, gTitle);
+[].forEach(([s, f, c], i) => {
+  const x = 130 + i * 330;
+  el('rect', { x, y: 730, width: 280, height: 64, rx: 32, fill: f, stroke: i ? H.amarelo : H.claro, 'stroke-width': 2 }, tB);
+  tx(tB, x + 140, 772, s, { 'font-size': 26, 'font-weight': 700, fill: c, 'text-anchor': 'middle' });
+  if (!i) tx(tB, x + 305, 773, '›', { 'font-size': 34, fill: H.amarelo, 'text-anchor': 'middle' });
+});
+
+// encerramento
+const gEnd = el('g', { opacity: 0 }, gHud);
+el('rect', { width: 1920, height: 1080, fill: H.azul }, gEnd);
+el('image', { href: '../logo-branca.svg', x: 820, y: 300, width: 280, height: 61 }, gEnd);
+tx(gEnd, 960, 520, 'Filtro Espelho', { 'font-size': 84, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+tx(gEnd, 960, 590, 'Filtro 9: temperatura, densidade e produção como referência', { 'font-size': 32, fill: '#CFE3F1', 'text-anchor': 'middle' });
+const endPills = el('g', null, gEnd);
+['Medidor de temperatura', 'Medidor de densidade', 'Balanças antes e depois', 'Referência p/ Filtros 8 e 10'].forEach((s, i) => {
+  const x = 285 + i * 345; el('rect', { x, y: 680, width: 315, height: 56, rx: 28, fill: 'none', stroke: H.amarelo, 'stroke-width': 2 }, endPills);
+  tx(endPills, x + 157, 716, s, { 'font-size': 21, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
+});
+
+function layout() {
+  TAGS.forEach(tg => { tg.w = tg.txt.getComputedTextLength() + 40; tg.rect.setAttribute('width', f1(tg.w)); });
+  STEPS.forEach(s => s.bg.setAttribute('width', f1(Math.max(...s.tt.map(e => e.getComputedTextLength())) + 196)));
+  [bHoje, bProp].forEach(b => {
+    const wa = b.a.getComputedTextLength() + 44, wb = b.b.getComputedTextLength(), w = wa + wb + 60;
+    const r = b.g.querySelectorAll('rect'); r[0].setAttribute('width', f1(w)); r[1].setAttribute('width', f1(wa));
+    b.a.setAttribute('x', f1(10 + wa / 2)); b.b.setAttribute('x', f1(10 + wa + 22));
+    b.g.setAttribute('transform', `translate(${f1(1864 - w)},46)`);
+  });
+}
+
+/* ---------------- quadro ---------------- */
+function render(t) {
+  cam(t);
+  const todayOp = 1 - seg(t, 44.4, 45.4), propOp = seg(t, T.propIn, T.propIn + 1.4);
+  fadeToday(0); fadeProp(0);
+  updateFlows(t); updateBelt(t); updateSprays(t, false);
+  A.discs.forEach((d, i) => d.rotation.x = -t * 0.45 - i);
+  A.fan.rotation.y = t * 5;
+  updateSteam(t, 1);
+  renderer.render(scene, camera);
+
+  // etiquetas
+  TAGS.forEach(tg => {
+    const op = win(t, tg.a, tg.b, .45); if (op <= 0) { tg.g.setAttribute('opacity', 0); return; }
+    const [sx, sy] = proj(tg.k), bx = sx + tg.dx, by = sy + tg.dy, left = tg.dx < 0, rx = left ? bx - tg.w : bx;
+    tg.ln.setAttribute('x1', f1(sx)); tg.ln.setAttribute('y1', f1(sy)); tg.ln.setAttribute('x2', f1(bx)); tg.ln.setAttribute('y2', f1(by));
+    tg.dot.setAttribute('cx', f1(sx)); tg.dot.setAttribute('cy', f1(sy));
+    tg.box.setAttribute('transform', `translate(${f1(rx)},${f1(by - 22 + (1 - eo(op)) * 10)})`);
+    tg.g.setAttribute('opacity', f1(op));
+  });
+  STEPS.forEach(s => { const op = win(t, s.a, s.b, .5); s.g.setAttribute('opacity', f1(op)); s.g.setAttribute('transform', `translate(${f1(56 - (1 - eo(op)) * 40)},46)`); });
+  bHoje.g.setAttribute('opacity', f1(win(t, 5.6, 42.8, .6)));
+  gTr.setAttribute('opacity', 0);
+  gProg.setAttribute('opacity', f1(win(t, 5.8, 42.8, .6))); logo.setAttribute('opacity', f1(win(t, 5.6, 42.8, .6)));
+  let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; });
+  chips.forEach((c, i) => {
+    const on = i === act, done = i < act || t > 42.2;
+    c.r.setAttribute('fill', on && t <= 42.2 ? H.azul : (done ? '#E3ECF3' : '#FFFFFF')); c.r.setAttribute('stroke', on && t <= 42.2 ? H.amarelo : H.linha); c.r.setAttribute('stroke-width', on ? 3 : 2);
+    c.tt.setAttribute('fill', on && t <= 42.2 ? '#FFFFFF' : (done ? H.titulo : H.cinza));
+  });
+  gTitle.setAttribute('opacity', f1(1 - ease(seg(t, 4.8, 6.0))));
+  tA.setAttribute('opacity', f1(eo(seg(t, .2, 1.2)))); tA.setAttribute('transform', `translate(${f1((1 - eo(seg(t, .2, 1.2))) * -60)},0)`);
+  tB.setAttribute('opacity', f1(eo(seg(t, 1.2, 2.2))));
+  gEnd.setAttribute('opacity', f1(ease(seg(t, T.end, T.end + 1))));
+}
+
+function imgsLoaded() { return Promise.all([...ov.querySelectorAll('image')].map(im => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = new URL(im.getAttribute('href'), location.href).href; }))); }
+window.TOTAL = TOTAL;
+window.renderAt = (t) => render(t);
+(async () => { await document.fonts.ready; await imgsLoaded(); layout(); render(0); window.__ready = true; })();
