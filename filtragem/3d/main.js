@@ -196,6 +196,25 @@ stair(SX2, 2.5, 0.0, L1, -3.3); landing(-13.0, L1, -3.75, 1.4, 1.3);
 stair(SX1, L1, -3.3, 7.5, 0.0); landing(-13.62, 7.5, 0.55, 2.5, 1.1);
 stair(SX2, 7.5, 0.0, L2, 3.3); landing(-13.0, L2, 3.75, 1.4, 1.3);
 
+/* ---------- correia transportadora (térreo) ---------- */
+(function () {
+  const x0 = -14.6, x1 = 16.5, L = x1 - x0, cx = (x0 + x1) / 2;
+  box(L, 0.07, 1.0, mat.belt, cx, BELT_Y, FZ);
+  [-0.58, 0.58].forEach(dz => box(L, 0.28, 0.08, mat.beltFrame, cx, BELT_Y - 0.12, FZ + dz));
+  for (let x = x0 + 0.5; x < x1; x += 2.6) [-0.58, 0.58].forEach(dz => box(0.1, BELT_Y - 0.25, 0.1, mat.beltFrame, x, (BELT_Y - 0.25) / 2 + 0.25, FZ + dz));
+  for (let x = x0 + 0.3; x < x1; x += 0.9) { const r = rod([x, BELT_Y - 0.1, FZ - 0.55], [x, BELT_Y - 0.1, FZ + 0.55], 0.06, mat.steel, 10); }
+  [x0, x1].forEach(x => rod([x, BELT_Y - 0.06, FZ - 0.55], [x, BELT_Y - 0.06, FZ + 0.55], 0.2, mat.steelD, 20));
+  // material filtrado sobre a correia (aumenta a cada filtro)
+  const geo = new THREE.DodecahedronGeometry(0.075, 0), inst = new THREE.InstancedMesh(geo, mat.cake, 5200); inst.castShadow = true; inst.receiveShadow = true;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(); let n = 0;
+  FX.forEach((fx, i) => { for (let x = fx - 0.3; x < x1 - 0.2; x += 0.055) for (let k = 0; k < 3; k++) { if (n >= 5200) break; const id = n * 7.31;
+    p.set(x + rnd(id) * .05, BELT_Y + 0.06 + i * 0.035 + rnd(id + 1) * 0.06, FZ + (rnd(id + 2) - .5) * 0.62 * (1 - 0.25 * rnd(id + 5)));
+    q.setFromEuler(new THREE.Euler(rnd(id + 3) * 6, rnd(id + 4) * 6, 0)); s.setScalar(0.7 + rnd(id + 6) * 0.6); m4.compose(p, q, s); inst.setMatrixAt(n++, m4); } });
+  inst.count = n; scene.add(inst);
+  A.belt = { inst, x0: FX[0] - 0.3, x1: x1 - 0.2, n };
+  anchors.belt = [12.5, BELT_Y + 0.1, FZ + 0.5];
+})();
+
 /* ---------- filtros a disco (1º andar) ---------- */
 function filtro(cx, i) {
   const g = new THREE.Group(); g.position.set(cx, 0, FZ); scene.add(g);
@@ -223,8 +242,8 @@ function filtro(cx, i) {
   // tremonha de descarga + chute até a correia
   const hg = new THREE.CylinderGeometry(1.25, 0.45, 0.9, 4, 1, true); hg.rotateY(Math.PI / 4);
   add(hg, mat.tank, 0, L1 - 0.1, 0, g);
-  box(0.62, 1.0, 0.62, mat.steel, 0, L1 - 1.05, 0, g);
-  box(0.8, 0.1, 0.8, mat.steelD, 0, L1 - 1.55, 0, g);
+  box(0.62, L1 - 0.55 - (BELT_Y + 0.75), 0.62, mat.steel, 0, (L1 - 0.55 + BELT_Y + 0.75) / 2, 0, g);
+  box(0.8, 0.12, 0.8, mat.steelD, 0, BELT_Y + 0.75, 0, g);
   // placa de identificação no tanque
   const pl = add(new THREE.PlaneGeometry(2.0, 0.5), M({ map: texLabel(`FILTRO ${8 + i}`), roughness: .5 }), 0, yc - 0.75, R + 0.01, g, false);
   anchors['f' + i] = [cx, yc - 0.75, FZ + R];
@@ -362,14 +381,22 @@ anchors.hotRiser = [-6.55, 2.9, 2.75];
 anchors.toTower = [TOWER.x + 1.6, TY, RZ];
 anchors.header = [FX[0] + 1.1, HY, FZ];
 
-/* ---------- HOJE: diluição da polpa na caixa (roxo) ---------- */
-ROOT = gToday;
+/* ---------- água quente → mangote que sai debaixo da caixa (hoje e proposta) ---------- */
 const DIL = [[RX, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, BOX.z + 0.12]];
 pipe(DIL, 0.065, mat.dil, false);
 box(0.24, 0.24, 0.24, mat.dil, -2.6, L2 + 0.45, RZ);
 anchors.dil = [BOX.x, L2 + 0.45, BOX.z + 0.12];
-ROOT = scene;
 gToday.visible = false;
+
+/* ---------- balanças ---------- */
+[-3.2, 3.2].forEach((x, i) => {
+  box(1.2, 0.3, 1.36, mat.yellow, x, BELT_Y - 0.32, FZ);
+  [-0.5, 0.5].forEach(dx => box(0.14, BELT_Y - 0.45, 0.14, mat.yellow, x + dx, (BELT_Y - 0.45) / 2 + 0.25, FZ + 0.62));
+  box(0.1, 2.0, 0.1, mat.steelD, x + 0.9, 1.25, FZ + 1.25);
+  box(0.62, 0.42, 0.14, mat.navy, x + 0.9, 2.3, FZ + 1.25);
+  add(new THREE.PlaneGeometry(0.5, 0.28), M({ map: texLabel('t/h', '#0E1E2A', '#3DDC84'), emissive: '#0a2a14', roughness: .3 }), x + 0.9, 2.3, FZ + 1.33, scene, false);
+  anchors['scale' + i] = [x, BELT_Y - 0.2, FZ + 0.7];
+});
 
 /* ---------- água fria (azul) — sai por baixo da torre → bomba de vácuo ---------- */
 const COLD = [[TOWER.x + 0.9, L2 + 0.6, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, 3.05], [-11.4, L2 + 0.36, 3.05], [-11.4, 1.95, 3.05], [-9.2, 1.95, 3.05], [-9.2, 1.35, 3.05]];
@@ -401,7 +428,7 @@ function pill(anchor, dx, dy, text, bg, fg = '#fff', fs = 19) {
 function legend() {
   let x = 640; const y = 1046;
   sel('rect', { x: 600, y: 1018, width: 1300, height: 56, rx: 28, fill: '#FFFFFF', opacity: .9 });
-  [['Água quente', C.quente], ['Água fria', C.fria], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
+  [['Água quente', C.quente], ['Água fria', C.fria], ['Água quente → mangote da caixa', C.roxo], ['Polpa', '#8A6B58'], ['Vácuo', '#7A8A96']].forEach(([t, c]) => {
     sel('line', { x1: x, y1: y, x2: x + 36, y2: y, stroke: c, 'stroke-width': 9, 'stroke-linecap': 'round' });
     const tt = sel('text', { x: x + 48, y: y + 6, 'font-size': 18, 'font-weight': 600, fill: '#003B6C' }); tt.textContent = t; x += 48 + tt.getComputedTextLength() + 34;
   });
@@ -412,6 +439,10 @@ if (!ANIM) document.fonts.ready.then(() => {
   pill(anchors.tower, -70, -60, 'Torre de resfriamento', C.azul);
   pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
   pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
+  pill(anchors.dil, 170, 25, 'Água quente → mangote abaixo da caixa', C.roxo, '#fff', 17);
+  pill(anchors.scale0, 40, 55, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.scale1, 60, 70, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.belt, -40, 150, 'Correia (material filtrado)', C.azul, '#fff', 17);
   pill(anchors.cold, 30, -10, 'Água fria → bomba de vácuo', C.fria);
   pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
   pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
@@ -432,8 +463,8 @@ if (!ANIM) document.fonts.ready.then(() => {
   sel('line', { x1: fx9, y1: fy9, x2: IX, y2: IY + IH * 0.62, stroke: C.amarelo, 'stroke-width': 3, 'stroke-dasharray': '8 6' });
   sel('circle', { cx: fx9, cy: fy9, r: 7, fill: C.amarelo, stroke: C.azul, 'stroke-width': 2.5 });
   sel('rect', { x: IX - 2, y: IY - 2, width: IW + 4, height: IH + 4, rx: 10, fill: 'none', stroke: C.azul, 'stroke-width': 5, style: 'filter:drop-shadow(0 4px 8px rgba(0,38,67,.35))' });
-  sel('rect', { x: IX, y: IY - 44, width: 300, height: 44, rx: 8, fill: C.azul });
-  const tt = sel('text', { x: IX + 16, y: IY - 15, 'font-size': 19, 'font-weight': 700, fill: '#fff' }); tt.textContent = 'Detalhe – Filtro 9';
+  sel('rect', { x: IX, y: IY - 44, width: 380, height: 44, rx: 8, fill: C.azul });
+  const tt = sel('text', { x: IX + 16, y: IY - 15, 'font-size': 19, 'font-weight': 700, fill: '#fff' }); tt.textContent = 'Detalhe – Filtro 9 (filtro espelho)';
   function tag2(p, dx, dy, text) {
     const [ax, ay] = p2(p), g = sel('g', {});
     const t = sel('text', { 'font-size': 15, 'font-weight': 700, fill: C.azul }, g); t.textContent = text;
@@ -450,11 +481,11 @@ if (!ANIM) document.fonts.ready.then(() => {
   tag2(anchors.dt9, -20, 112, 'Medidor de densidade');
   legend();
   // selo PROPOSTA (canto superior direito)
-  { const g = sel('g', {}); sel('rect', { x: 1230, y: 36, width: 654, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
-    sel('rect', { x: 1252, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
-    const a = sel('text', { x: 1331, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
-    const b = sel('text', { x: 1430, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente direto nos filtros';
-    const c = sel('text', { x: 1430, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Alimentação + aspersão · diluição direto nos filtros'; }
+  { const g = sel('g', {}); sel('rect', { x: 1150, y: 36, width: 734, height: 92, rx: 14, fill: '#00335A', style: 'filter:drop-shadow(0 4px 6px rgba(0,38,67,.3))' }, g);
+    sel('rect', { x: 1172, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
+    const a = sel('text', { x: 1251, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
+    const b = sel('text', { x: 1350, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente direto nos filtros';
+    const c = sel('text', { x: 1350, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Mangote da caixa + alimentação dos filtros + aspersão'; }
   window.__ready = true;
 });
 
