@@ -24,8 +24,8 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.32;
 
 const camera = new THREE.PerspectiveCamera(30, W / Hh, 0.5, 400);
-camera.position.set(-25, 19.5, 44);
-camera.lookAt(1.2, 6.6, 0);
+camera.position.set(-2, 12.2, 50);
+camera.lookAt(1.5, 8.1, 0);
 
 // luzes
 scene.add(new THREE.HemisphereLight('#ffffff', '#9aa6ae', 0.38));
@@ -98,7 +98,7 @@ const texDisc = canvasTex(256, 256, (g, w, h) => {
   g.beginPath(); g.arc(128, 128, 30, 0, 7); g.fillStyle = '#7b8a95'; g.fill();
 });
 function texLabel(text, bg = '#00335A', fg = '#ffffff') {
-  return canvasTex(1024, 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = '800 132px Inter, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4); });
+  return canvasTex(1024, 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; let fs = 132; do { g.font = `800 ${fs}px Inter, Arial`; fs -= 4; } while (g.measureText(text).width > w * 0.9); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4); });
 }
 
 /* ---------- materiais ---------- */
@@ -138,7 +138,7 @@ const L1 = 5.0, L2 = 10.0;               // 1º andar e cobertura
 const COLX = [-12, -4, 4, 12], ZF = 3.5, ZB = -3.5;
 const FX = [-8, 0, 8], FZ = 0.3;         // filtros
 const BELT_Y = 1.25;
-const TOWER = { x: -4, z: -2.1 };
+const TOWER = { x: -8, z: -1.5 };
 const anchors = {};                      // pontos 3D para os rótulos
 
 // piso externo
@@ -245,21 +245,29 @@ function filtro(cx, i) {
 }
 FX.forEach(filtro);
 
-/* ---------- caixas de alimentação (cobertura) ---------- */
-const BOX = { w: 3.4, h: 2.4, d: 2.8, z: 0.9, leg: 1.25 };
-FX.forEach((cx, i) => {
-  const yb = L2 + BOX.leg;
-  [[-1.4, -1.1], [1.4, -1.1], [-1.4, 1.1], [1.4, 1.1]].forEach(([dx, dz]) => box(0.16, BOX.leg + 0.1, 0.16, mat.struct, cx + dx, L2 + (BOX.leg) / 2, BOX.z + dz));
-  box(BOX.w, BOX.h, BOX.d, mat.tank, cx, yb + BOX.h / 2, BOX.z);
-  box(BOX.w + 0.16, 0.14, BOX.d + 0.16, mat.steelD, cx, yb + BOX.h, BOX.z);
-  for (let k = -1; k <= 1; k++) box(0.06, BOX.h - 0.1, 0.04, mat.steelD, cx + k * 1.13, yb + BOX.h / 2, BOX.z + BOX.d / 2 + 0.02);
-  const cg = new THREE.CylinderGeometry(2.15, 0.32, 1.05, 4, 1, false); cg.rotateY(Math.PI / 4); cg.scale(1, 1, BOX.d / BOX.w);
-  add(cg, mat.tank, cx, yb - 0.52, BOX.z);
-  add(new THREE.PlaneGeometry(2.0, 0.5), M({ map: texLabel(`CAIXA ${8 + i}`), roughness: .5 }), cx, yb + BOX.h - 0.5, BOX.z + BOX.d / 2 + 0.07, scene, false);
-  anchors['box' + i] = [cx, yb + BOX.h + 0.1, BOX.z];
-  // polpa: caixa → tanque do filtro
-  pipe([[cx, yb - 1.05, BOX.z], [cx, L2 - 0.75, BOX.z], [cx + 2.15, L2 - 0.75, BOX.z], [cx + 2.15, L1 + 2.0, BOX.z]], 0.11, mat.pulpP);
-});
+/* ---------- caixa de alimentação ÚNICA (cobertura) — alimenta os 3 filtros ---------- */
+const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
+(function () {
+  const { x, z } = BOX, yb = L2 + BOX.leg;
+  [-3.3, 0, 3.3].forEach(dx => [-1.35, 1.35].forEach(dz => box(0.18, BOX.leg + 0.1, 0.18, mat.struct, x + dx, L2 + BOX.leg / 2, z + dz)));
+  box(BOX.w, BOX.h, BOX.d, mat.tank, x, yb + BOX.h / 2, z);
+  box(BOX.w + 0.16, 0.14, BOX.d + 0.16, mat.steelD, x, yb + BOX.h, z);
+  box(BOX.w + 0.1, 0.12, BOX.d + 0.1, mat.steelD, x, yb + 0.06, z);
+  for (let k = -3; k <= 3; k++) if (k) box(0.07, BOX.h - 0.2, 0.05, mat.steelD, x + k * 1.0, yb + BOX.h / 2, z + BOX.d / 2 + 0.03);
+  const cg = new THREE.CylinderGeometry(0.75, 0.2, 0.7, 24); add(cg, mat.tank, x, yb - 0.35, z);   // bocal de saída
+  add(new THREE.PlaneGeometry(4.6, 0.62), M({ map: texLabel('CAIXA DE ALIMENTAÇÃO'), roughness: .5 }), x, yb + BOX.h - 0.62, z + BOX.d / 2 + 0.07, scene, false);
+  anchors.box = [x + 3.3, yb + BOX.h + 0.1, z];
+  // polpa: caixa → barrilete de polpa → tanques dos 3 filtros
+  const PY = L2 - 0.88, PZ = 1.0;
+  pipe([[x, yb - 0.7, z], [x, PY, PZ]], 0.13, mat.pulpP, false);
+  pipe([[FX[0] + 2.15, PY, PZ], [FX[2] + 2.15, PY, PZ]], 0.12, mat.pulpP);
+  FX.forEach(cx => { pipe([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.1, mat.pulpP, false);
+    box(0.3, 0.24, 0.3, mat.pulpP, cx + 2.15, L1 + 3.35, PZ); rod([cx + 2.15, L1 + 3.47, PZ], [cx + 2.15, L1 + 3.75, PZ], 0.03, mat.steelD); rod([cx + 1.92, L1 + 3.75, PZ], [cx + 2.38, L1 + 3.75, PZ], 0.045, mat.steelD); });
+  anchors.pulpH = [FX[2] + 2.15, PY - 0.6, PZ];
+  // entrada de polpa na caixa (lado direito)
+  pipe([[x + BOX.w / 2, yb + 1.9, z], [13.2, yb + 1.9, z], [13.2, yb + 1.9, -2.6]], 0.14, mat.pulpP);
+  anchors.pulpIn = [9.5, yb + 1.9, z];
+})();
 
 /* ---------- torre de resfriamento (cobertura, ao fundo) ---------- */
 (function () {
@@ -302,37 +310,44 @@ FX.forEach((cx, i) => {
 })();
 
 /* ---------- circuito de água quente (vermelho) ---------- */
-const RX = -4.0, RZ = 2.8, HY = L1 + 4.15;
-pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, 15.9, RZ], [RX, 15.9, TOWER.z + 1.95], [RX, 15.45, TOWER.z + 1.95]], 0.15, mat.hot);
-// barrilete sobre os filtros + descidas de alimentação
-pipe([[RX, HY, RZ], [RX, HY, FZ]], 0.14, mat.hot);
-pipe([[FX[0] - 2.55, HY, FZ], [FX[2] + 2.0, HY, FZ]], 0.14, mat.hot);
+const RX = -4.0, RZ = 2.8, HY = L1 + 3.85, TY = 15.4;
+// recalque principal: bomba elétrica → sobe → entra no topo da torre
+pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, TY, RZ], [TOWER.x, TY, RZ], [TOWER.x, TY, TOWER.z + 1.42]], 0.15, mat.hot);
+add(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 24), mat.steelD, TOWER.x, TY, TOWER.z + 1.45).rotation.x = Math.PI / 2;
+// derivação (tubo mais fino) → barrilete sobre os 3 filtros
+pipe([[RX, HY, RZ], [RX, HY, FZ]], 0.1, mat.hot, false);
+pipe([[FX[0] - 2.55, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.09, mat.hot);
+box(0.3, 0.3, 0.3, mat.hot, RX, HY, 1.6); rod([RX, HY + 0.15, 1.6], [RX, HY + 0.45, 1.6], 0.03, mat.steelD); rod([RX - 0.25, HY + 0.45, 1.6], [RX + 0.25, HY + 0.45, 1.6], 0.045, mat.steelD);
 FX.forEach((cx, i) => {
-  pipe([[cx - 2.2, HY, FZ], [cx - 2.2, L1 + 2.15, FZ]], 0.1, mat.hot, false);
-  // válvula
-  box(0.34, 0.26, 0.34, mat.hot, cx - 2.2, L1 + 3.1, FZ); rod([cx - 2.2, L1 + 3.23, FZ], [cx - 2.2, L1 + 3.55, FZ], 0.03, mat.steelD); rod([cx - 2.45, L1 + 3.55, FZ], [cx - 1.95, L1 + 3.55, FZ], 0.05, mat.steelD);
-  // sprays sobre os discos
+  // alimentação de água quente em cada filtro
+  pipe([[cx - 2.2, HY, FZ], [cx - 2.2, L1 + 2.15, FZ]], 0.075, mat.hot, false);
+  box(0.26, 0.22, 0.26, mat.hot, cx - 2.2, L1 + 3.1, FZ); rod([cx - 2.2, L1 + 3.21, FZ], [cx - 2.2, L1 + 3.5, FZ], 0.025, mat.steelD); rod([cx - 2.42, L1 + 3.5, FZ], [cx - 1.98, L1 + 3.5, FZ], 0.04, mat.steelD);
+  // sprays (aspersão) sobre os discos
   for (let k = 0; k < 9; k++) {
     const x = cx - 1.75 + k * 0.44;
-    rod([x, HY, FZ], [x, HY - 0.32, FZ], 0.035, mat.hot, 8);
-    add(new THREE.ConeGeometry(0.06, 0.12, 12), mat.steelD, x, HY - 0.36, FZ);
-    [-0.45, 0.45].forEach(dz => { const c = add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.73, FZ + dz * 0.6, scene, false); c.rotation.x = dz * 0.6; });
-    const c0 = add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.73, FZ, scene, false);
+    rod([x, HY, FZ], [x, HY - 0.3, FZ], 0.025, mat.hot, 8);
+    add(new THREE.ConeGeometry(0.05, 0.1, 12), mat.steelD, x, HY - 0.34, FZ);
+    [-0.45, 0.45].forEach(dz => { const c = add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.7, FZ + dz * 0.6, scene, false); c.rotation.x = dz * 0.6; });
+    add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.7, FZ, scene, false);
     for (let d = 0; d < 26; d++) { const id = cx * 100 + k * 30 + d, t = rnd(id), a = rnd(id + 1) * 6.28, r = t * 0.42;
-      add(new THREE.SphereGeometry(0.022 + rnd(id + 2) * 0.02, 8, 6), mat.drop, x + Math.cos(a) * r * .7, HY - 0.42 - t * 0.66, FZ + Math.sin(a) * r, scene, false); }
+      add(new THREE.SphereGeometry(0.022 + rnd(id + 2) * 0.02, 8, 6), mat.drop, x + Math.cos(a) * r * .7, HY - 0.4 - t * 0.66, FZ + Math.sin(a) * r, scene, false); }
   }
+  anchors['feed' + i] = [cx - 2.2, L1 + 2.7, FZ];
 });
-anchors.hotRiser = [RX, 14.0, RZ];
-anchors.header = [FX[1] + 1.2, HY, FZ];
+anchors.hotRiser = [-6.55, 2.9, 2.75];
+anchors.toTower = [TOWER.x + 1.6, TY, RZ];
+anchors.header = [FX[0] + 1.1, HY, FZ];
 
-/* ---------- diluição (roxo) — caixas 8 e 9 ---------- */
-pipe([[RX, 12.6, RZ], [FX[0] + 0.9, 12.6, RZ], [FX[0] + 0.9, 12.6, BOX.z + BOX.d / 2]], 0.1, mat.dil, false);
-pipe([[RX, 12.1, RZ], [FX[1] - 0.9, 12.1, RZ], [FX[1] - 0.9, 12.1, BOX.z + BOX.d / 2]], 0.1, mat.dil, false);
-anchors.dil = [FX[0] + 2.0, 12.6, RZ];
+/* ---------- diluição da polpa (roxo, tubo fino) → caixa única ---------- */
+pipe([[RX, 12.6, RZ], [-2.7, 12.6, RZ], [-2.7, 12.6, BOX.z], [BOX.x - BOX.w / 2, 12.6, BOX.z]], 0.065, mat.dil, false);
+box(0.24, 0.24, 0.24, mat.dil, -3.35, 12.6, RZ);
+anchors.dil = [-2.7, 12.6, RZ - 0.6];
 
-/* ---------- água fria (azul) — sai por baixo da torre ---------- */
-pipe([[TOWER.x + 1.0, L2 + 0.95, TOWER.z], [TOWER.x + 1.0, L2 - 0.6, TOWER.z], [TOWER.x + 1.0, L2 - 0.6, ZB + 0.3], [12.7, L2 - 0.6, ZB + 0.3], [12.7, 0.6, ZB + 0.3], [14.2, 0.6, ZB + 0.3]], 0.13, mat.cold);
-anchors.cold = [7, L2 - 0.6, ZB + 0.3];
+/* ---------- água fria (azul) — sai por baixo da torre → bomba de vácuo ---------- */
+pipe([[TOWER.x + 0.9, L2 + 0.6, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, 3.05], [-11.4, L2 + 0.36, 3.05], [-11.4, 1.95, 3.05], [-9.2, 1.95, 3.05], [-9.2, 1.35, 3.05]], 0.13, mat.cold);
+box(0.3, 0.3, 0.3, mat.cold, -11.4, 3.2, 3.05);
+anchors.coldOut = [-10.2, L2 + 0.36, 3.05];
+anchors.cold = [-11.4, 3.6, 3.05];
 
 /* ---------- balanças ---------- */
 [-3.2, 3.2].forEach((x, i) => {
@@ -374,19 +389,21 @@ function legend() {
 }
 document.fonts.ready.then(() => {
   renderer.render(scene, camera);
-  pill(anchors.tower, 90, -40, 'Torre de resfriamento', C.azul);
-  pill(anchors.hotRiser, -150, -40, 'Água quente (retorno da torre)', C.quente);
-  pill(anchors.dil, -260, 30, 'Água quente p/ diluição da polpa (Caixas 8 e 9)', C.roxo, '#fff', 17);
-  pill(anchors.box2, 70, -50, 'Caixas de alimentação dos filtros', C.azul, '#fff', 17);
-  pill(anchors.cold, 120, -60, 'Água fria (saída inferior da torre)', C.fria);
-  pill(anchors.header, 260, -40, 'Barrilete de água quente → alimentação dos 3 filtros', C.quente, '#fff', 17);
-  pill(anchors.spray2, 150, 40, 'Sprays de água quente', C.quente, '#fff', 17);
-
-  pill(anchors.vacPump, -90, 90, 'Bomba de vácuo', C.azul);
-  pill(anchors.hotPump, -40, 150, 'Bomba elétrica', C.azul);
-  pill(anchors.scale0, 40, 150, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.scale1, 60, 120, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
-  pill(anchors.belt, 60, 80, 'Correia transportadora (material filtrado)', C.azul, '#fff', 17);
+  pill(anchors.tower, -70, -60, 'Torre de resfriamento', C.azul);
+  pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
+  pill(anchors.coldOut, -40, -60, 'Água fria sai por baixo da torre', C.fria);
+  pill(anchors.cold, -60, 0, 'Água fria → bomba de vácuo', C.fria);
+  pill(anchors.box, 200, -90, 'Caixa de alimentação única (Filtros 8, 9 e 10)', C.azul, '#fff', 18);
+  pill(anchors.dil, 40, -100, 'Água quente p/ diluição da polpa', C.roxo, '#fff', 17);
+  pill(anchors.pulpIn, 60, -60, 'Entrada de polpa', '#8A6B58', '#fff', 17);
+  pill(anchors.pulpH, 150, 0, 'Polpa → 3 filtros', '#8A6B58', '#fff', 17);
+  pill(anchors.header, -80, 60, 'Água quente → alimentação + sprays dos 3 filtros', C.quente, '#fff', 17);
+  pill(anchors.hotRiser, 70, -10, 'Recalque de água quente', C.quente, '#fff', 17);
+  pill(anchors.vacPump, -60, 90, 'Bomba de vácuo', C.azul);
+  pill(anchors.hotPump, 30, 95, 'Bomba elétrica (água quente)', C.azul);
+  pill(anchors.scale0, 40, 55, 'Balança (antes do Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.scale1, 60, 90, 'Balança (após o Filtro 9)', C.amarelo, C.azul, 17);
+  pill(anchors.belt, 40, 80, 'Correia (material filtrado)', C.azul, '#fff', 17);
   legend();
   window.__ready = true;
 });
