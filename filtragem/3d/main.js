@@ -362,9 +362,10 @@ anchors.header = [FX[0] + 1.1, HY, FZ];
 
 /* ---------- HOJE: diluição da polpa na caixa (roxo) ---------- */
 ROOT = gToday;
-pipe([[RX, 12.6, RZ], [-2.7, 12.6, RZ], [-2.7, 12.6, BOX.z], [BOX.x - BOX.w / 2, 12.6, BOX.z]], 0.065, mat.dil, false);
-box(0.24, 0.24, 0.24, mat.dil, -3.35, 12.6, RZ);
-anchors.dil = [-2.7, 12.6, RZ - 0.6];
+const DIL = [[RX, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, RZ], [BOX.x, L2 + 0.45, BOX.z + 0.12]];
+pipe(DIL, 0.065, mat.dil, false);
+box(0.24, 0.24, 0.24, mat.dil, -2.6, L2 + 0.45, RZ);
+anchors.dil = [BOX.x, L2 + 0.45, BOX.z + 0.12];
 ROOT = scene;
 gToday.visible = false;
 
@@ -435,9 +436,9 @@ if (!ANIM) document.fonts.ready.then(() => {
     sel('rect', { x: 1252, y: 60, width: 158, height: 44, rx: 22, fill: C.amarelo }, g);
     const a = sel('text', { x: 1331, y: 90, 'font-size': 21, 'font-weight': 800, fill: C.azul, 'text-anchor': 'middle', 'letter-spacing': 2 }, g); a.textContent = 'PROPOSTA';
     const b = sel('text', { x: 1430, y: 76, 'font-size': 20, 'font-weight': 700, fill: '#fff' }, g); b.textContent = 'Água quente direto nos filtros';
-    const c = sel('text', { x: 1430, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Alimentação + aspersão · sem diluição na caixa'; }
+    const c = sel('text', { x: 1430, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Alimentação + aspersão · diluição direto nos filtros'; }
   window.__ready = true;
 });
 
-export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, VALVE_Y, W, Hh, proj, sel, ov, C };
+export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, VALVE_Y, W, Hh, proj, sel, ov, C };
 if (ANIM) import('./anim.js');

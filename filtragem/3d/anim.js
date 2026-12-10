@@ -2,7 +2,7 @@
    Área de Filtragem — animação "Hoje × Proposta"
    renderAt(t) desenha o quadro do instante t (segundos)
    ============================================================ */
-import { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, VALVE_Y, W, Hh, proj, ov, C } from './main.js';
+import { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, DIL, VALVE_Y, W, Hh, proj, ov, C } from './main.js';
 
 const TOTAL = 70;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -69,10 +69,10 @@ flow([[BOX.x, PY, PZ], [FX[0] + 2.15, PY, PZ]], 0.15, 'pulp', [[7.6, 9.6, INF]])
 flow([[BOX.x, PY, PZ], [FX[2] + 2.15, PY, PZ]], 0.15, 'pulp', [[7.6, 9.6, INF]]);
 FX.forEach(cx => flow([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.125, 'pulp', [[9.6, 10.6, INF]]));
 // HOJE
-flow(H1, 0.18, 'hot', [[6.0, 8.6, T.todayEnd]]);
-flow(H2, 0.18, 'hot', [[8.6, 9.3, T.todayEnd]]);
+flow([...H1.slice(0, 3), [RX, L2 + 0.45, RZ]], 0.18, 'hot', [[5.6, 7.4, T.todayEnd]]);
+flow([[RX, L2 + 0.45, RZ], [RX, 12.6, RZ]], 0.18, 'hot', [[7.4, 9.3, T.todayEnd]]);
 flow(H3, 0.18, 'hot', [[9.3, 12.0, T.todayEnd]]);
-flow([[RX, 12.6, RZ], [-2.7, 12.6, RZ], [-2.7, 12.6, BOX.z], [BOX.x - BOX.w / 2, 12.6, BOX.z]], 0.085, 'dil', [[9.3, 10.6, T.todayEnd]], 0.5);
+flow(DIL, 0.085, 'dil', [[7.4, 8.8, T.todayEnd]], 0.5);
 flow(COLD, 0.155, 'cold', [[12.2, 15.2, T.todayEnd]]);
 // PROPOSTA
 flow(H1, 0.18, 'hot', [[31.6, 35.6, INF]]);
@@ -170,15 +170,14 @@ const gTags = el('g', null, ov), gHud = el('g', null, ov);
 // etiquetas no mundo
 const TAGS = [
   // HOJE
-  { a: 9.3, b: 20.6, k: [RX + 0.1, 12.6, RZ], dx: -60, dy: -120, t: 'Hoje: água quente dilui a polpa na caixa', bg: '#8B4FC9' },
+  { a: 9.0, b: 20.6, k: [-1.2, L2 + 0.45, RZ], dx: 150, dy: -100, t: 'Hoje: água quente direto no mangote de saída da caixa', bg: '#8B4FC9' },
   { a: 10.6, b: 20.6, k: [FX[1] + 2.15, L1 + 3.0, PZ], dx: 90, dy: 150, t: 'Mangote: polpa diluída → filtros', bg: '#8A6B58' },
-  { a: 11.2, b: 20.6, k: [RX, 14.4, RZ], dx: 80, dy: 10, t: 'Água quente → torre', bg: C.quente },
-  { a: 12.0, b: 20.6, k: [FX[0] - 0.6, L1 + 3.1, FZ], dx: -80, dy: 120, t: 'Sem aspersão nos filtros', bg: H.cinza },
+  { a: 11.2, b: 20.6, k: [RX, 14.4, RZ], dx: 60, dy: -90, t: 'Água quente → torre', bg: C.quente },
   // 01
   { a: 26.0, b: 30.3, k: [BOX.x + 2.2, yb + 2.7, BOX.z], dx: 120, dy: -70, t: 'Caixa de alimentação única', bg: H.azul },
   { a: 26.4, b: 30.3, k: [9.5, yb + 1.9, BOX.z], dx: 40, dy: 80, t: 'Entrada de polpa', bg: '#8A6B58' },
   { a: 27.0, b: 30.3, k: [FX[0] + 4.0, PY, PZ], dx: -60, dy: 110, t: 'Polpa → Filtros 8, 9 e 10', bg: '#8A6B58' },
-  { a: 27.4, b: 30.3, k: [BOX.x - BOX.w / 2, 12.6, BOX.z], dx: -110, dy: -80, t: 'Sem diluição na caixa', bg: H.cinza },
+  { a: 27.4, b: 30.3, k: [BOX.x, L2 + 0.45, BOX.z], dx: -120, dy: -60, t: 'Sem derivação de água quente no mangote', bg: H.cinza },
   // 02
   { a: 33.0, b: 36.6, k: [-6.9, 1.2, 2.75], dx: 70, dy: 110, t: 'Bomba elétrica', bg: H.azul },
   { a: 33.6, b: 36.6, k: [-6.55, 2.6, 2.75], dx: 90, dy: -40, t: 'Recalque de água quente', bg: C.quente },
@@ -196,7 +195,7 @@ const TAGS = [
   // visão geral
   { a: 61.2, b: 65.4, k: [FX[0] - 2.2, VALVE_Y, FZ], dx: -60, dy: 110, t: 'Válvula + mangote em cada filtro', bg: H.azul },
   { a: 61.6, b: 65.4, k: [FX[2] + 0.5, HY - 0.5, FZ], dx: 120, dy: -110, t: 'Aspersão nos 3 filtros', bg: C.quente },
-  { a: 62.0, b: 65.4, k: [BOX.x + 2.6, yb + 2.7, BOX.z], dx: 120, dy: -60, t: 'Caixa sem diluição', bg: H.azul },
+  { a: 62.0, b: 65.4, k: [BOX.x + 2.6, yb + 2.7, BOX.z], dx: 120, dy: -60, t: 'Caixa de alimentação única', bg: H.azul },
 ];
 TAGS.forEach(tg => {
   tg.g = el('g', { opacity: 0 }, gTags);
@@ -209,8 +208,8 @@ TAGS.forEach(tg => {
 
 // cartões
 const STEPS = [
-  { a: 6.2, b: 20.8, n: 'HOJE', t: 'Situação atual', d: ['A água quente sobe da bomba até a torre e uma derivação dilui a polpa na caixa.', 'A polpa diluída desce pelo mangote até os filtros. Não há aspersão.'] },
-  { a: 24.3, b: 30.4, n: '01', t: 'Polpa sai da caixa única', d: ['A caixa de alimentação distribui a polpa para os Filtros 8, 9 e 10.', 'A diluição com água quente deixa de ser feita na caixa.'] },
+  { a: 6.2, b: 20.8, n: 'HOJE', t: 'Situação atual', d: ['A água quente sobe da bomba até a torre e uma derivação alimenta direto o mangote', 'que sai da caixa. A polpa diluída desce até os filtros.'] },
+  { a: 24.3, b: 30.4, n: '01', t: 'Polpa sai da caixa única', d: ['A caixa de alimentação distribui a polpa para os Filtros 8, 9 e 10.', 'A derivação de água quente no mangote da caixa é retirada.'] },
   { a: 30.7, b: 36.8, n: '02', t: 'Bomba elétrica · recalque de água quente', d: ['A bomba envia a água quente pelo recalque até o barrilete dos filtros.'] },
   { a: 37.1, b: 44.3, n: '03', t: 'Água quente na alimentação dos filtros', d: ['Em cada filtro: válvula de controle de vazão e pressão + mangote até a alimentação.'] },
   { a: 44.6, b: 51.3, n: '04', t: 'Aspersão de água quente sobre os discos', d: ['Sprays novos sobre os discos dos Filtros 8, 9 e 10.'] },
@@ -282,7 +281,7 @@ el('image', { href: '../logo-branca.svg', x: 820, y: 300, width: 280, height: 61
 tx(gEnd, 960, 520, 'Área de Filtragem', { 'font-size': 84, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
 tx(gEnd, 960, 590, 'Proposta: água quente direto na alimentação e na aspersão dos filtros', { 'font-size': 32, fill: '#CFE3F1', 'text-anchor': 'middle' });
 const endPills = el('g', null, gEnd);
-['Válvula de controle', 'Mangote de alimentação', 'Sprays sobre os discos', 'Sem diluição na caixa'].forEach((s, i) => {
+['Válvula de controle', 'Mangote de alimentação', 'Sprays sobre os discos', 'Diluição direto nos filtros'].forEach((s, i) => {
   const x = 285 + i * 345; el('rect', { x, y: 680, width: 315, height: 56, rx: 28, fill: 'none', stroke: H.amarelo, 'stroke-width': 2 }, endPills);
   tx(endPills, x + 157, 716, s, { 'font-size': 21, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 });
