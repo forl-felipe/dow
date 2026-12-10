@@ -6,9 +6,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    X: comprimento do prédio (esq → dir) | Y: altura | Z: frente (+) / fundo (−)
    ============================================================ */
 const W = 1920, Hh = 1080;
+const ANIM = new URLSearchParams(location.search).has('anim');
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setPixelRatio(ANIM ? 1 : Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(W, Hh, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -32,7 +33,7 @@ scene.add(new THREE.HemisphereLight('#ffffff', '#9aa6ae', 0.38));
 const sun = new THREE.DirectionalLight('#fff6e8', 3.8);
 sun.position.set(-30, 30, 10);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(ANIM ? 3072 : 4096, ANIM ? 3072 : 4096);
 Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 140 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun);
@@ -46,19 +47,20 @@ function canvasTex(w, h, draw, rep) {
   return t;
 }
 const M = (o) => new THREE.MeshStandardMaterial(o);
-function add(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) {
+let ROOT = scene;
+function add(geo, mat, x = 0, y = 0, z = 0, parent = ROOT, shadow = true) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
   if (shadow) { m.castShadow = true; m.receiveShadow = true; }
   parent.add(m); return m;
 }
 const box = (w, h, d, mat, x, y, z, p) => add(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
 const UP = new THREE.Vector3(0, 1, 0);
-function rod(a, b, r, mat, seg = 18, p = scene) {
+function rod(a, b, r, mat, seg = 18, p = ROOT) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length();
   const m = add(new THREE.CylinderGeometry(r, r, L, seg), mat, 0, 0, 0, p);
   m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); return m;
 }
-function beam(a, b, w, h, mat, p = scene) { // viga retangular entre dois pontos
+function beam(a, b, w, h, mat, p = ROOT) { // viga retangular entre dois pontos
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
   const m = add(new THREE.BoxGeometry(w, h, L), mat, 0, 0, 0, p);
   m.position.copy(A).add(B).multiplyScalar(0.5); m.lookAt(B); return m;
@@ -140,6 +142,8 @@ const FX = [-8, 0, 8], FZ = 0.3;         // filtros
 const BELT_Y = 1.25;
 const TOWER = { x: -8, z: -1.5 };
 const anchors = {};                      // pontos 3D para os rótulos
+const A = { discs: [], steam: [] };       // partes animadas
+const gToday = new THREE.Group(), gProp = new THREE.Group(); scene.add(gToday, gProp);
 
 // piso externo
 const ground = add(new THREE.PlaneGeometry(220, 220), mat.concrete, 0, 0, 0); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
@@ -207,6 +211,7 @@ stair(SX2, 7.5, 0.0, L2, 3.3); landing(-13.0, L2, 3.75, 1.4, 1.3);
     p.set(x + rnd(id) * .05, BELT_Y + 0.06 + i * 0.035 + rnd(id + 1) * 0.06, FZ + (rnd(id + 2) - .5) * 0.62 * (1 - 0.25 * rnd(id + 5)));
     q.setFromEuler(new THREE.Euler(rnd(id + 3) * 6, rnd(id + 4) * 6, 0)); s.setScalar(0.7 + rnd(id + 6) * 0.6); m4.compose(p, q, s); inst.setMatrixAt(n++, m4); } });
   inst.count = n; scene.add(inst);
+  A.belt = { inst, x0: FX[0] - 0.3, x1: x1 - 0.2, n };
   anchors.belt = [12.5, BELT_Y + 0.1, FZ + 0.5];
 })();
 
@@ -225,7 +230,8 @@ function filtro(cx, i) {
   // eixo + discos
   rod([-len / 2 - 0.3, yc, 0], [len / 2 + 0.3, yc, 0], 0.13, mat.steel, 16, g);
   const dg = new THREE.CylinderGeometry(1.36, 1.36, 0.13, 56); dg.rotateZ(Math.PI / 2);
-  for (let k = 0; k < 11; k++) { const x = -1.95 + k * 0.39; add(dg, [mat.discSide, mat.disc, mat.disc], x, yc + 0.05, 0, g); }
+  const dgr = new THREE.Group(); dgr.position.set(0, yc + 0.05, 0); g.add(dgr); A.discs.push(dgr);
+  for (let k = 0; k < 11; k++) { const x = -1.95 + k * 0.39; add(dg, [mat.discSide, mat.disc, mat.disc], x, 0, 0, dgr); }
   // acionamento
   box(0.55, 0.9, 0.9, mat.steelD, -len / 2 - 0.55, yc - 0.1, 0, g);
   const mo = add(new THREE.CylinderGeometry(0.33, 0.33, 0.9, 24), mat.motor, -len / 2 - 0.55, yc - 0.15, 0.95, g); mo.rotation.x = Math.PI / 2;
@@ -258,7 +264,7 @@ const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
   add(new THREE.PlaneGeometry(4.6, 0.62), M({ map: texLabel('CAIXA DE ALIMENTAÇÃO'), roughness: .5 }), x, yb + BOX.h - 0.62, z + BOX.d / 2 + 0.07, scene, false);
   anchors.box = [x + 3.3, yb + BOX.h + 0.1, z];
   // polpa: caixa → barrilete de polpa → tanques dos 3 filtros
-  const PY = L2 - 0.88, PZ = 1.0;
+  const PY = L2 - 0.88, PZ = 1.0; A.PY = PY; A.PZ = PZ; A.yb = yb;
   pipe([[x, yb - 0.7, z], [x, PY, PZ]], 0.13, mat.pulpP, false);
   pipe([[FX[0] + 2.15, PY, PZ], [FX[2] + 2.15, PY, PZ]], 0.12, mat.pulpP);
   FX.forEach(cx => { pipe([[cx + 2.15, PY, PZ], [cx + 2.15, L1 + 2.0, PZ]], 0.1, mat.pulpP, false);
@@ -279,9 +285,11 @@ const BOX = { x: 1.6, w: 7.0, h: 2.6, d: 3.0, z: 1.0, leg: 1.3 };
   box(2.9, 0.22, 2.9, mat.towerD, x, y0 + 5.75, z);
   add(new THREE.CylinderGeometry(1.15, 1.25, 1.3, 40, 1, true), M({ color: '#2f9a5e', roughness: .5, side: THREE.DoubleSide }), x, y0 + 6.5, z);
   add(new THREE.CylinderGeometry(1.12, 1.12, 0.05, 40), M({ color: '#123b25', roughness: .8 }), x, y0 + 7.05, z);
-  for (let k = 0; k < 3; k++) { const b = box(2.1, 0.03, 0.22, mat.steelD, x, y0 + 7.1, z); b.rotation.y = k * Math.PI / 3; }
+  const fan = new THREE.Group(); fan.position.set(x, y0 + 7.1, z); scene.add(fan); A.fan = fan;
+  for (let k = 0; k < 3; k++) { const b = box(2.1, 0.03, 0.22, mat.steelD, 0, 0, 0, fan); b.rotation.y = k * Math.PI / 3; }
   // vapor saindo do ventilador
-  for (let k = 0; k < 9; k++) add(new THREE.SphereGeometry(0.45 + rnd(k) * 0.5, 16, 12), mat.steam, x + (rnd(k + 1) - .5) * 1.4, y0 + 7.5 + k * 0.35, z + (rnd(k + 2) - .5) * 1.2, scene, false);
+  for (let k = 0; k < (ANIM ? 12 : 9); k++) { const m = add(new THREE.SphereGeometry(0.45 + rnd(k) * 0.5, 16, 12), ANIM ? mat.steam.clone() : mat.steam, x + (rnd(k + 1) - .5) * 1.4, y0 + 7.5 + k * 0.35, z + (rnd(k + 2) - .5) * 1.2, scene, false);
+    A.steam.push({ m, x: x + (rnd(k + 1) - .5) * 1.4, z: z + (rnd(k + 2) - .5) * 1.2, y: y0 + 7.4, ph: k / 12, r: 0.45 + rnd(k) * 0.5 }); }
   anchors.tower = [x + 0.8, y0 + 6.9, z];
 })();
 
@@ -314,32 +322,55 @@ const RX = -4.0, RZ = 2.8, HY = L1 + 3.85, TY = 15.4;
 // recalque principal: bomba elétrica → sobe → entra no topo da torre
 pipe([[-6.55, 1.1, 2.75], [-6.55, L1 - 1.1, 2.75], [RX, L1 - 1.1, RZ], [RX, TY, RZ], [TOWER.x, TY, RZ], [TOWER.x, TY, TOWER.z + 1.42]], 0.15, mat.hot);
 add(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 24), mat.steelD, TOWER.x, TY, TOWER.z + 1.45).rotation.x = Math.PI / 2;
-// derivação (tubo mais fino) → barrilete sobre os 3 filtros
+// ===== PROPOSTA: derivação → barrilete → válvula + mangote em cada filtro + sprays =====
+ROOT = gProp;
+const VALVE_Y = L1 + 3.1;
 pipe([[RX, HY, RZ], [RX, HY, FZ]], 0.1, mat.hot, false);
 pipe([[FX[0] - 2.55, HY, FZ], [FX[2] + 1.95, HY, FZ]], 0.09, mat.hot);
 box(0.3, 0.3, 0.3, mat.hot, RX, HY, 1.6); rod([RX, HY + 0.15, 1.6], [RX, HY + 0.45, 1.6], 0.03, mat.steelD); rod([RX - 0.25, HY + 0.45, 1.6], [RX + 0.25, HY + 0.45, 1.6], 0.045, mat.steelD);
+const matHose = M({ color: '#1d2226', roughness: .7, metalness: .05 });
+A.sprays = []; A.hose = [];
 FX.forEach((cx, i) => {
-  // alimentação de água quente em cada filtro
-  pipe([[cx - 2.2, HY, FZ], [cx - 2.2, L1 + 2.15, FZ]], 0.075, mat.hot, false);
-  box(0.26, 0.22, 0.26, mat.hot, cx - 2.2, L1 + 3.1, FZ); rod([cx - 2.2, L1 + 3.21, FZ], [cx - 2.2, L1 + 3.5, FZ], 0.025, mat.steelD); rod([cx - 2.42, L1 + 3.5, FZ], [cx - 1.98, L1 + 3.5, FZ], 0.04, mat.steelD);
+  // alimentação de água quente do filtro: descida + válvula de controle + mangote até o tanque
+  const fx = cx - 2.2;
+  pipe([[fx, HY, FZ], [fx, VALVE_Y - 0.12, FZ]], 0.075, mat.hot, false);
+  box(0.3, 0.26, 0.3, mat.hot, fx, VALVE_Y, FZ);
+  rod([fx - 0.2, VALVE_Y, FZ], [fx + 0.2, VALVE_Y, FZ], 0.13, mat.steelD, 16); // flanges da válvula
+  rod([fx, VALVE_Y + 0.13, FZ], [fx, VALVE_Y + 0.45, FZ], 0.025, mat.steelD); add(new THREE.TorusGeometry(0.16, 0.025, 8, 24), mat.yellow, fx, VALVE_Y + 0.47, FZ).rotation.x = Math.PI / 2;
+  const hc = new THREE.CatmullRomCurve3([[fx, VALVE_Y - 0.14, FZ], [fx, VALVE_Y - 0.45, FZ + 0.15], [fx + 0.05, VALVE_Y - 0.75, FZ + 0.85], [fx + 0.2, L1 + 1.95, FZ + 1.2]].map(p => new THREE.Vector3(...p)));
+  add(new THREE.TubeGeometry(hc, 40, 0.085, 14, false), matHose);
+  add(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16), mat.steelD, fx, VALVE_Y - 0.15, FZ);
+  A.hose.push(hc.getPoints(24).map(v => [v.x, v.y, v.z]));
   // sprays (aspersão) sobre os discos
+  const sp = { cones: [], drops: [] }; A.sprays.push(sp);
   for (let k = 0; k < 9; k++) {
     const x = cx - 1.75 + k * 0.44;
     rod([x, HY, FZ], [x, HY - 0.3, FZ], 0.025, mat.hot, 8);
     add(new THREE.ConeGeometry(0.05, 0.1, 12), mat.steelD, x, HY - 0.34, FZ);
-    [-0.45, 0.45].forEach(dz => { const c = add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.7, FZ + dz * 0.6, scene, false); c.rotation.x = dz * 0.6; });
-    add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.7, FZ, scene, false);
+    [-0.45, 0, 0.45].forEach(dz => { const c = add(new THREE.ConeGeometry(0.34, 0.62, 20, 1, true), mat.spray, x, HY - 0.7, FZ + dz * 0.6, ROOT, false); c.rotation.x = dz * 0.6; sp.cones.push(c); });
     for (let d = 0; d < 26; d++) { const id = cx * 100 + k * 30 + d, t = rnd(id), a = rnd(id + 1) * 6.28, r = t * 0.42;
-      add(new THREE.SphereGeometry(0.022 + rnd(id + 2) * 0.02, 8, 6), mat.drop, x + Math.cos(a) * r * .7, HY - 0.4 - t * 0.66, FZ + Math.sin(a) * r, scene, false); }
+      const m = add(new THREE.SphereGeometry(0.022 + rnd(id + 2) * 0.02, 8, 6), mat.drop, x + Math.cos(a) * r * .7, HY - 0.4 - t * 0.66, FZ + Math.sin(a) * r, ROOT, false);
+      sp.drops.push({ m, x, a, ph: t }); }
   }
-  anchors['feed' + i] = [cx - 2.2, L1 + 2.7, FZ];
+  anchors['feed' + i] = [fx, VALVE_Y, FZ];
+  anchors['hose' + i] = [fx + 0.06, VALVE_Y - 0.7, FZ + 0.8];
 });
+ROOT = scene;
 anchors.hotRiser = [-6.55, 2.9, 2.75];
 anchors.toTower = [TOWER.x + 1.6, TY, RZ];
 anchors.header = [FX[0] + 1.1, HY, FZ];
 
+/* ---------- HOJE: diluição da polpa na caixa (roxo) ---------- */
+ROOT = gToday;
+pipe([[RX, 12.6, RZ], [-2.7, 12.6, RZ], [-2.7, 12.6, BOX.z], [BOX.x - BOX.w / 2, 12.6, BOX.z]], 0.065, mat.dil, false);
+box(0.24, 0.24, 0.24, mat.dil, -3.35, 12.6, RZ);
+anchors.dil = [-2.7, 12.6, RZ - 0.6];
+ROOT = scene;
+gToday.visible = false;
+
 /* ---------- água fria (azul) — sai por baixo da torre → bomba de vácuo ---------- */
-pipe([[TOWER.x + 0.9, L2 + 0.6, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, 3.05], [-11.4, L2 + 0.36, 3.05], [-11.4, 1.95, 3.05], [-9.2, 1.95, 3.05], [-9.2, 1.35, 3.05]], 0.13, mat.cold);
+const COLD = [[TOWER.x + 0.9, L2 + 0.6, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, TOWER.z + 0.6], [TOWER.x + 0.9, L2 + 0.36, 3.05], [-11.4, L2 + 0.36, 3.05], [-11.4, 1.95, 3.05], [-9.2, 1.95, 3.05], [-9.2, 1.35, 3.05]];
+pipe(COLD, 0.13, mat.cold);
 box(0.3, 0.3, 0.3, mat.cold, -11.4, 3.2, 3.05);
 anchors.coldOut = [-10.2, L2 + 0.36, 3.05];
 anchors.cold = [-11.4, 3.6, 3.05];
@@ -382,7 +413,7 @@ function legend() {
   });
   sel('image', { href: '../logo-azul.svg', x: 1720, y: 1029, width: 150, height: 33 });
 }
-document.fonts.ready.then(() => {
+if (!ANIM) document.fonts.ready.then(() => {
   renderer.render(scene, camera);
   pill(anchors.tower, -70, -60, 'Torre de resfriamento', C.azul);
   pill(anchors.toTower, 120, -100, 'Água quente entra no topo da torre', C.quente);
@@ -407,3 +438,6 @@ document.fonts.ready.then(() => {
     const c = sel('text', { x: 1430, y: 106, 'font-size': 18, fill: '#CFE3F1' }, g); c.textContent = 'Alimentação + aspersão · sem diluição na caixa'; }
   window.__ready = true;
 });
+
+export { THREE, scene, camera, renderer, anchors, A, gToday, gProp, mat, FX, FZ, L1, L2, HY, RX, RZ, TY, TOWER, BOX, COLD, VALVE_Y, W, Hh, proj, sel, ov, C };
+if (ANIM) import('./anim.js');
