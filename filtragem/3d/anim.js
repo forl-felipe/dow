@@ -345,4 +345,6 @@ function render(t) {
 function imgsLoaded() { return Promise.all([...ov.querySelectorAll('image')].map(im => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = new URL(im.getAttribute('href'), location.href).href; }))); }
 window.TOTAL = TOTAL;
 window.renderAt = (t) => render(t);
+// quadro com câmera fixa no instante tc (laços animados para a apresentação)
+window.renderCam = (t, tc) => { render(t); cam(tc); renderer.render(scene, camera); };
 (async () => { await document.fonts.ready; await imgsLoaded(); layout(); render(0); window.__ready = true; })();

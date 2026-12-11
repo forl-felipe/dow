@@ -26,7 +26,7 @@ async function icon(Comp, color = C.navy, size = 256) {
 function masters(pres) {
   const logoA = path.join(IMG, 'logo-azul.png'), logoB = path.join(IMG, 'logo-branca.png');
   pres.defineSlideMaster({
-    title: 'CONTEUDO', background: { color: 'FFFFFF' }, margin: [0.5, 0.5, 0.6, 0.5],
+    title: 'CONTEUDO', background: { color: 'EDF2F7' }, margin: [0.5, 0.5, 0.6, 0.5],
     objects: [
       { image: { x: 11.33, y: 0.36, w: 1.45, h: 0.318, path: logoA } },
       { text: { text: 'Workshop Filtragem  ·  Usinas de Ubu', options: { x: 0.6, y: 7.02, w: 6, h: 0.28, fontFace: FONT, fontSize: 9, color: '8A9BA8', margin: 0 } } },
@@ -35,6 +35,7 @@ function masters(pres) {
     ],
     slideNumber: { x: 12.3, y: 7.0, w: 0.5, h: 0.3, fontFace: FONT, fontSize: 9, color: '8A9BA8', align: 'right' },
   });
+  pres.defineSlideMaster({ title: 'CAPA', background: { color: C.navy }, objects: [] });
   pres.defineSlideMaster({
     title: 'ESCURO', background: { color: C.navy },
     objects: [{ image: { x: 10.9, y: 6.55, w: 1.85, h: 0.405, path: logoB } }],

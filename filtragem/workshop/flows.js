@@ -3,7 +3,7 @@ const { C, T, pipe, tag, box, ds, tank, thick, cyclones, pump, press, legend } =
 
 const EL = { fill: C.yel, line: 'B88A00' };
 function note(s, pres, x, y, w, h, lines) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.06, fill: { color: C.light }, line: { type: 'none' } });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.06, fill: { color: 'FFFFFF' }, line: { color: 'D5DEE5', width: 0.75 } });
   T(s, 'Leitura do fluxo', { x: x + 0.15, y: y + 0.1, w: w - 0.3, h: 0.25, fontSize: 11, bold: true, color: C.navy });
   T(s, lines.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < lines.length - 1, paraSpaceAfter: 3 } })), { x: x + 0.15, y: y + 0.38, w: w - 0.3, h: h - 0.45, fontSize: 10.5, color: C.text });
 }

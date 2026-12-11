@@ -27,7 +27,7 @@ const OUT = process.argv[2] || 'workshop.pptx';
     const s = pres.addSlide({ masterName: 'CONTEUDO', sectionTitle: sec });
     s.addText(kicker, { placeholder: 'kicker' }); s.addText(title, { placeholder: 'title' }); return s;
   };
-  const card = (s, x, y, w, h, o = {}) => R(s, pres, Object.assign({ x, y, w, h, r: 0.06, fill: C.light }, o));
+  const card = (s, x, y, w, h, o = {}) => { const q = Object.assign({ x, y, w, h, r: 0.06, fill: 'FFFFFF', shadow: true }, o); if (q.fill === C.light) q.fill = 'FFFFFF'; if (q.line === C.line) delete q.line; if (q.fill !== 'FFFFFF') q.shadow = false; R(s, pres, q); };
   const bul = (arr, o = {}) => arr.map((t, i) => ({ text: t, options: Object.assign({ bullet: o.num ? { type: 'number' } : { indent: 14 }, breakLine: i < arr.length - 1, paraSpaceAfter: o.sp ?? 6 }, typeof t === 'object' ? {} : {}) }));
   const iconCircle = (s, x, y, d, data, fill = 'E6EEF5') => { s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: fill }, line: { type: 'none' } }); s.addImage({ data, x: x + d * 0.27, y: y + d * 0.27, w: d * 0.46, h: d * 0.46 }); };
 
@@ -36,14 +36,17 @@ const OUT = process.argv[2] || 'workshop.pptx';
 
   // 1 · Capa
   {
-    const s = pres.addSlide({ masterName: 'ESCURO', sectionTitle: sec });
-    s.addImage({ path: img('c-62.jpg'), x: 6.35, y: 0, w: 6.983, h: 7.5, sizing: { type: 'cover', w: 6.983, h: 7.5 } });
-    T(s, 'WORKSHOP FILTRAGEM  ·  USINAS DE UBU', { x: 0.75, y: 1.55, w: 5.4, h: 0.3, fontSize: 12, bold: true, color: C.yel, charSpacing: 2 });
-    T(s, 'Aquecimento de polpa', { x: 0.75, y: 1.95, w: 5.5, h: 1.5, fontSize: 44, bold: true, color: 'FFFFFF', valign: 'top' });
-    T(s, 'Reuso da água de selagem das bombas de vácuo para aquecer a polpa e melhorar a filtragem', { x: 0.75, y: 3.5, w: 5.2, h: 1.0, fontSize: 18, color: 'CFE3F1' });
-    T(s, [{ text: 'Parte 1', options: { bold: true, color: C.yel } }, { text: '  Aquecimento de polpa', options: { color: 'FFFFFF', breakLine: true } }, { text: 'Parte 2', options: { bold: true, color: C.yel } }, { text: '  Elutriação 100% com ciclonagem', options: { color: 'FFFFFF' } }], { x: 0.75, y: 4.85, w: 5.3, h: 0.7, fontSize: 13, paraSpaceAfter: 4 });
-    T(s, 'Adilson Bernardo', { x: 0.75, y: 5.8, w: 4, h: 0.3, fontSize: 13, italic: true, color: 'CFE3F1' });
-    s.addImage({ path: img('logo-branca.png'), x: 0.75, y: 6.6, w: 1.75, h: 0.384 });
+    const s = pres.addSlide({ masterName: 'CAPA', sectionTitle: sec });
+    s.addImage({ path: img('logo-branca.png'), x: 0.8, y: 0.8, w: 2.6, h: 0.57 });
+    T(s, 'WORKSHOP FILTRAGEM  ·  USINAS DE UBU', { x: 0.8, y: 2.55, w: 9, h: 0.32, fontSize: 14, bold: true, color: C.yel, charSpacing: 2 });
+    T(s, 'Aquecimento de polpa', { x: 0.8, y: 2.95, w: 11.5, h: 1.05, fontSize: 56, bold: true, color: 'FFFFFF' });
+    T(s, 'Reuso da água de selagem das bombas de vácuo no aquecimento da polpa', { x: 0.8, y: 4.05, w: 11, h: 0.5, fontSize: 20, color: 'CFE3F1' });
+    [['PARTE 1', 'Aquecimento de polpa'], ['PARTE 2', 'Elutriação 100% com ciclonagem']].forEach(([a, b], i) => {
+      const x = 0.8 + i * 3.75, w = i ? 4.35 : 3.55;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.0, w, h: 0.5, rectRadius: 0.25, fill: { color: '0A4A7A' }, line: { color: '2F6B98', width: 1 } });
+      T(s, [{ text: a + '   ', options: { bold: true, color: C.yel } }, { text: b, options: { color: 'FFFFFF' } }], { x: x + 0.25, y: 5.0, w: w - 0.3, h: 0.5, fontSize: 13, valign: 'middle' });
+    });
+    T(s, 'Adilson Bernardo', { x: 0.8, y: 6.35, w: 5, h: 0.35, fontSize: 15, italic: true, color: 'CFE3F1' });
   }
 
   // 2 · Estrutura
@@ -67,88 +70,101 @@ const OUT = process.argv[2] || 'workshop.pptx';
     const s = S('RESUMO EXECUTIVO', 'O calor gerado pela bomba de vácuo pode aquecer a polpa');
     T(s, 'A água de selagem já sai das bombas de vácuo 10 a 15 °C mais quente. Reaproveitar esse calor na polpa melhora a filtragem sem gerar calor adicional.', { x: 0.6, y: 1.38, w: 12.1, h: 0.55, fontSize: 15, color: C.mut });
     const k = [
-      ['+20,9%', 'Produtividade', 'Diluição a quente (DAQ) × a frio (DAF), no limite de densidade', C.green],
-      ['−24,8%', 'Água de diluição', 'Densidade de operação 1,96 × 1,85 g/cm³', C.cold],
-      ['−0,6 p.p.', 'Umidade da torta', 'Aspersão piloto: 12,37% → 11,75% (tecido novo)', C.navy],
-      ['R$ 300 mi', 'Custo evitado por ano', 'Equivalente a gerar o mesmo calor com resistências elétricas', C.gold],
+      ['+20,9%', 'Produtividade', 'Diluição a quente (DAQ) × a frio (DAF), no limite de densidade de processo', C.green],
+      ['24,8%', 'Menor consumo de água', 'Densidade de operação: 1,96 g/cm³ (DAQ) × 1,85 g/cm³ (DAF)', C.cold],
+      ['+10 °C', 'Temperatura da torta', 'Aspersão de água de selagem aquecida na formação da torta (ponto 04)', C.hot],
+      ['R$ 300 mi', 'Custo evitado por ano', 'Equivalente a aquecer a água com resistências elétricas', C.gold],
     ];
     k.forEach(([v, l, d, c], i) => {
       const x = 0.6 + i * 3.08;
-      card(s, x, 2.15, 2.88, 2.1, { fill: 'FFFFFF', line: C.line, shadow: true });
+      card(s, x, 2.15, 2.88, 2.1);
       T(s, v, { x: x + 0.25, y: 2.3, w: 2.5, h: 0.75, fontSize: 34, bold: true, color: c });
       T(s, l, { x: x + 0.25, y: 3.05, w: 2.5, h: 0.32, fontSize: 14, bold: true, color: C.navy });
       T(s, d, { x: x + 0.25, y: 3.4, w: 2.45, h: 0.75, fontSize: 11, color: C.mut });
     });
     const cols = [
-      ['Problema', 'A polpa chega a cerca de 30 °C. Aquecer 1.500 m³/h de polpa com energia elétrica custaria cerca de R$ 192 milhões por ano.'],
+      ['Problema', 'A polpa é recebida a cerca de 30 °C. Aquecer os 1.500 m³/h do mineroduto com energia elétrica custaria cerca de R$ 192 milhões por ano.'],
       ['Solução', 'Usar a água de selagem aquecida pelas bombas de vácuo na diluição da alimentação (ponto 03) e na aspersão sobre os discos (ponto 04).'],
       ['Próximo passo', 'Circuito aberto: caixa d’água → torre → bombas de vácuo → diluição e aspersão; a sobra segue para o espessador.'],
     ];
     cols.forEach(([h, t], i) => {
       const x = 0.6 + i * 4.1;
-      card(s, x, 4.55, 3.92, 2.15, { fill: i === 2 ? 'FFF6DA' : C.light });
+      card(s, x, 4.55, 3.92, 2.15, i === 2 ? { fill: 'FFF6DA' } : {});
       T(s, h, { x: x + 0.25, y: 4.72, w: 3.4, h: 0.32, fontSize: 15, bold: true, color: C.navy });
       T(s, t, { x: x + 0.25, y: 5.1, w: 3.45, h: 1.5, fontSize: 13, color: C.text });
     });
   }
 
-  // 4 · Viscosidade
+  // 4 · Viscosidade (valores e textos fiéis ao slide original)
   {
-    const s = S('FUNDAMENTOS', 'Quanto mais quente a água, menor a viscosidade');
-    const tC = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], mu = [1.792, 1.306, 1.002, 0.797, 0.653, 0.547, 0.466, 0.404, 0.354, 0.315, 0.282];
-    card(s, 0.6, 1.5, 7.75, 5.2, { fill: 'FFFFFF', line: C.line });
-    s.addChart(pres.charts.LINE, [{ name: 'Viscosidade da água (mPa·s)', labels: tC.map(String), values: mu }], chartBase({
-      x: 0.75, y: 1.6, w: 7.45, h: 5.0, chartColors: [C.navy], lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 7,
-      showValue: true, dataLabelPosition: 't', dataLabelFormatCode: '0.00', valAxisMinVal: 0, valAxisMaxVal: 2, valAxisMajorUnit: 0.5, valAxisLabelFormatCode: '0.0',
+    const s = S('FUNDAMENTOS', 'Comportamento da viscosidade da água × temperatura');
+    const tC = ['0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100'];
+    const mu = [1.79, 1.31, 1.00, 0.80, 0.65, 0.55, 0.47, 0.40, 0.35, 0.31, 0.28];
+    card(s, 0.6, 1.5, 7.75, 5.2);
+    s.addChart(pres.charts.LINE, [
+      { name: 'Viscosidade da água (mPa·s)', labels: tC, values: mu },
+      { name: 'Destaques', labels: tC, values: [null, null, 1.00, null, null, null, 0.47, null, null, null, 0.28] }], chartBase({
+      x: 0.75, y: 1.6, w: 7.45, h: 5.0, chartColors: [C.cold, C.hot], lineSize: 2.75, lineDataSymbol: 'circle', lineDataSymbolSize: 8, displayBlanksAs: 'gap',
+      showValue: true, dataLabelPosition: 'r', dataLabelFormatCode: '0.00" mPa·s"', dataLabelFontSize: 11, dataLabelFontBold: true, dataLabelColor: C.hot,
+      valAxisMinVal: 0, valAxisMaxVal: 1.8, valAxisMajorUnit: 0.45, valAxisLabelFormatCode: '0.00',
       showValAxisTitle: true, valAxisTitle: 'Viscosidade (mPa·s)', valAxisTitleFontSize: 10, valAxisTitleColor: C.mut, showCatAxisTitle: true, catAxisTitle: 'Temperatura (°C)', catAxisTitleFontSize: 10, catAxisTitleColor: C.mut, showLegend: false,
     }));
     card(s, 8.6, 1.5, 4.13, 5.2, { fill: C.navy });
-    T(s, '−25%', { x: 8.9, y: 1.7, w: 3.6, h: 0.9, fontSize: 48, bold: true, color: C.yel });
-    T(s, 'na viscosidade da água ao aquecer de 30 °C (recebimento) para 45 °C (água de selagem)', { x: 8.9, y: 2.6, w: 3.6, h: 0.85, fontSize: 14, color: 'FFFFFF' });
-    T(s, 'Redução por faixa de temperatura', { x: 8.9, y: 3.7, w: 3.6, h: 0.3, fontSize: 13, bold: true, color: C.yel });
-    T(s, bul(['0 → 20 °C: −44% (1,79 → 1,00 mPa·s)', '20 → 60 °C: −53% (1,00 → 0,47 mPa·s)', '60 → 100 °C: −40% (0,47 → 0,28 mPa·s)']), { x: 8.9, y: 4.05, w: 3.65, h: 1.2, fontSize: 13, color: 'E3EEF6' });
-    T(s, 'O maior ganho absoluto está entre 0 e 60 °C, faixa em que o processo opera.', { x: 8.9, y: 5.4, w: 3.6, h: 0.75, fontSize: 12.5, italic: true, color: 'CFE3F1' });
-    T(s, 'Valores de referência da água pura.', { x: 8.9, y: 6.25, w: 3.6, h: 0.3, fontSize: 10, color: '9FB8CB' });
+    T(s, 'Comportamento da viscosidade', { x: 8.9, y: 1.75, w: 3.6, h: 0.35, fontSize: 16, bold: true, color: C.yel });
+    [['0 a 20 °C', '44,5%'], ['20 a 60 °C', '29,4%'], ['60 a 100 °C', '26,1%']].forEach(([a, b], i) => {
+      const y = 2.3 + i * 0.95;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.9, y, w: 3.55, h: 0.78, rectRadius: 0.06, fill: { color: '0A4A7A' }, line: { type: 'none' } });
+      T(s, a, { x: 9.1, y, w: 1.7, h: 0.78, fontSize: 14, color: 'FFFFFF', valign: 'middle' });
+      T(s, [{ text: 'Redução de ', options: { fontSize: 11, color: 'CFE3F1' } }, { text: b, options: { fontSize: 22, bold: true, color: C.yel } }], { x: 10.55, y, w: 1.8, h: 0.78, align: 'right', valign: 'middle' });
+    });
+    T(s, [{ text: 'OBS: ', options: { bold: true, color: C.yel } }, { text: 'o maior ganho no aquecimento está concentrado entre 0 e 60 °C.', options: { color: 'FFFFFF' } }], { x: 8.9, y: 5.25, w: 3.6, h: 0.65, fontSize: 13 });
+    T(s, 'A menor viscosidade reduz o atrito viscoso nos poros da torta e favorece o fluxo de filtrado.', { x: 8.9, y: 5.9, w: 3.6, h: 0.65, fontSize: 11.5, italic: true, color: 'CFE3F1' });
+    s.addNotes('Valores e percentuais conforme o slide original. Atenção: pela curva, 20→60 °C equivale a 1,00→0,47 mPa·s (−53%) e 60→100 °C a 0,47→0,28 mPa·s (−40%); os percentuais 29,4% e 26,1% do texto original não batem com a curva e devem ser confirmados.');
   }
 
   // 5 · Mecanismo
   {
-    const s = S('FUNDAMENTOS', 'Como a temperatura atua na separação sólido-líquido');
-    const steps = [['tempW', 'Aquecimento da polpa', 'Água de selagem a 42–48 °C'], ['dropW', 'Menor viscosidade da água', 'O líquido escoa com menos resistência'], ['layersW', 'Maior permeabilidade da torta', 'Drenagem mais rápida pelos poros'], ['chartW', 'Menos umidade, mais produção', 'Ganhos operacionais diretos']];
+    const s = S('FUNDAMENTOS', 'Influência da temperatura na separação sólido-líquido');
+    const steps = [['tempW', 'Aquecimento da polpa', 'Água de selagem aquecida'], ['dropW', 'Redução da viscosidade', 'A água escoa com menos resistência'], ['layersW', 'Aumento da permeabilidade', 'Drenagem mais rápida pelos poros da torta'], ['chartW', 'Menor umidade e maior produtividade', 'Ganhos operacionais diretos']];
     steps.forEach(([ic, t, d], i) => {
       const x = 0.6 + i * 3.13;
-      s.addShape(pres.shapes.OVAL, { x: x + 0.95, y: 1.55, w: 1.0, h: 1.0, fill: { color: i === 3 ? C.green : C.navy }, line: { type: 'none' } });
-      s.addImage({ data: I[ic], x: x + 1.2, y: 1.8, w: 0.5, h: 0.5 });
-      T(s, t, { x, y: 2.7, w: 2.9, h: 0.6, fontSize: 15, bold: true, color: C.navy, align: 'center' });
-      T(s, d, { x, y: 3.3, w: 2.9, h: 0.5, fontSize: 12.5, color: C.mut, align: 'center' });
-      if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.32, y: 1.88, w: 0.45, h: 0.34, fill: { color: C.yel }, line: { type: 'none' } });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.95, y: 1.5, w: 1.0, h: 1.0, fill: { color: i === 3 ? C.green : C.navy }, line: { type: 'none' } });
+      s.addImage({ data: I[ic], x: x + 1.2, y: 1.75, w: 0.5, h: 0.5 });
+      T(s, t, { x, y: 2.62, w: 2.9, h: 0.6, fontSize: 15, bold: true, color: C.navy, align: 'center' });
+      T(s, d, { x, y: 3.22, w: 2.9, h: 0.5, fontSize: 12.5, color: C.mut, align: 'center' });
+      if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.32, y: 1.83, w: 0.45, h: 0.34, fill: { color: C.yel }, line: { type: 'none' } });
     });
-    card(s, 0.6, 4.2, 5.95, 2.5);
-    s.addImage({ data: I.warn, x: 0.85, y: 4.45, w: 0.36, h: 0.36 });
-    T(s, 'Gargalo atual', { x: 1.35, y: 4.45, w: 4, h: 0.36, fontSize: 16, bold: true, color: C.navy, valign: 'middle' });
-    T(s, 'A polpa é recebida a cerca de 30 °C. Nessa temperatura, a água tem viscosidade moderada, o que aumenta a resistência ao escoamento pelos poros da torta durante a filtragem a vácuo.', { x: 0.85, y: 4.95, w: 5.45, h: 1.6, fontSize: 13.5 });
-    card(s, 6.78, 4.2, 5.95, 2.5, { fill: 'EAF5EE' });
-    s.addImage({ data: I.check, x: 7.03, y: 4.45, w: 0.36, h: 0.36 });
-    T(s, 'Estratégia proposta', { x: 7.53, y: 4.45, w: 4, h: 0.36, fontSize: 16, bold: true, color: C.navy, valign: 'middle' });
-    T(s, 'Aquecer a polpa de forma controlada reduz a viscosidade da água e favorece a drenagem, aumentando a capacidade de filtragem, com menor umidade e maior produtividade.', { x: 7.03, y: 4.95, w: 5.45, h: 1.6, fontSize: 13.5 });
+    card(s, 0.6, 3.95, 3.05, 2.75);
+    s.addImage({ path: img('filtro-disco.gif'), x: 1.06, y: 4.05, w: 2.13, h: 2.3 });
+    T(s, 'Filtro a disco a vácuo', { x: 0.6, y: 6.43, w: 3.05, h: 0.25, fontSize: 10, italic: true, color: C.mut, align: 'center' });
+    card(s, 3.85, 3.95, 4.35, 2.75);
+    s.addImage({ data: I.warn, x: 4.1, y: 4.18, w: 0.36, h: 0.36 });
+    T(s, 'Gargalo atual', { x: 4.6, y: 4.18, w: 3.4, h: 0.36, fontSize: 16, bold: true, color: C.navy, valign: 'middle' });
+    T(s, 'Na temperatura de recebimento da polpa (30 °C), a água apresenta viscosidade moderada, o que aumenta a resistência ao escoamento pelos poros da torta durante a filtragem a vácuo.', { x: 4.1, y: 4.7, w: 3.9, h: 1.9, fontSize: 13.5 });
+    card(s, 8.38, 3.95, 4.35, 2.75, { fill: 'EAF5EE' });
+    s.addImage({ data: I.check, x: 8.63, y: 4.18, w: 0.36, h: 0.36 });
+    T(s, 'Estratégia proposta', { x: 9.13, y: 4.18, w: 3.4, h: 0.36, fontSize: 16, bold: true, color: C.navy, valign: 'middle' });
+    T(s, 'O aquecimento controlado da polpa reduz a viscosidade da água e favorece a drenagem, aumentando a capacidade de filtragem, com menor umidade e maior produtividade.', { x: 8.63, y: 4.7, w: 3.9, h: 1.9, fontSize: 13.5 });
   }
 
   // 6 · Desafio
   {
-    const s = S('DESAFIO', 'Aquecer toda a polpa recebida em Ubu é inviável com energia elétrica');
-    const st = [['1.500 m³/h', 'Vazão de polpa do mineroduto'], ['2,10 g/cm³', 'Densidade média da polpa'], ['≈ 3.150 t/h', 'Massa de polpa a aquecer']];
-    st.forEach(([v, l], i) => {
+    const s = S('DESAFIO', 'Aquecer a polpa recebida em Ubu');
+    T(s, 'O desafio fica ainda maior pela enorme massa recebida no mineroduto. A vazão pode parecer apenas volumétrica, mas a densidade média é alta:', { x: 0.6, y: 1.38, w: 12.1, h: 0.6, fontSize: 15, color: C.mut });
+    [['1.500 m³/h', 'Vazão de polpa do mineroduto'], ['2,10 g/cm³', 'Densidade média da polpa']].forEach(([v, l], i) => {
       const x = 0.6 + i * 4.1;
-      card(s, x, 1.6, 3.92, 1.75);
-      T(s, v, { x: x + 0.3, y: 1.8, w: 3.4, h: 0.8, fontSize: 36, bold: true, color: C.navy });
-      T(s, l, { x: x + 0.3, y: 2.65, w: 3.4, h: 0.4, fontSize: 14, color: C.mut });
-      if (i < 2) T(s, i ? '=' : '×', { x: x + 3.92, y: 2.1, w: 0.18, h: 0.6, fontSize: 24, bold: true, color: C.gray, align: 'center' });
+      card(s, x, 2.2, 3.92, 1.75);
+      T(s, v, { x: x + 0.3, y: 2.4, w: 3.4, h: 0.8, fontSize: 38, bold: true, color: C.navy });
+      T(s, l, { x: x + 0.3, y: 3.25, w: 3.4, h: 0.4, fontSize: 14, color: C.mut });
     });
-    card(s, 0.6, 3.7, 12.13, 2.95, { fill: 'FDECEC' });
-    s.addImage({ data: I.bolt, x: 1.0, y: 4.1, w: 0.6, h: 0.6 });
-    T(s, 'R$ 192 milhões / ano', { x: 1.85, y: 3.95, w: 7, h: 0.9, fontSize: 40, bold: true, color: C.red });
-    T(s, 'custo aproximado com energia elétrica para aquecer essa massa de polpa', { x: 1.85, y: 4.85, w: 7.5, h: 0.4, fontSize: 15, color: C.text });
-    T(s, [{ text: 'Conclusão: ', options: { bold: true, color: C.red } }, { text: 'aquecer a polpa com uma fonte de energia dedicada é financeiramente inviável. A solução precisa aproveitar um calor que já existe no processo.', options: { color: C.text } }], { x: 1.85, y: 5.45, w: 10.5, h: 0.9, fontSize: 15 });
+    T(s, '×', { x: 4.52, y: 2.7, w: 0.18, h: 0.6, fontSize: 24, bold: true, color: C.gray, align: 'center' });
+    card(s, 8.8, 2.2, 3.93, 1.75, { fill: C.navy });
+    T(s, 'Uma enorme massa de polpa a aquecer continuamente', { x: 9.1, y: 2.2, w: 3.4, h: 1.75, fontSize: 17, bold: true, color: 'FFFFFF', valign: 'middle' });
+    card(s, 0.6, 4.25, 12.13, 2.45, { fill: 'FDECEC' });
+    s.addImage({ data: I.bolt, x: 1.0, y: 4.6, w: 0.6, h: 0.6 });
+    T(s, 'R$ 192 milhões / ano', { x: 1.85, y: 4.45, w: 7, h: 0.9, fontSize: 40, bold: true, color: C.red });
+    T(s, 'custo aproximado com energia elétrica para aquecer a polpa', { x: 1.85, y: 5.33, w: 7.5, h: 0.4, fontSize: 15, color: C.text });
+    T(s, [{ text: 'Inviabilidade financeira: ', options: { bold: true, color: C.red } }, { text: 'a solução precisa aproveitar um calor que já existe no processo.', options: { color: C.text } }], { x: 1.85, y: 5.85, w: 10.5, h: 0.55, fontSize: 15 });
   }
 
   // 7 · Oportunidade
@@ -164,12 +180,13 @@ const OUT = process.argv[2] || 'workshop.pptx';
     T(s, '+10 a 15 °C em operação normal  ·  até +30 °C em distúrbios', { x: 0.95, y: 3.75, w: 5.4, h: 0.35, fontSize: 13.5, bold: true, color: C.hot, align: 'center' });
     T(s, 'A bomba de vácuo forma o vácuo que atua na secagem do pellet feed. Ao fazer isso, ela aquece a água de selagem e passa a ser também um aquecedor do sistema.\n\nHoje esse calor é dissipado na torre de resfriamento: é energia que já está disponível no processo.', { x: 0.95, y: 4.3, w: 5.4, h: 2.3, fontSize: 13.5 });
     T(s, 'Quanto custaria gerar esse calor com resistências elétricas', { x: 6.95, y: 1.5, w: 5.8, h: 0.35, fontSize: 15, bold: true, color: C.navy });
-    const rows = [['Vazão de água de selagem', '2.000 m³/h'], ['Aquecimento da água', '17 °C'], ['Temperatura da água', '28 °C'], ['Tarifa de energia', 'R$ 0,85 / kWh'], ['Custo por hora', 'R$ 34.289'], ['Custo por dia', 'R$ 822.936']];
+    const rows = [['Vazão de água de selagem', '2.000'], ['Aquecimento da água', '17'], ['Temperatura da água', '28'], ['Tarifa de energia', '0,85'], ['Custo por hora', 'R$ 34.289'], ['Custo por dia', 'R$ 822.936']];
     const tb = rows.map(([a, b], i) => [{ text: a, options: { color: C.text } }, { text: b, options: { align: 'right', bold: i >= 4, color: C.navy } }]);
-    tb.push([{ text: 'Custo por ano', options: { bold: true, color: 'FFFFFF', fill: { color: C.navy } } }, { text: 'R$ 300,4 milhões', options: { bold: true, align: 'right', color: C.yel, fill: { color: C.navy } } }]);
+    tb.push([{ text: 'Custo por ano', options: { bold: true, color: 'FFFFFF', fill: { color: C.navy } } }, { text: 'R$ 300.371.640', options: { bold: true, align: 'right', color: C.yel, fill: { color: C.navy } } }]);
     s.addTable(tb, { x: 6.95, y: 1.95, w: 5.78, colW: [3.4, 2.38], fontFace: FONT, fontSize: 13.5, rowH: 0.48, border: { type: 'solid', pt: 0.75, color: C.line }, fill: { color: 'FFFFFF' }, valign: 'middle', margin: [0, 0.12, 0, 0.12] });
     T(s, 'Informações levantadas no monitoramento do processo.', { x: 6.95, y: 5.45, w: 5.78, h: 0.28, fontSize: 10, color: C.mut, italic: true });
     card(s, 6.95, 5.85, 5.78, 0.85, { fill: 'FFF6DA' });
+    s.addNotes('Valores do slide original "Avaliação de custo evitado com aquecimento de água". O custo por hora estava R$ 2.017,00; foi corrigido para R$ 34.289 (= R$ 822.936/dia ÷ 24 h), coerente com os valores por dia e por ano.');
     T(s, 'Esse é o valor do calor que hoje é descartado na torre.', { x: 7.15, y: 5.85, w: 5.4, h: 0.85, fontSize: 14, bold: true, color: C.navy, valign: 'middle' });
   }
 
@@ -177,25 +194,26 @@ const OUT = process.argv[2] || 'workshop.pptx';
   const tower = (s, x, y, w = 1.7, h = 1.05) => { s.addShape(pres.shapes.TRAPEZOID, { x, y, w, h, fill: { color: '2E8B57' }, line: { color: '1F6B42', width: 1 } }); T(s, 'Torre de\nresfriamento', { x, y, w, h, fontSize: 11, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' }); };
   const vpump = (s, xc, yc, lab) => { s.addShape(pres.shapes.OVAL, { x: xc - 0.36, y: yc - 0.36, w: 0.72, h: 0.72, fill: { color: 'FFFFFF' }, line: { color: C.navy, width: 2 } }); s.addShape(pres.shapes.OVAL, { x: xc - 0.14, y: yc - 0.14, w: 0.28, h: 0.28, fill: { color: C.navy }, line: { type: 'none' } }); if (lab) T(s, lab, { x: xc - 0.8, y: yc + 0.42, w: 1.6, h: 0.25, fontSize: 10, color: C.mut, align: 'center' }); };
   const temp = (s, x, y, t, c) => tag(s, x, y, t, { b: true, color: c, w: 0.75, fs: 12 });
+  const flowLegend = (s, x, y) => { pipe(s, pres, [[x, y + 0.13], [x + 0.45, y + 0.13]], { color: C.cold, w: 2.5, arrow: false }); T(s, 'Água fria', { x: x + 0.55, y, w: 1.0, h: 0.26, fontSize: 11, valign: 'middle' }); pipe(s, pres, [[x + 1.6, y + 0.13], [x + 2.05, y + 0.13]], { color: C.hot, w: 2.5, arrow: false }); T(s, 'Água quente', { x: x + 2.15, y, w: 1.2, h: 0.26, fontSize: 11, valign: 'middle' }); };
   {
-    const s = S('HOJE', 'Hoje: a água de selagem circula em circuito fechado');
-    card(s, 0.6, 1.5, 3.0, 5.2, { fill: C.light });
-    T(s, 'Como funciona', { x: 0.85, y: 1.7, w: 2.6, h: 0.3, fontSize: 15, bold: true, color: C.navy });
-    T(s, bul(['A torre fornece água a ~30 °C para as bombas de vácuo.', 'Nas bombas, a água aquece e sai entre 44 e 52 °C.', 'No tanque de selagem a mistura fica em ~45 °C e volta para a torre.', 'O calor é dissipado na torre: há vapor visível no tanque de água de selagem.']), { x: 0.85, y: 2.1, w: 2.55, h: 3.6, fontSize: 12.5 });
-    pipe(s, pres, [[0.85, 6.15], [1.3, 6.15]], { color: C.cold, w: 2.5, arrow: false }); T(s, 'Água fria', { x: 1.4, y: 6.02, w: 1.2, h: 0.26, fontSize: 11, valign: 'middle' });
-    pipe(s, pres, [[0.85, 6.45], [1.3, 6.45]], { color: C.hot, w: 2.5, arrow: false }); T(s, 'Água quente', { x: 1.4, y: 6.32, w: 1.2, h: 0.26, fontSize: 11, valign: 'middle' });
-    tower(s, 6.6, 1.75);
-    pipe(s, pres, [[7.45, 2.8], [7.45, 3.15]], { color: C.cold, w: 2.5, arrow: false });
-    pipe(s, pres, [[4.7, 3.15], [10.2, 3.15]], { color: C.cold, w: 2.5, arrow: false });
-    temp(s, 7.55, 2.85, '30 °C', C.cold);
-    const P = [[4.7, '52 °C'], [7.45, '44 °C'], [10.2, '49 °C']];
-    P.forEach(([x, t], i) => { pipe(s, pres, [[x, 3.15], [x, 3.6]], { color: C.cold, w: 2.5 }); vpump(s, x, 3.96, i === 1 ? 'Bombas de vácuo' : ''); pipe(s, pres, [[x + 0.36, 3.96], [x + 0.75, 3.96], [x + 0.75, 5.2]], { color: C.hot, w: 2.5, arrow: false }); temp(s, x + 0.82, 3.7, t, C.hot); });
-    pipe(s, pres, [[5.45, 5.2], [11.3, 5.2]], { color: C.hot, w: 2.5 });
-    const tq = tank(s, pres, 11.3, 4.25, 'Tanque de\nselagem\n45 °C', { w: 1.2, h: 1.4, fill: 'FBE5E5', line: C.hot, color: C.hot, fs: 11 });
-    pipe(s, pres, [[tq.cx, 4.25], [tq.cx, 1.45], [7.2, 1.45], [7.2, 1.75]], { color: C.hot, w: 2.5 });
-    T(s, 'Recalque de volta para a torre', { x: 8.6, y: 1.12, w: 3.2, h: 0.28, fontSize: 11.5, bold: true, color: C.hot });
-    card(s, 4.0, 5.85, 8.73, 0.85, { fill: 'FFF6DA' });
-    T(s, 'No processo tradicional, a água apenas recircula: o calor gerado pelas bombas de vácuo é perdido na torre.', { x: 4.2, y: 5.85, w: 8.4, h: 0.85, fontSize: 14, bold: true, color: C.navy, valign: 'middle' });
+    const s = S('HOJE · OPORTUNIDADE', 'Hoje: a água de selagem circula em circuito fechado');
+    s.addImage({ path: img('vapor1.jpg'), x: 0.6, y: 1.5, w: 3.0, h: 2.32, rounding: false });
+    s.addImage({ path: img('vapor2.jpg'), x: 0.6, y: 3.97, w: 3.0, h: 2.32 });
+    T(s, 'Vapor no tanque de água de selagem', { x: 0.6, y: 6.38, w: 3.0, h: 0.3, fontSize: 12, bold: true, color: C.hot, align: 'center' });
+    card(s, 3.85, 1.5, 8.88, 4.2);
+    flowLegend(s, 7.7, 5.37);
+    const X = [5.0, 7.55, 10.1];
+    tower(s, 6.7, 1.75);
+    pipe(s, pres, [[7.55, 2.8], [7.55, 3.15]], { color: C.cold, w: 2.5, arrow: false });
+    pipe(s, pres, [[X[0], 3.15], [X[2], 3.15]], { color: C.cold, w: 2.5, arrow: false });
+    temp(s, 7.65, 2.85, '30 °C', C.cold);
+    [[X[0], '52 °C'], [X[1], '44 °C'], [X[2], '49 °C']].forEach(([x, t], i) => { pipe(s, pres, [[x, 3.15], [x, 3.6]], { color: C.cold, w: 2.5 }); vpump(s, x, 3.96, i === 1 ? 'Bombas de vácuo' : ''); pipe(s, pres, [[x + 0.36, 3.96], [x + 0.75, 3.96], [x + 0.75, 5.25]], { color: C.hot, w: 2.5, arrow: false }); temp(s, x + 0.82, 3.7, t, C.hot); });
+    pipe(s, pres, [[5.75, 5.25], [11.25, 5.25]], { color: C.hot, w: 2.5 });
+    const tq = tank(s, pres, 11.25, 4.25, 'Tanque de\nselagem\n45 °C', { w: 1.15, h: 1.3, fill: 'FBE5E5', line: C.hot, color: C.hot, fs: 11 });
+    pipe(s, pres, [[tq.cx, 4.25], [tq.cx, 1.62], [7.3, 1.62], [7.3, 1.75]], { color: C.hot, w: 2.5 });
+    T(s, 'Recalque de volta para a torre', { x: 8.75, y: 1.32, w: 3.0, h: 0.28, fontSize: 11.5, bold: true, color: C.hot });
+    card(s, 3.85, 5.88, 8.88, 0.82, { fill: 'FFF6DA' });
+    T(s, 'A torre fornece água a 30 °C; as bombas de vácuo devolvem água entre 44 e 52 °C. Esse calor, visível no vapor do tanque, é dissipado na torre.', { x: 4.05, y: 5.88, w: 8.5, h: 0.82, fontSize: 13.5, bold: true, color: C.navy, valign: 'middle' });
   }
 
   // 9 · Novo fluxo
@@ -225,21 +243,20 @@ const OUT = process.argv[2] || 'workshop.pptx';
     T(s, 'A água deixa de apenas recircular: entra pela caixa d’água, aquece nas bombas de vácuo e entrega esse calor à polpa.', { x: 0.8, y: 5.85, w: 11.8, h: 0.85, fontSize: 14, bold: true, color: C.navy, valign: 'middle' });
   }
 
-  // 10 · 3D Hoje x Proposta
+  // 10 · 3D Hoje x Proposta (animações em loop)
   {
     const s = S('VISÃO 3D', 'Hoje × proposta na área de filtragem');
-    [['c-22.jpg', 'HOJE', 'Circuito fechado', ['A bomba de vácuo aquece a água em 10 a 15 °C.', 'A bomba elétrica recalca a água de volta à torre: a água apenas recircula.', 'Na torre, a água perde 5 a 7 °C; as perdas são repostas.'], C.gray],
-     ['c-62.jpg', 'PROPOSTA', 'Circuito aberto', ['Caixa d’água → torre → bomba de vácuo.', 'Aquecimento por diluição (mangote com medidor de vazão) e por aspersão nos Filtros 8, 9 e 10.', 'A sobra segue direto para o espessador.'], C.yel]].forEach(([f, k, t, b, c], i) => {
+    [['loop-hoje.gif', 'HOJE', 'Circuito fechado', ['A bomba de vácuo aquece a água em 10 a 15 °C.', 'A bomba elétrica recalca a água de volta à torre: a água apenas recircula.', 'Na torre, a água perde 5 a 7 °C; as perdas são repostas.'], C.gray],
+     ['loop-proposta.gif', 'PROPOSTA', 'Circuito aberto', ['Caixa d’água → torre → bomba de vácuo.', 'Aquecimento por diluição (mangote com medidor de vazão) e por aspersão nos Filtros 8, 9 e 10.', 'A sobra segue direto para o espessador.'], C.yel]].forEach(([f, k, t, b, c], i) => {
       const x = 0.6 + i * 6.2;
-      s.addImage({ path: img(f), x, y: 1.5, w: 5.93, h: 3.75, sizing: { type: 'cover', w: 5.93, h: 3.75 } });
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.2, y: 1.68, w: 2.9, h: 0.42, rectRadius: 0.2, fill: { color: C.navy }, line: { type: 'none' } });
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.2, y: 1.68, w: 1.2, h: 0.42, rectRadius: 0.2, fill: { color: c }, line: { type: 'none' } });
-      T(s, k, { x: x + 0.2, y: 1.68, w: 1.2, h: 0.42, fontSize: 12, bold: true, color: i ? C.navy : 'FFFFFF', align: 'center', valign: 'middle' });
-      T(s, t, { x: x + 1.45, y: 1.68, w: 1.6, h: 0.42, fontSize: 12, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
-      T(s, bul(b), { x: x + 0.1, y: 5.45, w: 5.75, h: 1.3, fontSize: 13.5 });
+      card(s, x, 1.5, 5.93, 5.2);
+      s.addImage({ path: img(f), x: x + 0.12, y: 1.62, w: 5.69, h: 3.2 });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.3, y: 1.8, w: 2.9, h: 0.42, rectRadius: 0.2, fill: { color: C.navy }, line: { type: 'none' } });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.3, y: 1.8, w: 1.2, h: 0.42, rectRadius: 0.2, fill: { color: c }, line: { type: 'none' } });
+      T(s, k, { x: x + 0.3, y: 1.8, w: 1.2, h: 0.42, fontSize: 12, bold: true, color: i ? C.navy : 'FFFFFF', align: 'center', valign: 'middle' });
+      T(s, t, { x: x + 1.55, y: 1.8, w: 1.6, h: 0.42, fontSize: 12, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
+      T(s, bul(b), { x: x + 0.3, y: 5.0, w: 5.4, h: 1.6, fontSize: 13.5 });
     });
-    s.addShape(pres.shapes.OVAL, { x: 6.3, y: 3.08, w: 0.6, h: 0.6, fill: { color: C.navy }, line: { color: 'FFFFFF', width: 2 } });
-    s.addShape(pres.shapes.RIGHT_ARROW, { x: 6.45, y: 3.25, w: 0.32, h: 0.26, fill: { color: C.yel }, line: { type: 'none' } });
   }
 
   // 11 · Cenários
@@ -251,14 +268,13 @@ const OUT = process.argv[2] || 'workshop.pptx';
     pipe(s, pres, [[tp.r, 5.05], [2.22, 5.05]], { color: '8A6B58', w: 2.5, arrow: false });
     pipe(s, pres, [[2.58, 5.05], [2.95, 5.05], [2.95, 2.05], [3.5, 2.05]], { color: '8A6B58', w: 2.5 });
     box(s, pres, 3.5, 1.8, 1.4, 0.5, 'Caixa de\nalimentação (DS)', { fs: 10 });
-    pipe(s, pres, [[4.2, 2.3], [4.2, 3.6]], { color: '8A6B58', w: 2.5 });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 3.45, y: 3.6, w: 1.5, h: 1.55, rectRadius: 0.1, fill: { color: C.steel }, line: { color: '7E93A2', width: 1 } });
-    [0, 1, 2].forEach(k => s.addShape(pres.shapes.OVAL, { x: 3.6 + k * 0.42, y: 3.85, w: 0.38, h: 0.9, fill: { color: '5E4535' }, line: { color: '3D2B20', width: 0.75 } }));
-    T(s, 'Filtro a disco', { x: 3.45, y: 4.82, w: 1.5, h: 0.28, fontSize: 10.5, bold: true, color: C.navy, align: 'center' });
+    pipe(s, pres, [[4.2, 2.3], [4.2, 3.4]], { color: '8A6B58', w: 2.5 });
+    s.addImage({ path: img('filtro-disco.gif'), x: 3.45, y: 3.4, w: 1.6, h: 1.73 });
+    T(s, 'Filtro a disco', { x: 3.35, y: 5.17, w: 1.8, h: 0.28, fontSize: 10.5, bold: true, color: C.navy, align: 'center' });
     const badge = (x, y, n) => { s.addShape(pres.shapes.OVAL, { x, y, w: 0.42, h: 0.42, fill: { color: C.yel }, line: { color: 'FFFFFF', width: 1.5 } }); T(s, n, { x, y, w: 0.42, h: 0.42, fontSize: 12, bold: true, color: C.navy, align: 'center', valign: 'middle' }); };
     badge(2.74, 4.38, '01'); badge(3.05, 1.55, '02'); badge(4.3, 2.75, '03'); badge(5.05, 3.65, '04');
     pipe(s, pres, [[5.75, 4.3], [5.0, 4.3]], { color: C.hot, w: 2 }); T(s, 'Aspersão', { x: 5.15, y: 4.35, w: 0.95, h: 0.25, fontSize: 9.5, color: C.hot, bold: true });
-    T(s, 'Usina 03 (adensado): DS01 e DS02 · ~1.000 m³/h\nUsina 04 (mineroduto): DS06 · ~1.000 m³/h', { x: 0.85, y: 5.6, w: 5.2, h: 0.9, fontSize: 11.5, color: C.mut });
+    T(s, 'Usina 03 (adensado): DS01 e DS02 · vazão aprox. 1.000 m³/h · U03-02TQ045\nUsina 04 (mineroduto): DS06 · vazão aprox. 1.000 m³/h · U04-02TQ083', { x: 0.85, y: 5.65, w: 5.2, h: 0.9, fontSize: 11.5, color: C.mut });
     const rows = [
       ['01', 'Recalque da bomba', 'Garante homogeneidade e controle na medição de densidade.'],
       ['02', 'Caixa de alimentação dos filtros', 'Garante homogeneidade, mas não garante controle na medição de densidade.'],
@@ -274,8 +290,8 @@ const OUT = process.argv[2] || 'workshop.pptx';
   // 12 · Pontos selecionados
   {
     const s = S('PONTOS SELECIONADOS', 'Pontos 03 e 04: aquecimento a úmido e a seco');
-    const P = [['c-72.jpg', '03', 'Diluição na alimentação de cada filtro', 'Aquecimento a úmido', ['Boa eficiência no aquecimento da polpa', 'Reduz a densidade de alimentação do filtro', 'Reduz a umidade', 'Mantém a produtividade', 'Sela as trincas da torta'], 'Atenção: há limite de diluição.'],
-               ['c-87.jpg', '04', 'Aspersão na formação da torta', 'Aquecimento a seco', ['Menor volume de polpa a aquecer', 'Maior eficiência de aquecimento', 'Sela as trincas e reduz a umidade', 'Polpa de alimentação mais densa', 'Aumenta e permite controlar a produtividade'], '']];
+    const P = [['loop-diluicao.gif', '03', 'Diluição na alimentação de cada filtro', 'Aquecimento a úmido', ['Boa eficiência no aquecimento da polpa', 'Reduz a densidade de alimentação do filtro', 'Reduz a umidade', 'Mantém a produtividade', 'Sela as trincas da torta'], 'Atenção: há limite de diluição.'],
+               ['loop-aspersao.gif', '04', 'Aspersão na formação da torta', 'Aquecimento a seco', ['Menor volume de polpa a aquecer', 'Maior eficiência de aquecimento', 'Sela as trincas e reduz a umidade', 'Polpa de alimentação mais densa', 'Aumenta e permite controlar a produtividade'], '']];
     P.forEach(([f, n, t, sub, b, obs], i) => {
       const x = 0.6 + i * 6.2;
       card(s, x, 1.5, 5.93, 5.2, { fill: C.light });
@@ -372,7 +388,7 @@ const OUT = process.argv[2] || 'workshop.pptx';
 
   // 17 · Resultados aspersão
   {
-    const s = S('PONTO 04 · RESULTADOS', 'A aspersão reduziu a umidade em até 0,65 p.p.');
+    const s = S('PONTO 04 · RESULTADOS', 'Aspersão a quente: torta mais quente e com menor umidade');
     const cats = ['S/ dil.', '30', '38', '58', '74', '94'];
     const col = (x, y, w, h, title, vals, c, mn, mx, fmt) => {
       card(s, x, y, w, h, { fill: 'FFFFFF', line: C.line });
@@ -381,20 +397,20 @@ const OUT = process.argv[2] || 'workshop.pptx';
     col(0.6, 1.5, 4.0, 3.35, 'Umidade · tecido novo (%)', [12.37, 12.22, 12.09, 11.91, 11.88, 11.75], C.navy, 11.4, 12.6, '0.00');
     col(4.7, 1.5, 4.0, 3.35, 'Umidade · tecido com 450 h (%)', [11.73, 11.68, 11.58, 11.51, 11.19, 11.08], C.gray, 10.8, 11.9, '0.00');
     col(8.8, 1.5, 3.93, 3.35, 'Temperatura da torta (°C)', [33, 32, 36, 44, 51, 58], C.hot, 25, 62, '0');
-    [['−0,62 p.p.', 'umidade com tecido novo (12,37 → 11,75%)', C.navy], ['−0,65 p.p.', 'umidade com tecido usado (11,73 → 11,08%)', C.gray], ['+25 °C', 'na torta (33 → 58 °C)', C.hot]].forEach(([v, l, c], i) => {
+    [['12,37% → 11,75%', 'umidade · tecido novo', C.navy], ['11,73% → 11,08%', 'umidade · tecido com 450 h de operação', C.gray], ['33 °C → 58 °C', 'temperatura da torta', C.hot]].forEach(([v, l, c], i) => {
       const x = 0.6 + i * 4.1;
       T(s, v, { x, y: 5.0, w: 3.9, h: 0.6, fontSize: 26, bold: true, color: c });
       T(s, l, { x, y: 5.55, w: 3.9, h: 0.3, fontSize: 12, color: C.mut });
     });
     card(s, 0.6, 6.0, 12.13, 0.7, { fill: 'FFF6DA' });
-    T(s, 'Oportunidade de reduzir a umidade e também de aumentar a produtividade da filtragem.', { x: 0.8, y: 6.0, w: 11.8, h: 0.7, fontSize: 13.5, bold: true, color: C.navy, valign: 'middle' });
+    T(s, 'Piloto em apenas um disco, que pode ser dimensionado para o filtro: oportunidade de reduzir a umidade e aumentar a produtividade.', { x: 0.8, y: 6.0, w: 11.8, h: 0.7, fontSize: 13.5, bold: true, color: C.navy, valign: 'middle' });
   }
 
   // 18 · Próximos passos
   {
     const s = S('PRÓXIMOS PASSOS', 'Próximo ano: circuito aberto e aplicação em escala');
-    s.addImage({ path: img('c-87.jpg'), x: 0.6, y: 1.5, w: 5.2, h: 5.2, sizing: { type: 'cover', w: 5.2, h: 5.2 } });
-    T(s, 'Aspersão nos discos — animação 3D', { x: 0.75, y: 6.3, w: 3.4, h: 0.28, fontSize: 10.5, bold: true, color: 'FFFFFF', fill: { color: C.navy }, margin: [0, 6, 0, 6] });
+    s.addImage({ path: img('loop-proposta.gif'), x: 0.6, y: 1.5, w: 5.2, h: 5.2, sizing: { type: 'cover', w: 5.2, h: 5.2 } });
+    T(s, 'Novo circuito de água — animação 3D', { x: 0.75, y: 6.3, w: 3.4, h: 0.28, fontSize: 10.5, bold: true, color: 'FFFFFF', fill: { color: C.navy }, margin: [0, 6, 0, 6] });
     const st = [
       ['Novo circuito de água', 'Caixa d’água → topo da torre → bombas de vácuo, onde a água aquece de 10 a 15 °C.'],
       ['Aquecimento por diluição', 'Água quente no mangote abaixo da caixa, com medidor de vazão: a densidade da polpa importa mais que a temperatura.'],
@@ -413,7 +429,8 @@ const OUT = process.argv[2] || 'workshop.pptx';
   /* =============================== PARTE 2 =============================== */
   sec = 'Elutriação com ciclonagem'; pres.addSection({ title: sec });
   {
-    const s = pres.addSlide({ masterName: 'ESCURO', sectionTitle: sec });
+    const s = pres.addSlide({ masterName: 'CAPA', sectionTitle: sec });
+    s.addImage({ path: img('logo-branca.png'), x: 0.8, y: 0.8, w: 2.6, h: 0.57 });
     T(s, '02', { x: 0.75, y: 1.6, w: 3, h: 1.3, fontSize: 80, bold: true, color: C.yel });
     T(s, 'Elutriação 100% com ciclonagem', { x: 0.75, y: 3.0, w: 9, h: 0.9, fontSize: 40, bold: true, color: 'FFFFFF' });
     T(s, 'Conceito, testes piloto, qualidade e fluxogramas de aplicação em Ubu', { x: 0.75, y: 3.95, w: 9, h: 0.5, fontSize: 18, color: 'CFE3F1' });
@@ -423,7 +440,7 @@ const OUT = process.argv[2] || 'workshop.pptx';
   // 20 · Hidrociclone
   {
     const s = S('CONCEITO', 'Hidrociclone: separação por força centrífuga');
-    card(s, 0.6, 1.5, 6.4, 5.2, { fill: 'F4F8FB' });
+    card(s, 0.6, 1.5, 6.4, 5.2);
     const bx = 2.75, by = 2.6, bw = 1.7;
     s.addShape(pres.shapes.RECTANGLE, { x: 0.95, y: by + 0.12, w: bx - 0.95, h: 0.36, fill: { color: C.steel }, line: { color: '7E93A2', width: 1 } });
     s.addShape(pres.shapes.RECTANGLE, { x: bx, y: by, w: bw, h: 0.85, fill: { color: 'E8EEF3' }, line: { color: '7E93A2', width: 1.25 } });
@@ -463,14 +480,14 @@ const OUT = process.argv[2] || 'workshop.pptx';
     s.addImage({ path: img('piloto.jpg'), x: 0.6, y: 1.5, w: 5.4, h: 3.0, sizing: { type: 'cover', w: 5.4, h: 3.0 } });
     card(s, 0.6, 4.7, 5.4, 2.0, { fill: C.light });
     T(s, 'Parâmetros de alimentação dos ciclones', { x: 0.85, y: 4.82, w: 5, h: 0.3, fontSize: 14, bold: true, color: C.navy });
-    [['1.500 m³/h', 'Polpa'], ['1.000 m³/h', 'Filtrado'], ['1,65 g/cm³', 'Densidade'], ['50%', 'Sólidos'], ['2,0 kgf/cm²', 'Pressão']].forEach(([v, l], i) => {
+    [['1.500 m³/h', 'Polpa'], ['1.000 m³/h', 'Filtrado'], ['1,65 g/cm³', 'Densidade da polpa'], ['50%', 'Sólidos'], ['2,0 kg', 'Pressão']].forEach(([v, l], i) => {
       const x = 0.85 + (i % 3) * 1.7, y = 5.25 + Math.floor(i / 3) * 0.7;
       T(s, v, { x, y, w: 1.65, h: 0.36, fontSize: 15, bold: true, color: C.navy });
       T(s, l, { x, y: y + 0.33, w: 1.65, h: 0.26, fontSize: 11, color: C.mut });
     });
     const data = [[2, '1,5', 3], [1.5, '1,5', 3], [2, '1,5', 2.5], [1.5, '1,5', 2.5], [2, '1 3/4', 2.5], [1.5, '1 3/4', 2.5], [2, '1 3/4', 3], [1.5, '1 3/4', 3], [2, '2', 3], [1.5, '2', 3], [2, '2 1/4', 3], [1.5, '2 1/4', 3], [1.5, '2 1/4', 2.5], [2, '2 1/4', 2.5]];
     const fmt = (v) => String(v).replace('.', ',');
-    const hdr = ['Teste', 'Pressão (kgf/cm²)', 'Ápex (pol.)', 'Vortex (pol.)'].map(t => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: C.navy }, align: 'center' } }));
+    const hdr = ['Teste', 'Pressão', 'Ápex', 'Vortex'].map(t => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: C.navy }, align: 'center' } }));
     const rows = [hdr].concat(data.map((r, i) => [String(i + 1), fmt(r[0]), r[1], fmt(r[2])].map((t, j) => ({ text: t, options: { align: 'center', bold: j === 0, color: j === 0 ? C.navy : C.text, fill: { color: i % 2 ? 'FFFFFF' : C.light } } }))));
     s.addTable(rows, { x: 6.3, y: 1.5, w: 6.43, colW: [1.0, 2.0, 1.7, 1.73], fontFace: FONT, fontSize: 11.5, rowH: 0.345, border: { type: 'solid', pt: 0.5, color: C.line }, valign: 'middle', margin: 0.02 });
   }
@@ -536,12 +553,12 @@ const OUT = process.argv[2] || 'workshop.pptx';
     ['PPC (%)', [3.83, 3.86, 3.88, 3.90, 3.92], [3.10, 3.14, 3.15, 3.17, 3.19], [4.79, 4.90, 4.92, 4.95, 4.98], 3.0, 5.2, '0.0'],
     ['Superfície específica (cm²/g)', [2194, 2765, 2902, 3256, 3610], [839, 864, 907, 1017, 1128], [4891, 5968, 6264, 7028, 7792], 0, 8000, '#,##0'],
   ];
-  [[0, 'Teor de ferro e contaminantes por % de lama incorporada', 'Com 10% de lama, o under ainda tem FeT de 64,41% e SiO₂ de 3,03%; o over concentra SiO₂ e Al₂O₃.'], [3, 'Fósforo, PPC e superfície específica por % de lama', 'A superfície específica do over dobra até 10% de lama (4.891 → 7.792 cm²/g); a do under sobe pouco (839 → 1.128).']].forEach(([o, title, msg]) => {
+  [[0, 'Teor de ferro e contaminantes por % de lama incorporada', 'Com 10% de lama, o under ainda tem FeT de 64,41% e SiO₂ de 3,03%; o over concentra SiO₂ e Al₂O₃.'], [3, 'Fósforo, PPC e superfície específica por % de lama', 'Com 10% de lama, a superfície específica do over sobe de 4.891 para 7.792 cm²/g; a do under, de 839 para 1.128 cm²/g.']].forEach(([o, title, msg]) => {
     const s = S('QUALIDADE · INCORPORAÇÃO DE LAMA (0 A 10%)', title);
     for (let k = 0; k < 3; k++) {
       const [t, a, u, ov, mn, mx, f] = inc[o + k], x = 0.6 + k * 4.08;
       card(s, x, 1.5, 3.93, 4.15, { fill: 'FFFFFF', line: C.line });
-      s.addChart(pres.charts.LINE, [{ name: 'Alimentação', labels: pcts, values: a }, { name: 'Under', labels: pcts, values: u }, { name: 'Over', labels: pcts, values: ov }], chartBase({ x: x + 0.08, y: 1.58, w: 3.77, h: 4.0, chartColors: ['8A6B58', C.navy, C.gold], lineSize: 2.25, lineDataSymbol: 'circle', lineDataSymbolSize: 6, showTitle: true, title: t, showLegend: true, legendPos: 'b', valAxisMinVal: mn, valAxisMaxVal: mx, valAxisLabelFormatCode: f, showCatAxisTitle: true, catAxisTitle: 'Lama incorporada', catAxisTitleFontSize: 9.5, catAxisTitleColor: C.mut }));
+      s.addChart(pres.charts.BAR, [{ name: 'Alimentação', labels: pcts, values: a }, { name: 'Under', labels: pcts, values: u }, { name: 'Over', labels: pcts, values: ov }], chartBase({ x: x + 0.08, y: 1.58, w: 3.77, h: 4.0, barDir: 'col', barGapWidthPct: 45, chartColors: ['8A3A12', '5A3A1E', 'B08050'], showTitle: true, title: t, showLegend: true, legendPos: 'b', valAxisMinVal: mn, valAxisMaxVal: mx, valAxisLabelFormatCode: f, showCatAxisTitle: true, catAxisTitle: 'Lama incorporada', catAxisTitleFontSize: 9.5, catAxisTitleColor: C.mut }));
     }
     card(s, 0.6, 5.85, 12.13, 0.85, { fill: 'FFF6DA' });
     T(s, msg, { x: 0.8, y: 5.85, w: 11.8, h: 0.85, fontSize: 13.5, bold: true, color: C.navy, valign: 'middle' });
@@ -559,13 +576,28 @@ const OUT = process.argv[2] || 'workshop.pptx';
 
   // Encerramento
   {
-    const s = pres.addSlide({ masterName: 'ESCURO', sectionTitle: sec });
+    const s = pres.addSlide({ masterName: 'CAPA', sectionTitle: sec });
+    s.addImage({ path: img('logo-branca.png'), x: 0.8, y: 0.8, w: 2.6, h: 0.57 });
     T(s, 'Obrigado', { x: 0.75, y: 2.5, w: 9, h: 1.0, fontSize: 48, bold: true, color: 'FFFFFF' });
     T(s, 'Perguntas e discussão', { x: 0.75, y: 3.5, w: 9, h: 0.5, fontSize: 20, color: C.yel });
     T(s, 'Adilson Bernardo  ·  Workshop Filtragem', { x: 0.75, y: 4.3, w: 9, h: 0.35, fontSize: 13, italic: true, color: 'CFE3F1' });
   }
 
   await pres.writeFile({ fileName: OUT });
+  {
+    const JSZip = require('jszip'); const fs = require('fs');
+    const z = await JSZip.loadAsync(fs.readFileSync(OUT));
+    for (const f of Object.keys(z.files).filter(n => /^ppt\/charts\/chart\d+\.xml$/.test(n))) {
+      let x = await z.file(f).async('string');
+      if (x.includes('Destaques')) {
+        x = x.replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, '');
+        const i = x.indexOf('<c:ser>'), j = x.indexOf('</c:ser>', i);
+        x = x.slice(0, i) + x.slice(i, j).replace(/<c:showVal val="1"\/>/g, '<c:showVal val="0"/>') + x.slice(j);
+      }
+      z.file(f, x);
+    }
+    fs.writeFileSync(OUT, await z.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  }
   await applyTheme(OUT, L.THEME);
   console.log('ok', OUT);
 })().catch(e => { console.error(e); process.exit(1); });
