@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filtro Espelho</title>
+<style>
+html,body{margin:0;background:#E9EEF2;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px}
+#c{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#ov{position:absolute;left:0;top:0}
+#ov text{font-family:Inter,"Segoe UI",Calibri,Arial,sans-serif}
+</style>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080"></svg></div>
+<script type="module" src="./anim.js"></script>
+</body>
+</html>
