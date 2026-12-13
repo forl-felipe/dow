@@ -398,11 +398,11 @@ const METR = [['Método do Código IMSBC para concentrados', 'o nosso minério p
 /* ---- 14. o trabalho do laboratório ---- */
 const gRig = el('g', { opacity: 0 }, gPan);
 el('rect', { width: 1920, height: 1080, fill: 'url(#gVig)' }, gRig);
-el('rect', { x: 1000, y: 250, width: 860, height: 560, rx: 16, fill: H.azul, filter: 'url(#sh)' }, gRig);
+el('rect', { x: 1000, y: 250, width: 860, height: 496, rx: 16, fill: H.azul, filter: 'url(#sh)' }, gRig);
 el('image', { href: './logo-branca.svg', x: 1050, y: 300, width: 220, height: 48 }, gRig);
 tx(gRig, 1050, 410, 'O trabalho do nosso laboratório', { 'font-size': 38, 'font-weight': 800, fill: '#fff' });
 tx(gRig, 1050, 452, 'por trás de cada navio que sai do nosso porto', { 'font-size': 22, fill: '#CFE3F1' });
-const RIGR = ['Ensaios feitos com rigor', 'Código IMSBC · Guia TML Ibram · ISO 3082 e 3087', 'Proctor-Fagerberg C70 e compactador automático', 'Novas medições: sensor infravermelho e robô'].map((s, i) => {
+const RIGR = ['Ensaios feitos com rigor', 'Código IMSBC · Guia TML Ibram · ISO 3082 e 3087', 'Proctor-Fagerberg C70 e compactador automático'].map((s, i) => {
   const g = el('g', { opacity: 0 }, gRig), y = 530 + i * 64;
   el('circle', { cx: 1072, cy: y - 8, r: 18, fill: H.amarelo }, g);
   el('path', { d: `M${1063},${y - 8} l6,7 l12,-14`, fill: 'none', stroke: H.azul, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
