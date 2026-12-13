@@ -104,7 +104,7 @@ export const mat = {
    ============================================================ */
 const SEA_N = 120;
 const seaGeo = new THREE.PlaneGeometry(520, 520, SEA_N, SEA_N); seaGeo.rotateX(-Math.PI / 2);
-export const sea = add(seaGeo, M({ color: '#1d5e7c', roughness: .22, metalness: .1, envMapIntensity: 1.2 }), 0, 0, 0, scene, false);
+export const sea = add(seaGeo, M({ color: '#1b7a82', roughness: .22, metalness: .1, envMapIntensity: 1.2 }), 0, 0, 0, scene, false);
 sea.receiveShadow = true; sea.renderOrder = 2;
 const seaBase = seaGeo.attributes.position.array.slice();
 export function waves(t, amp, sx = 0) {
@@ -194,40 +194,72 @@ const foamMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: tru
 export const FOAM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2), foamMat, 140); FOAM.frustumCulled = false; scene.add(FOAM);
 
 /* ============================================================
-   PORTO: cais, carregador de navios, correia
+   PORTO: píer sobre o mar (referência: Terminal de Ubu), correia e carregador de navios
    ============================================================ */
 export const PORT = new THREE.Group(); scene.add(PORT);
-const QZ0 = -B2 - 0.7, QZ1 = -22, QY = 2.2;
-box(90, QY + 3, QZ0 - QZ1, mat.conc, 0, (QY - 3) / 2, (QZ0 + QZ1) / 2, PORT);
-for (let x = -40; x <= 40; x += 5) { const f = cyl(0.4, 0.4, 1.6, mat.rubber, x, 0.6, QZ0 + 0.2, PORT, 16); f.rotation.z = Math.PI / 2; f.rotation.y = Math.PI / 2; }
-for (let x = -36; x <= 36; x += 12) cyl(0.25, 0.3, 0.5, mat.steelD, x, QY + 0.25, QZ0 - 0.8, PORT, 14);
-// trilhos
-[-7.0, -13.0].forEach(z => box(90, 0.12, 0.25, mat.steelD, 0, QY + 0.06, z, PORT));
-// correia de alimentação ao longo do cais
-box(90, 0.25, 1.4, mat.steelD, 0, QY + 2.4, -17.5, PORT); box(90, 0.08, 1.1, mat.belt, 0, QY + 2.57, -17.5, PORT);
-for (let x = -44; x <= 44; x += 4) { rod([x, QY, -18.1], [x, QY + 2.3, -18.1], 0.07, mat.steelD, PORT); rod([x, QY, -16.9], [x, QY + 2.3, -16.9], 0.07, mat.steelD, PORT); }
-// pátio de estocagem (pilhas longas ao fundo)
-[[-25, -40], [10, -42]].forEach(([x, z]) => { const p = add(new THREE.ConeGeometry(6, 7, 4, 1), mat.ore, x, QY + 3.2, z, PORT); p.scale.set(3.2, 1, 1); p.rotation.y = Math.PI / 4; p.scale.set(3.0, 1, 0.9); });
-box(120, 4, 40, mat.conc, 0, QY - 2.0, -42, PORT);
+const PY = 2.6, PZ0 = -B2 - 0.8, PZ1 = -17, PX0 = -150, PX1 = 52;
+const pierM = M({ color: '#c69a86', map: concTex, roughness: .92 });
+const orange = M({ color: '#c4542a', roughness: .55, metalness: .25 });
+const orangeD = M({ color: '#9c3f1f', roughness: .6, metalness: .25 });
+const rail = M({ color: '#f2b705', roughness: .5, metalness: .2 });
+box(PX1 - PX0, 0.8, PZ0 - PZ1, pierM, (PX0 + PX1) / 2, PY - 0.4, (PZ0 + PZ1) / 2, PORT);
+for (let x = PX0 + 4; x <= PX1 - 2; x += 6) [PZ0 - 0.8, (PZ0 + PZ1) / 2, PZ1 + 0.8].forEach(z => cyl(0.38, 0.38, 8, mat.conc, x, PY - 4.6, z, PORT, 12));
+for (let x = PX0 + 10; x <= PX1 - 4; x += 4) box(PX0 < x ? 0.12 : 0.12, 0.12, 0.12, rail, x, PY + 0.6, PZ1 + 0.3, PORT);
+box(PX1 - PX0, 0.08, 0.08, rail, (PX0 + PX1) / 2, PY + 1.1, PZ1 + 0.3, PORT);
+for (let x = -40; x <= 44; x += 6) { const f = cyl(0.42, 0.42, 1.6, mat.rubber, x, PY - 1.0, PZ0 + 0.25, PORT, 16); f.rotation.z = Math.PI / 2; f.rotation.y = Math.PI / 2; }
+for (let x = -36; x <= 40; x += 12) cyl(0.25, 0.3, 0.5, mat.steelD, x, PY + 0.25, PZ0 - 0.6, PORT, 14);
+// trilhos do carregador
+const RZ0 = -6.6, RZ1 = -15.6;
+[RZ0, RZ1].forEach(z => box(PX1 - PX0 - 20, 0.12, 0.25, mat.steelD, (PX0 + PX1) / 2 + 10, PY + 0.06, z, PORT));
+// correia transportadora no eixo do píer
+export const PIERBELT = { y: PY + 1.42, z: -11.1 };
+box(PX1 - PX0, 0.28, 1.5, mat.steelD, (PX0 + PX1) / 2, PY + 1.15, PIERBELT.z, PORT);
+box(PX1 - PX0, 0.08, 1.15, mat.belt, (PX0 + PX1) / 2, PY + 1.33, PIERBELT.z, PORT);
+for (let x = PX0 + 2; x <= PX1; x += 3) { rod([x, PY, PIERBELT.z - 0.7], [x, PY + 1.05, PIERBELT.z - 0.7], 0.06, mat.steelD, PORT); rod([x, PY, PIERBELT.z + 0.7], [x, PY + 1.05, PIERBELT.z + 0.7], 0.06, mat.steelD, PORT); }
+box(PX1 - PX0, 0.06, 1.0, M({ color: '#7d8a92', roughness: .7 }), (PX0 + PX1) / 2, PY + 0.85, PIERBELT.z + 1.5, PORT);
+// casa de controle no píer
+box(4, 2.6, 3.4, mat.white, -30, PY + 1.3, -14.4, PORT); box(4.4, 0.3, 3.8, M({ color: '#d8cdb6', roughness: .8 }), -30, PY + 2.75, -14.4, PORT);
+// costa, praia e quebra-mar
+box(160, 2, 400, M({ color: '#d9c9a3', roughness: 1 }), -235, 0.6, -40, PORT);
+box(140, 6, 400, M({ color: '#5f8a5a', roughness: 1, flatShading: true }), -260, 3, -40, PORT);
+for (let i = 0; i < 46; i++) { const x = -140 + i * 2.6, z = 48 + Math.sin(i * 0.3) * 3; const r = add(new THREE.DodecahedronGeometry(1.6 + rnd(i) * 0.8, 0), M({ color: '#6f6a66', roughness: 1, flatShading: true }), x, 0.2, z, PORT); r.rotation.set(rnd(i + 1) * 3, rnd(i + 2) * 3, 0); r.scale.y = 0.7; }
 
-// carregador de navios (shiploader) — amarelo Samarco
+// carregador de navios (shiploader) em treliça laranja, sobre trilhos no píer
 export const LOADER = new THREE.Group(); PORT.add(LOADER);
-const LZ0 = -13, LZ1 = -7;
-[[-2.2, LZ0], [2.2, LZ0], [-2.2, LZ1], [2.2, LZ1]].forEach(([x, z]) => { rod([x, QY, z], [x * 0.7, QY + 9, z * 0.95 + (z === LZ0 ? 0.5 : -0.3)], 0.22, mat.yellow, LOADER); box(1.0, 0.6, 0.8, mat.navy, x, QY + 0.3, z, LOADER); });
-box(4.6, 0.5, 7.4, mat.yellow, 0, QY + 9.1, -10, LOADER);
-rod([-1.6, QY + 4.5, LZ0 + 0.5], [1.6, QY + 4.5, LZ1 - 0.3], 0.12, mat.yellow, LOADER); rod([1.6, QY + 4.5, LZ0 + 0.5], [-1.6, QY + 4.5, LZ1 - 0.3], 0.12, mat.yellow, LOADER);
-box(2.4, 2.0, 2.4, mat.navy, 0, QY + 10.4, -11.4, LOADER);         // casa de máquinas
-box(1.4, 1.1, 1.4, mat.white, 1.6, QY + 9.9, -7.2, LOADER);        // cabine
-box(1.25, 0.6, 0.05, mat.glass, 1.6, QY + 10.0, -6.47, LOADER);
-// lança
-export const BOOM = new THREE.Group(); BOOM.position.set(0, QY + 9.6, -8); LOADER.add(BOOM);
-box(1.5, 0.9, 12.6, mat.yellow, 0, 0.1, 4.6, BOOM);
-box(1.1, 0.06, 12.2, mat.belt, 0, 0.6, 4.6, BOOM);
-for (let z = -1.2; z <= 10.6; z += 1.4) { rod([-0.75, 0.55, z], [-0.75, 1.3, z + 0.7], 0.05, mat.yellow, BOOM); rod([0.75, 0.55, z], [0.75, 1.3, z + 0.7], 0.05, mat.yellow, BOOM); }
-box(0.08, 0.08, 12.0, mat.yellow, -0.75, 1.32, 4.8, BOOM); box(0.08, 0.08, 12.0, mat.yellow, 0.75, 1.32, 4.8, BOOM);
+const LH = PY + 8.6;
+[[-3, RZ0], [3, RZ0], [-3, RZ1], [3, RZ1]].forEach(([x, z]) => { box(0.7, LH - PY, 0.7, orange, x, (PY + LH) / 2, z, LOADER); box(1.6, 0.7, 1.0, mat.navy, x, PY + 0.35, z, LOADER); });
+[RZ0, RZ1].forEach(z => { box(7.4, 0.8, 0.8, orange, 0, LH, z, LOADER); rod([-3, PY + 1, z], [3, LH - 0.5, z], 0.1, orange, LOADER); rod([3, PY + 1, z], [-3, LH - 0.5, z], 0.1, orange, LOADER); });
+[-3, 3].forEach(x => { box(0.8, 0.8, RZ0 - RZ1 + 0.8, orange, x, LH, (RZ0 + RZ1) / 2, LOADER); rod([x, PY + 1.5, RZ0], [x, LH - 0.5, RZ1], 0.1, orange, LOADER); });
+box(7.4, 0.3, RZ0 - RZ1 + 1.6, orangeD, 0, LH + 0.5, (RZ0 + RZ1) / 2, LOADER);
+box(4.2, 2.2, 3.6, M({ color: '#e9e4da', roughness: .6 }), -1.2, LH + 1.75, -13.6, LOADER);       // casa de máquinas
+box(0.06, 0.06, RZ0 - RZ1 + 1.6, rail, 3.6, LH + 1.6, (RZ0 + RZ1) / 2, LOADER);
+// transportador inclinado (tripper) da correia do píer até a lança
+const TR0 = new THREE.Vector3(-16, PIERBELT.y, PIERBELT.z), TR1 = new THREE.Vector3(-1.2, LH + 1.2, PIERBELT.z);
+{ const d = TR1.clone().sub(TR0), L = d.length(), g = new THREE.Group(); g.position.copy(TR0).add(TR1).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); LOADER.add(g);
+  box(L, 0.18, 0.18, orange, 0, -0.5, -0.7, g); box(L, 0.18, 0.18, orange, 0, -0.5, 0.7, g); box(L, 0.18, 0.18, orange, 0, 0.6, -0.7, g); box(L, 0.18, 0.18, orange, 0, 0.6, 0.7, g);
+  box(L, 0.06, 1.0, mat.belt, 0, -0.3, 0, g);
+  for (let u = -L / 2; u < L / 2; u += 1.6) { [-0.7, 0.7].forEach(z => { rod([u, -0.5, z], [u + 0.8, 0.6, z], 0.05, orange, g); rod([u + 0.8, 0.6, z], [u + 1.6, -0.5, z], 0.05, orange, g); }); }
+  rod([-L / 2 + 2, -0.5, 0], [-L / 2 + 2, -(TR0.y - PY) * 0.15 - 1.5, 0], 0.12, orange, g); }
+rod([-9, PY, PIERBELT.z], [-9, (TR0.y + TR1.y) / 2 - 0.9, PIERBELT.z], 0.16, orange, LOADER);
+// lança treliçada sobre o navio
+export const BOOM = new THREE.Group(); BOOM.position.set(0, 11.8, -8); LOADER.add(BOOM);
+const BZ0 = -5.6, BZ1 = 9.0, BL = BZ1 - BZ0, BW = 0.85, BH = 1.7;
+[[-BW, 0], [BW, 0], [-BW, BH], [BW, BH]].forEach(([x, y]) => box(0.2, 0.2, BL, orange, x, y, (BZ0 + BZ1) / 2, BOOM));
+box(1.2, 0.06, BL - 0.6, mat.belt, 0, 0.5, (BZ0 + BZ1) / 2, BOOM);
+box(0.5, 0.05, BL, M({ color: '#7d8a92' }), BW + 0.45, 0.02, (BZ0 + BZ1) / 2, BOOM);
+box(0.05, 0.05, BL, rail, BW + 0.7, 0.9, (BZ0 + BZ1) / 2, BOOM);
+for (let z = BZ0; z < BZ1 - 0.1; z += 1.45) { [-BW, BW].forEach(x => { rod([x, 0, z], [x, BH, z], 0.05, orange, BOOM); rod([x, 0, z], [x, BH, z + 1.45], 0.05, orange, BOOM); }); box(2 * BW, 0.12, 0.12, orange, 0, BH, z, BOOM); box(2 * BW, 0.12, 0.12, orange, 0, 0, z, BOOM); }
+// mastro e tirantes (estai) da lança
+rod([0, BH, -3.8], [0, 6.0, -2.4], 0.16, orange, BOOM);
+rod([-0.6, 6.0, -2.4], [-BW, BH, BZ1 - 0.4], 0.07, mat.steelD, BOOM); rod([0.6, 6.0, -2.4], [BW, BH, BZ1 - 0.4], 0.07, mat.steelD, BOOM);
+rod([0, 6.0, -2.4], [0, BH, BZ0], 0.08, mat.steelD, BOOM);
+box(2.0, 1.4, 1.8, orangeD, 0, BH + 0.7, BZ0 + 0.9, BOOM);   // contrapeso
+// cabine do operador
+box(1.4, 1.2, 1.4, M({ color: '#e9e4da', roughness: .6 }), BW + 1.1, -0.8, 5.0, BOOM); box(0.05, 0.6, 1.2, mat.glass, BW + 1.82, -0.7, 5.0, BOOM);
 // bica telescópica
 export const CHUTE = new THREE.Group(); CHUTE.position.set(0, -0.3, 8.0); BOOM.add(CHUTE);
-cyl(0.55, 0.42, 1.4, mat.navy, 0, -0.7, 0, CHUTE);
+box(1.6, 1.0, 1.6, orangeD, 0, 0.1, 0, CHUTE);
+cyl(0.55, 0.42, 1.4, orange, 0, -0.7, 0, CHUTE);
 export const CHUTE2 = cyl(0.4, 0.4, 1, mat.steelD, 0, 0, 0, CHUTE); // escala em Y dá o comprimento
 export const loaderAnchors = { boom: new THREE.Vector3(0, 1.4, 6), chute: new THREE.Vector3(0, -1.5, 0) };
 

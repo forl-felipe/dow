@@ -5,7 +5,7 @@ keys = [l.split('|')[0] for l in open('tools/narracao.txt', encoding='utf-8') if
 dur = {}
 for k in keys:
     w = wave.open(f'{d}/s{k}.wav'); dur[k] = w.getnframes() / w.getframerate()
-GAP = 0.9; EXTRA = {'01': 1.2, '05': 0.8, '12': 1.0, '19': 1.2}
+GAP = 0.9; EXTRA = {'pf': 0.6, '05': 0.8, '12': 1.0, 'rig': 1.0, 'fim': 1.2}
 t = 1.0; N = {}
 for k in keys:
     t += EXTRA.get(k, 0); N[k] = round(t, 2); t += dur[k] + GAP

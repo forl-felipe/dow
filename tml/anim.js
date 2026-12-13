@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import {
   scene, camera, renderer, sunFor, SKY, sea, waves, waveY, SHIP, HULL, HOLDS, COVERS, PILES, shipAnchors, FOAM, COAST,
-  PORT, LOADER, BOOM, CHUTE, CHUTE2, BELTORE, STREAM, QBELT, DUST, LAB, LABX, PF, COLLAR, LAYERS, TUBE, HAMMER, pfAnchors, PFDIM,
+  PORT, PIERBELT, LOADER, BOOM, CHUTE, CHUTE2, BELTORE, STREAM, QBELT, DUST, LAB, LABX, PF, COLLAR, LAYERS, TUBE, HAMMER, pfAnchors, PFDIM,
   TRAYS, SCALE, scaleDisp, OVEN, ovenWin, labAnchors, logoReady, proj, rnd
 } from './cena.js';
 import { N, D, TOTAL } from './tempos.js';
@@ -23,9 +23,9 @@ const E = (k) => N[k] + D[k];            // fim da fala k
 const DEG = Math.PI / 180;
 
 /* ---------------- cenas e transições ---------------- */
-const WIPE = [N['05'] - 0.45, N['11'] - 0.45, N['12'] - 0.5, N['18'] - 0.45];
+const WIPE = [N['05'] - 0.45, N['11'] - 0.45, N['12'] - 0.5, N['18'] - 0.45, N['rig'] - 0.45];
 function sceneAt(t) {
-  if (t < WIPE[0]) return 'port1'; if (t < WIPE[1]) return 'sea'; if (t < WIPE[2]) return 'port2'; if (t < WIPE[3]) return 'lab'; return 'port3';
+  if (t < WIPE[0]) return 'port1'; if (t < WIPE[1]) return 'sea'; if (t < WIPE[2]) return 'port2'; if (t < WIPE[3]) return 'lab'; if (t < WIPE[4]) return 'port3'; return 'lab';
 }
 
 /* ---------------- carregamento no porto ---------------- */
@@ -34,7 +34,7 @@ function makePlan(t0, init, stops) {
   // stops: [[ta, tb, hold, f1]] — entre ta e tb o carregador está no porão e enche até f1
   return { t0, init, stops };
 }
-const PLAN1 = makePlan(0, [0.95, 0.6, 0.12, 0, 0], [[0, 24.5, 2, 0.95], [27.0, 41.0, 3, 0.8], [43.5, 60, 4, 0.35]]);
+const PLAN1 = makePlan(0, [0.95, 0.6, 0.12, 0, 0], [[0, 32, 2, 0.95], [35, 52, 3, 0.8], [55, 80, 4, 0.4]]);
 const PLAN3 = makePlan(N['18'] - 0.45, [1, 1, 1, 0.95, 0.15], [[0, 4.5, 3, 1.0], [6.5, 40, 4, 0.9]]);
 function loadState(plan, tt) {
   const u = tt - plan.t0, f = plan.init.slice(); let lx = HOLDS[plan.stops[0][2]], on = 0;
@@ -58,7 +58,7 @@ function rollAt(t) {
 /* ---------------- ensaio Proctor-Fagerberg ---------------- */
 const LH0 = 0.05, LH1 = 0.034;      // espessura da camada solta e compactada (ilustrativa)
 const LT = [];                       // cronograma das camadas
-{ const a = N['13'] + 2.0; LT.push({ fill: a, b0: a + 1.0, nb: 8, dt: 1.0 }); }
+{ const a = E('13') - 9.5; LT.push({ fill: a, b0: a + 1.0, nb: 8, dt: 1.0 }); }
 for (let i = 1; i < 5; i++) { const a = N['14'] + 5.6 + (i - 1) * 1.3; LT.push({ fill: a, b0: a + 0.35, nb: 2, dt: 0.45 }); }
 function pfState(t) {
   const th = [], vis = []; let surf = 0.02, blowK = -1, blowPh = 0;
@@ -82,6 +82,8 @@ function hammerY(ph) { // fase 0..1: sobe (0–0.62), queda livre (0.62–0.8), 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LX = LABX;
 const SH = {
+  P_UBU: [V(72, 17, -11), V(0, 4, -6)],
+  P_UBU2: [V(60, 13, -8), V(0, 4, -5)],
   P_A: [V(40, 26, 44), V(0, 2, -5)],
   P_A2: [V(30, 20, 36), V(1, 2, -4)],
   P_B: [V(-12, 14, 20), V(-2, 2.5, -2)],
@@ -103,11 +105,11 @@ const SH = {
   P_E2: [V(-18, 13, 30), V(8, 3, -4)],
 };
 const KEYS = [
-  [0, 'P_A'], [N['01'], 'P_A'], [N['02'] - 0.6, 'P_A2'], [N['02'] + 1.4, 'P_B'], [E('02'), 'P_B'], [N['03'] + 1.6, 'P_C'], [WIPE[0], 'P_C2'],
+  [0, 'P_UBU'], [N['01'] - 1.2, 'P_UBU2'], [N['01'] + 1.0, 'P_A'], [N['01'] + 4, 'P_A'], [N['02'] - 0.6, 'P_A2'], [N['02'] + 1.4, 'P_B'], [E('02'), 'P_B'], [N['03'] + 1.6, 'P_C'], [WIPE[0], 'P_C2'],
   [WIPE[0] + 0.001, 'S_A'], [N['06'] - 1.0, 'S_A'], [N['06'] + 0.8, 'S_B'], [E('09') + 0.4, 'S_B'], [N['10'] + 1.6, 'S_C'], [WIPE[1], 'S_C'],
   [WIPE[1] + 0.001, 'P_D'], [WIPE[2], 'P_D2'],
   [WIPE[2] + 0.001, 'L_W'], [N['13'] - 0.6, 'L_W2'], [N['13'] + 1.2, 'L_PF'], [N['14'] + 0.4, 'L_PF'], [N['14'] + 1.6, 'L_TR'], [N['14'] + 4.6, 'L_TR'], [N['14'] + 5.5, 'L_PF2'], [E('14') + 0.4, 'L_PF2'], [N['15'] + 1.2, 'L_SC'], [E('15'), 'L_SC'], [N['16'] + 0.6, 'L_R'], [WIPE[3], 'L_R'],
-  [WIPE[3] + 0.001, 'P_E'], [TOTAL, 'P_E2'],
+  [WIPE[3] + 0.001, 'P_E'], [WIPE[4], 'P_E2'], [WIPE[4] + 0.001, 'L_W'], [TOTAL, 'L_W2'],
 ];
 const _pos = new THREE.Vector3(), _tg = new THREE.Vector3();
 function cam(t) {
@@ -323,16 +325,71 @@ const LOTS = [[0.48, true], [0.57, true], [0.8, false]].map(([v, ok], i) => {
 el('line', { x1: LTX, x2: LTX, y1: 375, y2: 690, stroke: H.azul, 'stroke-width': 4, 'stroke-dasharray': '10 6' }, gLot);
 el('rect', { x: LTX - 44, y: 690, width: 88, height: 40, rx: 20, fill: H.amarelo }, gLot); tx(gLot, LTX, 717, 'TML', { 'font-size': 22, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
 
+/* ---- 11. produtos: pelotas × pellet feed ---- */
+const gPf = panel(1040, 270, 820, 540, 'Nossos produtos', 'minério de ferro da Samarco');
+const pfL = el('g', null, gPf), pfR = el('g', { opacity: 0 }, gPf);
+el('rect', { x: 1080, y: 380, width: 360, height: 300, rx: 14, fill: '#F1F4F7' }, pfL);
+for (let i = 0; i < 21; i++) { const r = 20 + rnd(i) * 5, x = 1130 + (i % 7) * 44 + (Math.floor(i / 7) % 2) * 20, y = 630 - Math.floor(i / 7) * 40; el('circle', { cx: f1(x), cy: f1(y), r: f1(r), fill: ['#4a4f55', '#5c5249', '#3f4348'][i % 3], stroke: '#2a2d31', 'stroke-width': 2 }, pfL); }
+tx(pfL, 1260, 430, 'Pelotas', { 'font-size': 28, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
+tx(gPf, 1260, 720, 'nosso principal produto', { 'font-size': 20, fill: H.texto, 'text-anchor': 'middle' });
+el('rect', { x: 1460, y: 380, width: 360, height: 300, rx: 14, fill: '#F6EFEA' }, pfR);
+for (let i = 0; i < 520; i++) { const u = rnd(i * 3.1), v = Math.pow(rnd(i * 5.7), 1.4), x = 1640 + (u - 0.5) * 300 * (1 - v * 0.9), y = 665 - v * 170; el('circle', { cx: f1(x), cy: f1(y), r: f1(2.5 + rnd(i) * 2.5), fill: ['#7a4a37', '#5e3528', '#8d5b47'][i % 3] }, pfR); }
+tx(pfR, 1640, 430, 'Pellet feed', { 'font-size': 28, 'font-weight': 800, fill: H.minerio, 'text-anchor': 'middle' });
+tx(pfR, 1640, 720, 'finos de minério de ferro', { 'font-size': 20, fill: H.texto, 'text-anchor': 'middle' });
+const pfWarn = pill(gPf, 1640, 772, 'cuidado redobrado: TML', H.ambar, '#fff', 19, 'middle'); pfWarn.setAttribute('opacity', 0);
+const pfRing = el('rect', { x: 1455, y: 375, width: 370, height: 310, rx: 18, fill: 'none', stroke: H.amarelo, 'stroke-width': 5, opacity: 0 }, gPf);
+
+/* ---- 12. garantia do certificado ---- */
+const gVal = el('g', { opacity: 0 }, gPan);
+el('rect', { x: 960, y: 260, width: 900, height: 560, rx: 16, fill: '#fff', filter: 'url(#sh)' }, gVal);
+tx(gVal, 1410, 340, 'Cada certificado é uma garantia', { 'font-size': 36, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
+tx(gVal, 1410, 382, 'o navio só parte com a segurança comprovada', { 'font-size': 22, fill: H.texto, 'text-anchor': 'middle' });
+const VALI = ['Tripulação', 'Navio', 'Carga'].map((s, i) => {
+  const g = el('g', { opacity: 0 }, gVal), cx = 1130 + i * 280, cy = 540;
+  el('circle', { cx, cy, r: 92, fill: '#E6EEF5' }, g); el('circle', { cx, cy, r: 92, fill: 'none', stroke: H.amarelo, 'stroke-width': 5 }, g);
+  const st = { stroke: H.azul, 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  if (i === 0) { el('circle', Object.assign({ cx, cy: cy - 26, r: 20 }, st), g); el('path', Object.assign({ d: `M${cx - 38},${cy + 42} Q${cx - 36},${cy + 2} ${cx},${cy + 2} Q${cx + 36},${cy + 2} ${cx + 38},${cy + 42}` }, st), g); }
+  if (i === 1) { el('path', Object.assign({ d: `M${cx - 56},${cy + 6} L${cx + 56},${cy + 6} L${cx + 40},${cy + 34} L${cx - 44},${cy + 34} Z M${cx - 40},${cy + 6} L${cx - 40},${cy - 26} L${cx - 14},${cy - 26} L${cx - 14},${cy + 6} M${cx - 30},${cy - 26} L${cx - 30},${cy - 42}` }, st), g); el('path', Object.assign({ d: `M${cx - 62},${cy + 52} q15,-10 30,0 t30,0 t30,0 t30,0` }, st), g); }
+  if (i === 2) { el('path', { d: `M${cx - 58},${cy + 36} L${cx},${cy - 40} L${cx + 58},${cy + 36} Z`, fill: H.minerio, stroke: H.azul, 'stroke-width': 6, 'stroke-linejoin': 'round' }, g); }
+  tx(g, cx, cy + 140, s, { 'font-size': 28, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
+  return g;
+});
+
+/* ---- 13. método atual ---- */
+const gMet = panel(1100, 300, 760, 380, null, null);
+el('rect', { x: 1100, y: 300, width: 760, height: 92, rx: 16, fill: H.azul }, gMet); el('rect', { x: 1100, y: 360, width: 760, height: 32, fill: H.azul }, gMet);
+tx(gMet, 1136, 360, 'Proctor-Fagerberg modificado', { 'font-size': 32, 'font-weight': 800, fill: '#fff' });
+const METR = [['O método mais atual do Código IMSBC', 'específico para finos de minério de ferro'], ['Obrigatório desde 2017', 'para o embarque de finos de minério de ferro'], ['Martelo de 150 g em queda livre', 'TML a 80% de grau de saturação']].map(([a, b], i) => {
+  const g = el('g', { opacity: 0 }, gMet), y = 450 + i * 80;
+  el('circle', { cx: 1150, cy: y, r: 20, fill: H.amarelo }, g); el('path', { d: `M${1140},${y} l7,8 l14,-16`, fill: 'none', stroke: H.azul, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  tx(g, 1186, y - 4, a, { 'font-size': 24, 'font-weight': 800, fill: H.azul }); tx(g, 1186, y + 24, b, { 'font-size': 19, fill: H.texto }); return g;
+});
+
+/* ---- 14. o trabalho do laboratório ---- */
+const gRig = el('g', { opacity: 0 }, gPan);
+el('rect', { width: 1920, height: 1080, fill: 'url(#gVig)' }, gRig);
+el('rect', { x: 1000, y: 250, width: 860, height: 560, rx: 16, fill: H.azul, filter: 'url(#sh)' }, gRig);
+el('image', { href: './logo-branca.svg', x: 1050, y: 300, width: 220, height: 48 }, gRig);
+tx(gRig, 1050, 410, 'O trabalho do nosso laboratório', { 'font-size': 38, 'font-weight': 800, fill: '#fff' });
+tx(gRig, 1050, 452, 'por trás de cada navio que sai do nosso porto', { 'font-size': 22, fill: '#CFE3F1' });
+const RIGR = ['Ensaios feitos com rigor', 'Código IMSBC (IMO) e normas ISO', 'Método atualizado: Proctor-Fagerberg modificado', 'Segurança de tripulações, navios e cargas'].map((s, i) => {
+  const g = el('g', { opacity: 0 }, gRig), y = 530 + i * 64;
+  el('circle', { cx: 1072, cy: y - 8, r: 18, fill: H.amarelo }, g);
+  el('path', { d: `M${1063},${y - 8} l6,7 l12,-14`, fill: 'none', stroke: H.azul, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  tx(g, 1106, y, s, { 'font-size': 25, 'font-weight': 700, fill: '#fff' }); return g;
+});
+
 /* ---- etiquetas ancoradas no 3D ---- */
 const TAGS = [
-  { a: N['01'] + 1.5, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(0, -2.6, 0), CHUTE), dx: -40, dy: -150, t: 'Carregador de navios', bg: H.azul },
+  { a: N['01'] + 1.5, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(0, -2.6, 0), CHUTE), dx: 90, dy: -170, t: 'Shiploader (carregador de navios)', bg: '#c4542a' },
   { a: N['01'] + 3.5, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(HOLDS[3], 2.6, 2.0), HULL), dx: 60, dy: 110, t: 'Porões do navio graneleiro', bg: H.minerio },
+  { a: N['01'] + 2.2, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(-22, PIERBELT.y, PIERBELT.z)), dx: -40, dy: 150, t: 'Píer de Ubu · correia transportadora', bg: H.azul },
   { a: N['05'] + 2.0, b: E('05') + 0.2, k: () => proj(shipAnchors.side, HULL), dx: 60, dy: 120, t: 'Balanço das ondas', bg: H.azul },
   { a: N['05'] + 3.6, b: E('05') + 0.2, k: () => proj(shipAnchors.engine, HULL), dx: -60, dy: 130, t: 'Vibração do motor', bg: H.azul },
-  { a: N['13'] + 4.2, b: E('13') + 0.3, k: () => proj(pfAnchors.mould, PF), dx: -120, dy: 90, t: 'Cilindro de compactação', bg: H.azul },
-  { a: N['13'] + 5.0, b: E('13') + 0.3, k: () => proj(pfAnchors.collar, PF), dx: 120, dy: 40, t: 'Colar (extensão removível)', bg: H.cinza },
-  { a: N['13'] + 6.6, b: E('13') + 0.3, k: () => proj(pfAnchors.hammer, HAMMER), dx: -140, dy: -70, t: 'Martelo de 150 g', bg: H.minerio },
-  { a: N['13'] + 7.8, b: E('13') + 0.3, k: () => proj(pfAnchors.tube, TUBE), dx: 120, dy: -80, t: 'Tubo-guia (queda livre)', bg: H.azul },
+  { a: E('13') - 8.0, b: E('13') + 0.3, k: () => proj(pfAnchors.mould, PF), dx: -120, dy: 90, t: 'Cilindro de compactação', bg: H.azul },
+  { a: E('13') - 7.2, b: E('13') + 0.3, k: () => proj(pfAnchors.collar, PF), dx: 120, dy: 40, t: 'Colar (extensão removível)', bg: H.cinza },
+  { a: E('13') - 5.6, b: E('13') + 0.3, k: () => proj(pfAnchors.hammer, HAMMER), dx: -140, dy: -70, t: 'Martelo de 150 g', bg: H.minerio },
+  { a: E('13') - 4.6, b: E('13') + 0.3, k: () => proj(pfAnchors.tube, TUBE), dx: 120, dy: -80, t: 'Tubo-guia (queda livre)', bg: H.azul },
   { a: N['14'] + 1.8, b: N['14'] + 5.0, k: () => proj(labAnchors.trays, LAB), dx: -40, dy: -170, t: 'Amostras em vários teores de umidade', bg: H.azul },
   { a: N['15'] + 2.4, b: E('15') + 0.4, k: () => proj(labAnchors.scale, LAB), dx: 80, dy: -170, t: 'Pesagem', bg: H.azul },
   { a: N['15'] + 4.6, b: E('15') + 0.4, k: () => proj(labAnchors.oven, LAB), dx: 60, dy: -140, t: 'Secagem em estufa', bg: H.ambar },
@@ -349,7 +406,8 @@ TAGS.forEach(tg => {
 /* ---- cartões de etapa ---- */
 const C = (k) => N[k] + 0.1;
 const STEPS = [
-  { c: 0, a: C('01'), b: N['02'] - 0.1, n: '01', t: 'Embarque do minério', d: ['Finos de minério de ferro carregados porão por porão.'] },
+  { c: 0, a: C('pf'), b: N['01'] - 0.1, n: '01', t: 'Nossos produtos', d: ['Pelotas de minério de ferro e, cada vez mais, pellet feed.'] },
+  { c: 0, a: C('01'), b: N['02'] - 0.1, n: '01', t: 'Embarque no porto de Ubu', d: ['O shiploader carrega os porões do navio, um a um.'] },
   { c: 0, a: C('02'), b: N['03'] - 0.1, n: '01', t: 'Água entre os grãos', d: ['No porto, a carga parece sólida e estável.'] },
   { c: 1, a: C('03'), b: N['04'] - 0.1, n: '02', t: 'Código IMSBC · IMO', d: ['Finos de minério de ferro: carga do Grupo A,', 'que pode se liquefazer.'] },
   { c: 1, a: C('04'), b: WIPE[0], n: '02', t: 'O que é o TML', d: ['Teor máximo de umidade para o transporte seguro da carga.'] },
@@ -358,14 +416,15 @@ const STEPS = [
   { c: 2, a: C('07'), b: N['08'] - 0.1, n: '!', t: 'Umidade acima do TML', d: ['A compactação expulsa a água para cima: a pressão', 'da água aumenta e os grãos perdem o contato.'] },
   { c: 2, a: C('08'), b: N['09'] - 0.1, n: '!', t: 'Liquefação', d: ['A carga passa a se comportar como um fluido.'] },
   { c: 2, a: C('09'), b: N['10'] - 0.1, n: '!', t: 'Perda de estabilidade', d: ['A carga escorre para o lado mais baixo e não volta:', 'inclinação permanente e risco de emborcamento.'] },
-  { c: 3, a: C('11'), b: WIPE[2], n: '04', t: 'Antes de cada embarque', d: ['Certificado de TML e certificado de umidade do lote.'] },
-  { c: 4, a: C('12'), b: N['13'] - 0.1, n: '05', t: 'TML no nosso laboratório', d: ['Ensaio Proctor-Fagerberg, de acordo com o', 'Código IMSBC e com as normas ISO.'] },
-  { c: 4, a: C('13'), b: N['14'] - 0.1, n: '05', t: 'Proctor-Fagerberg modificado', d: ['Cilindro de compactação e martelo de 150 g', 'em queda livre por um tubo-guia.'] },
+  { c: 3, a: C('11'), b: N['val'] - 0.1, n: '04', t: 'Antes de cada embarque', d: ['Certificado de TML e certificado de umidade do lote.'] },
+  { c: 3, a: C('val'), b: WIPE[2], n: '04', t: 'Não é um número qualquer', d: ['Cada certificado é a garantia de uma viagem segura.'] },
+  { c: 4, a: C('12'), b: N['13'] - 0.1, n: '05', t: 'TML no nosso laboratório', d: ['Ensaio Proctor-Fagerberg, seguindo rigorosamente', 'o Código IMSBC e as normas ISO.'] },
+  { c: 4, a: C('13'), b: N['14'] - 0.1, n: '05', t: 'Proctor-Fagerberg modificado', d: ['O método mais atual, específico para finos de minério de ferro.', 'Cilindro de compactação e martelo de 150 g em queda livre.'] },
   { c: 4, a: C('14'), b: N['15'] - 0.1, n: '05', t: 'Compactação em camadas', d: ['Amostras em vários teores de umidade.', 'Cada camada recebe golpes do martelo.'] },
   { c: 4, a: C('15'), b: N['16'] - 0.1, n: '05', t: 'Pesagem e secagem', d: ['Umidade (w) e densidade seca (ρd) de cada ponto.'] },
   { c: 5, a: C('16'), b: N['17'] - 0.1, n: '06', t: 'Grau de saturação', d: ['Quanto dos vazios entre os grãos está ocupado por água.'] },
   { c: 5, a: C('17'), b: WIPE[3], n: '06', t: 'TML: 80% de saturação', d: ['Cruzamento da curva de compactação', 'com a linha de grau de saturação de 80%.'] },
-  { c: 6, a: C('18'), b: N['19'] - 0.4, n: '07', t: 'Controle de cada lote', d: ['Abaixo do TML: carga liberada.', 'Acima do TML: a carga não embarca.'] },
+  { c: 6, a: C('18'), b: WIPE[4], n: '07', t: 'Controle de cada lote', d: ['Abaixo do TML: carga liberada.', 'Acima do TML: a carga não embarca.'] },
 ];
 STEPS.forEach(s => {
   s.g = el('g', { opacity: 0 }, gHud);
@@ -422,16 +481,17 @@ const tShip = el('path', { d: 'M0,0 L330,0 L300,46 L22,46 Z M20,0 L20,-50 L80,-5
 /* ---- encerramento ---- */
 const gEnd = el('g', { opacity: 0 }, gHud);
 el('rect', { width: 1920, height: 1080, fill: H.azul }, gEnd);
-el('image', { href: './logo-branca.svg', x: 820, y: 230, width: 280, height: 61 }, gEnd);
-tx(gEnd, 960, 400, 'NÓS, DO LABORATÓRIO DA SAMARCO', { 'font-size': 26, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle', 'letter-spacing': 3 });
-tx(gEnd, 960, 500, 'Determinamos o TML', { 'font-size': 84, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
-tx(gEnd, 960, 566, 'de acordo com o Código IMSBC e com as normas ISO', { 'font-size': 34, fill: '#CFE3F1', 'text-anchor': 'middle' });
+el('image', { href: './logo-branca.svg', x: 820, y: 210, width: 280, height: 61 }, gEnd);
+tx(gEnd, 960, 380, 'NÓS, DO LABORATÓRIO DA SAMARCO', { 'font-size': 26, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle', 'letter-spacing': 3 });
+tx(gEnd, 960, 470, 'Esperamos que tenham compreendido', { 'font-size': 66, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+tx(gEnd, 960, 548, 'a importância do ensaio de TML', { 'font-size': 66, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
 const endP = el('g', null, gEnd);
-['Ensaio Proctor-Fagerberg', 'Controle da umidade de cada lote', 'Embarque seguro, do porto ao destino'].forEach((s, i) => {
-  const w = [400, 470, 520][i], x = [210, 640, 1140][i]; const g = el('g', null, endP);
-  el('rect', { x, y: 660, width: w, height: 62, rx: 31, fill: 'none', stroke: H.amarelo, 'stroke-width': 2.5 }, g);
-  tx(g, x + w / 2, 700, s, { 'font-size': 23, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
+['Proctor-Fagerberg modificado', 'Código IMSBC e normas ISO', 'Segurança do porto ao destino'].forEach((s, i) => {
+  const w = [440, 420, 460][i], x = [220, 690, 1140][i]; const g = el('g', null, endP);
+  el('rect', { x, y: 640, width: w, height: 62, rx: 31, fill: 'none', stroke: H.amarelo, 'stroke-width': 2.5 }, g);
+  tx(g, x + w / 2, 680, s, { 'font-size': 23, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 });
+const endT = tx(gEnd, 960, 820, 'Obrigado pela visita!', { 'font-size': 40, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
 
 function layout() {
   TAGS.forEach(tg => { tg.w = tg.txt.getComputedTextLength() + 44; tg.rect.setAttribute('width', f1(tg.w)); });
@@ -468,8 +528,8 @@ function renderPort(t, plan, empty) {
   BOOM.updateMatrixWorld(true);
   let n = 0;
   for (let i = 0; i < BELTORE.count; i++) {
-    const z = -1.6 + frac(rnd(i) + t * 0.25) * 9.6; if (!st.on) break;
-    _p.set((rnd(i + 3) - .5) * 0.7, 0.68 + rnd(i + 5) * 0.08, z).applyMatrix4(BOOM.matrixWorld);
+    const z = -5.0 + frac(rnd(i) + t * 0.25) * 13.0; if (!st.on) break;
+    _p.set((rnd(i + 3) - .5) * 0.7, 0.58 + rnd(i + 5) * 0.08, z).applyMatrix4(BOOM.matrixWorld);
     _e.set(rnd(i) * 6, rnd(i + 1) * 6, 0); _q.setFromEuler(_e); _s.setScalar(0.8 + rnd(i + 2) * 0.8); _m.compose(_p, _q, _s); BELTORE.setMatrixAt(n++, _m);
   }
   BELTORE.count = n; BELTORE.instanceMatrix.needsUpdate = true;
@@ -493,7 +553,7 @@ function renderPort(t, plan, empty) {
   // correia do cais (alimentação)
   n = 0;
   if (st.on) for (let i = 0; i < QBELT.count; i++) {
-    const x = -46 + frac(rnd(i * 1.3) + t * 0.12) * (st.lx + 46); _p.set(x, 2.2 + 2.68 + rnd(i + 4) * 0.08, -17.5 + (rnd(i + 5) - .5) * 0.8);
+    const x = -110 + frac(rnd(i * 1.3) + t * 0.12) * (st.lx - 16 + 110); _p.set(x, PIERBELT.y + 0.06 + rnd(i + 4) * 0.08, PIERBELT.z + (rnd(i + 5) - .5) * 0.8);
     _e.set(rnd(i) * 6, rnd(i + 1) * 6, 0); _q.setFromEuler(_e); _s.setScalar(0.9 + rnd(i + 2) * 0.7); _m.compose(_p, _q, _s); QBELT.setMatrixAt(n++, _m);
   }
   QBELT.count = n; QBELT.instanceMatrix.needsUpdate = true;
@@ -570,9 +630,9 @@ function render(t) {
     tr(tg.box, rx, by - 23 + (1 - eo(o)) * 10); op(tg.g, o);
   });
   STEPS.forEach(s => { const o = win(t, s.a, s.b, .5); op(s.g, o); tr(s.g, 56 - (1 - eo(o)) * 40, 46); });
-  const hudO = win(t, N['01'] - 0.6, N['19'] - 0.3, .6);
+  const hudO = win(t, N['pf'] - 0.6, N['fim'] - 0.3, .6);
   op(badge, hudO); op(gProg, hudO); op(logo, hudO); op(logoBg, hudO);
-  let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; }); if (t >= N['10'] - 0.2 && t < N['11']) act = 3;
+  let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; }); if (t >= N['10'] - 0.2 && t < N['11']) act = 3; if (t >= N['rig'] - 0.5) act = -1;
   chips.forEach((c, i) => { const on = i === act, done = i < act;
     c.r.setAttribute('fill', on ? H.azul : (done ? '#E3ECF3' : '#FFFFFF')); c.r.setAttribute('stroke', on ? H.amarelo : H.linha); c.r.setAttribute('stroke-width', on ? 3 : 2); c.tt.setAttribute('fill', on ? '#FFFFFF' : (done ? H.azul : H.cinza)); });
 
@@ -628,7 +688,7 @@ function render(t) {
   // regra
   const rO = win(t, N['10'] + 4.6, WIPE[1] + 0.2, .6); op(gRule, rO); tr(ruleRow, 0, (1 - eo(seg(t, N['10'] + 4.6, N['10'] + 5.4))) * 20);
   // certificados
-  const cO = win(t, N['11'] + 0.8, WIPE[2] + 0.1, .5); op(gCert, cO);
+  const cO = win(t, N['11'] + 0.8, N['val'] - 0.1, .5); op(gCert, cO);
   CERTS.forEach((c, i) => { const a = N['11'] + 2.0 + i * 2.6; op(c.g, seg(t, a - 1.2, a - 0.6)); op(c.seal, seg(t, a, a + 0.4)); });
   // selo do laboratório
   const lO = win(t, N['12'] + 1.0, E('12') + 0.4, .5); op(gLabB, lO); tr(gLabB, (1 - eo(lO)) * 40, 0);
@@ -645,19 +705,29 @@ function render(t) {
     op(cvX, seg(t, N['17'] + 6.2, N['17'] + 6.8));
   }
   // lotes
-  const qO = win(t, N['18'] + 0.6, N['19'] - 0.2, .5); op(gLot, qO); tr(gLot, (1 - eo(qO)) * 40, 0);
+  const qO = win(t, N['18'] + 0.6, WIPE[4], .5); op(gLot, qO); tr(gLot, (1 - eo(qO)) * 40, 0);
   LOTS.forEach((l, i) => { const a = N['18'] + 1.4 + i * 1.6; op(l.g, seg(t, a - 0.3, a)); l.b.setAttribute('width', f1(l.v * (LX1 - LX0) * eo(seg(t, a, a + 1.0)))); op(l.p, seg(t, a + 1.0, a + 1.4)); });
 
   // transições
   let wp = -1; WIPE.forEach(w => { if (t > w - 0.55 && t < w + 0.55) wp = (t - (w - 0.55)) / 1.1; });
   if (wp >= 0) { op(gWipe, 1); tr(gWipe, lerp(-2420, 1920, ease(wp)), 0); } else op(gWipe, 0);
   // abertura / encerramento
-  op(gTitle, 1 - ease(seg(t, N['01'] - 1.4, N['01'] - 0.4)));
+  op(gTitle, 1 - ease(seg(t, N['pf'] - 1.2, N['pf'] - 0.2)));
   op(tA, eo(seg(t, .3, 1.4))); tr(tA, (1 - eo(seg(t, .3, 1.4))) * -60, 0);
   tWave.setAttribute('stroke-dashoffset', f1(tWaveLen * (1 - ease(seg(t, 0.8, 4.5)))));
   tr(tShip, lerp(1500, 1380, seg(t, 0, 10)), 840 - 46 + 4 * Math.sin(t * 1.5));
-  op(gEnd, ease(seg(t, N['19'] - 0.4, N['19'] + 0.6)));
-  op(endP, seg(t, N['19'] + 5.0, N['19'] + 5.8));
+  op(gEnd, ease(seg(t, N['fim'] - 0.4, N['fim'] + 0.6)));
+  op(endP, seg(t, N['fim'] + 1.4, N['fim'] + 2.0)); op(endT, seg(t, N['fim'] + 5.6, N['fim'] + 6.2));
+  // produtos
+  const pO = win(t, N['pf'] + 0.4, N['01'] - 0.2, .5); op(gPf, pO); tr(gPf, (1 - eo(pO)) * 40, 0);
+  op(pfR, seg(t, N['pf'] + 5.0, N['pf'] + 5.6)); op(pfRing, seg(t, N['pf'] + 10.0, N['pf'] + 10.5)); op(pfWarn, seg(t, N['pf'] + 10.3, N['pf'] + 10.8));
+  // garantia
+  op(gVal, win(t, N['val'] + 0.1, WIPE[2] + 0.1, .5)); VALI.forEach((g, i) => { const a = N['val'] + 7.6 + i * 1.0; op(g, seg(t, a, a + 0.4)); tr(g, 0, (1 - eo(seg(t, a, a + 0.4))) * 20); });
+  // método
+  const meO = win(t, N['13'] + 0.4, E('13') - 8.6, .5); op(gMet, meO); tr(gMet, (1 - eo(meO)) * 40, 0); METR.forEach((g, i) => op(g, seg(t, N['13'] + [1.6, 5.4, 7.0][i], N['13'] + [2.0, 5.8, 7.4][i])));
+  // trabalho do laboratório
+  op(gRig, win(t, N['rig'] + 0.3, N['fim'] - 0.2, .6)); RIGR.forEach((g, i) => op(g, seg(t, N['rig'] + 2.0 + i * 1.6, N['rig'] + 2.4 + i * 1.6)));
+
 }
 
 function imgsLoaded() { return Promise.all([...ov.querySelectorAll('image')].map(im => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = new URL(im.getAttribute('href'), location.href).href; }))); }
