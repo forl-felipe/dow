@@ -43,7 +43,7 @@ node render.js video tml.mp4 30           # vídeo sem áudio
 | 202.2 | Abaixo do TML, com a folga exigida, a carga é liberada para o embarque. Acima, ela não embarca. |
 | 210.3 | Para garantir a confiabilidade, o aparato é verificado todo mês, a curva é atualizada em até seis meses, e os nossos analistas passam por prova de proficiência. |
 | 220.7 | Por trás de cada navio que parte do nosso porto com segurança, existe o trabalho rigoroso do nosso laboratório. |
-| 228.1 | Esperamos que vocês tenham compreendido a importância desse ensaio. Nós, do laboratório da Samarco, agradecemos a sua visita. |
+| 228.1 | Nós, do laboratório da Samarco, agradecemos a sua compreensão. Para mais esclarecimentos, procure a equipe dos nossos laboratórios. |
 
 Versão enxuta (3min59s): foco no ensaio de TML; o controle de umidade (pátio e embarque) fica resumido. A versão longa (7min32s) está no histórico do git (commit anterior).
 
@@ -85,3 +85,8 @@ Versão enxuta (3min59s): foco no ensaio de TML; o controle de umidade (pátio e
 - Curva de compactação, barras por porão, lotes e pilhas são **ilustrativos** (sem valores).
 - Classificação das pelotas no Código IMSBC e menção ao pellet feed como oportunidade de mercado (mantidas da v2).
 - Cenários do porto e do pátio são representações simplificadas (Terminal de Ubu, filtragem, empilhadeira, pilhas).
+
+
+## Pronúncia na narração
+
+O áudio é gerado por `tools/voz.py`, que troca siglas e termos em inglês por grafias fonéticas só na voz (o texto na tela não muda): shiploader → "xíp lôuder", pellet feed → "pélet fíd", ISO → "ízo" (lida como palavra), IMSBC → soletrada "I M S B C", Proctor Fagerberg → "Próctor Fáguerbérg", Ibram → "Íbram", C70 → "cê setenta".

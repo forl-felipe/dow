@@ -701,15 +701,16 @@ const gEnd = el('g', { opacity: 0 }, gHud);
 el('rect', { width: 1920, height: 1080, fill: H.azul }, gEnd);
 el('image', { href: './logo-branca.svg', x: 820, y: 210, width: 280, height: 61 }, gEnd);
 tx(gEnd, 960, 380, 'NÓS, DO LABORATÓRIO DA SAMARCO', { 'font-size': 26, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle', 'letter-spacing': 3 });
-tx(gEnd, 960, 470, 'Esperamos que tenham compreendido', { 'font-size': 66, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
-tx(gEnd, 960, 548, 'a importância do ensaio de TML', { 'font-size': 66, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+tx(gEnd, 960, 500, 'Agradecemos a sua compreensão', { 'font-size': 72, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
 const endP = el('g', null, gEnd);
 ['Proctor-Fagerberg C70', 'IMSBC · ISO 3082 · ISO 3087', 'Segurança do porto ao destino'].forEach((s, i) => {
   const w = [400, 440, 460][i], x = [280, 710, 1180][i]; const g = el('g', null, endP);
   el('rect', { x, y: 640, width: w, height: 62, rx: 31, fill: 'none', stroke: H.amarelo, 'stroke-width': 2.5 }, g);
   tx(g, x + w / 2, 680, s, { 'font-size': 23, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 });
-const endT = tx(gEnd, 960, 820, 'Obrigado pela visita!', { 'font-size': 40, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
+const endT = el('g', null, gEnd);
+tx(endT, 960, 805, 'Para mais esclarecimentos,', { 'font-size': 38, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
+tx(endT, 960, 858, 'procure a equipe dos nossos laboratórios', { 'font-size': 38, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
 
 function layout() {
   TAGS.forEach(tg => { tg.w = tg.txt.getComputedTextLength() + 44; tg.rect.setAttribute('width', f1(tg.w)); });
@@ -974,7 +975,7 @@ function render(t) {
   tWave.setAttribute('stroke-dashoffset', f1(tWaveLen * (1 - ease(seg(t, 0.8, 4.5)))));
   tr(tShip, lerp(1500, 1380, seg(t, 0, 10)), 840 - 46 + 4 * Math.sin(t * 1.5));
   op(gEnd, ease(seg(t, N['fim'] - 0.4, N['fim'] + 0.6)));
-  op(endP, seg(t, N['fim'] + 1.4, N['fim'] + 2.0)); op(endT, seg(t, N['fim'] + 5.6, N['fim'] + 6.2));
+  op(endP, seg(t, N['fim'] + 1.4, N['fim'] + 2.0)); op(endT, seg(t, N['fim'] + 4.4, N['fim'] + 5.0));
   // produtos
   const pO = win(t, N['pf'] + 0.4, N['01'] - 0.2, .5); op(gPf, pO); tr(gPf, (1 - eo(pO)) * 40, 0);
   op(pfR, seg(t, N['pf'] + 2.8, N['pf'] + 3.4)); op(pfRing, seg(t, N['pf'] + 5.0, N['pf'] + 5.5)); op(pfWarn, seg(t, N['pf'] + 5.3, N['pf'] + 5.8));

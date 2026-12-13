@@ -9,6 +9,6 @@ GAP = 0.6; EXTRA = {'pf': 0.4, '05': 0.6, 'y2': 0.8, 'u1': 0.6, '12': 0.8, '15':
 t = 1.0; N = {}
 for k in keys:
     t += EXTRA.get(k, 0); N[k] = round(t, 2); t += dur[k] + GAP
-TOTAL = round(t + 2.4, 1)
+TOTAL = round(t + 1.6, 1)
 open('tempos.js', 'w').write('// gerado por tools/tempos.py — início (s) e duração de cada fala\nexport const N = ' + json.dumps(N) + ';\nexport const D = ' + json.dumps({k: round(v, 2) for k, v in dur.items()}) + ';\nexport const TOTAL = ' + str(TOTAL) + ';\n')
 print(N, TOTAL)
