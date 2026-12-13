@@ -224,6 +224,18 @@ box(160, 2, 400, M({ color: '#d9c9a3', roughness: 1 }), -235, 0.6, -40, PORT);
 box(140, 6, 400, M({ color: '#5f8a5a', roughness: 1, flatShading: true }), -260, 3, -40, PORT);
 for (let i = 0; i < 46; i++) { const x = -140 + i * 2.6, z = 48 + Math.sin(i * 0.3) * 3; const r = add(new THREE.DodecahedronGeometry(1.6 + rnd(i) * 0.8, 0), M({ color: '#6f6a66', roughness: 1, flatShading: true }), x, 0.2, z, PORT); r.rotation.set(rnd(i + 1) * 3, rnd(i + 2) * 3, 0); r.scale.y = 0.7; }
 
+// torre de amostragem do embarque (a correia do píer atravessa a torre)
+export const TOWER = new THREE.Group(); TOWER.position.set(-48, PY, PIERBELT.z); PORT.add(TOWER);
+{ const tw = M({ color: '#e9edf0', roughness: .6 }), tn = M({ color: '#00335A', roughness: .5 });
+  [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, z]) => box(0.4, 7.2, 0.4, mat.steelD, x, 3.6, z, TOWER));
+  box(4.6, 4.6, 4.6, tw, 0, 7.6, 0, TOWER); box(4.7, 0.7, 4.7, tn, 0, 9.6, 0, TOWER); box(4.8, 0.25, 4.8, tn, 0, 10.05, 0, TOWER);
+  box(4.3, 2.4, 0.06, tw, 0, 2.6, 2.05, TOWER);
+  for (let k = 0; k < 3; k++) box(0.9, 0.5, 0.05, mat.glass, -1.3 + k * 1.3, 8.0, 2.32, TOWER);
+  rod([2.2, 0, 2.2], [2.2, 5.4, 2.2], 0.05, rail, TOWER); rod([2.2, 0, 1.6], [2.2, 5.4, 1.6], 0.05, rail, TOWER);
+  for (let y = 0.4; y < 5.4; y += 0.45) rod([2.2, y, 1.6], [2.2, y, 2.2], 0.035, rail, TOWER);
+  box(1.0, 1.4, 1.0, mat.white, 0, 0.7, 3.4, TOWER); }
+export const towerAnchors = { top: new THREE.Vector3(-2.3, 8.5, 2.3), cut: new THREE.Vector3(0, 2.0, 2.1), box: new THREE.Vector3(0, 1.0, 3.9) };
+
 // carregador de navios (shiploader) em treliça laranja, sobre trilhos no píer
 export const LOADER = new THREE.Group(); PORT.add(LOADER);
 const LH = PY + 8.6;
@@ -341,17 +353,21 @@ cyl(0.012, 0.012, 0.03, mat.navy, 0, TL + 0.075, 0, HAMMER, 18);
 export const pfAnchors = { mould: new THREE.Vector3(-RM - 0.01, 0.1, 0.02), collar: new THREE.Vector3(RM + 0.01, 0.02 + HM + HC * 0.6, 0), tube: new THREE.Vector3(TR, TL * 0.8, 0), hammer: new THREE.Vector3(-TR, 0.03, 0) };
 export const PFDIM = { RM, HM, HC, TL, BY };
 
-// bandejas de amostra em vários teores de umidade
-export const TRAYS = [];
+// alíquotas (8 bandejas) e picnômetro
+export const TRAYS = [], TRAYHEAP = [];
 const trayM = M({ color: '#c7cdd2', roughness: .3, metalness: .7 });
-for (let i = 0; i < 5; i++) {
-  const g = new THREE.Group(); g.position.set(-1.25 + i * 0.27, BY, 0.02); LAB.add(g);
-  box(0.22, 0.02, 0.16, trayM, 0, 0.01, 0, g);
-  [[0, .03, -0.08, 0.22, 0.04, 0.008], [0, .03, 0.08, 0.22, 0.04, 0.008], [-0.11, .03, 0, 0.008, 0.04, 0.16], [0.11, .03, 0, 0.008, 0.04, 0.16]].forEach(([x, y, z, w, h, d]) => box(w, h, d, trayM, x, y, z, g));
-  const c = new THREE.Color('#9a6650').lerp(new THREE.Color('#3a2017'), i / 4);
-  const heap = add(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M({ color: c, roughness: 1 - i * 0.12 }), 0, 0.02, 0, g); heap.scale.set(0.085, 0.035, 0.06);
-  TRAYS.push(g);
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.Group(); g.position.set(-1.62 + (i % 4) * 0.25, BY, i < 4 ? -0.22 : 0.04); LAB.add(g);
+  box(0.21, 0.02, 0.16, trayM, 0, 0.01, 0, g);
+  [[0, .03, -0.08, 0.21, 0.04, 0.008], [0, .03, 0.08, 0.21, 0.04, 0.008], [-0.105, .03, 0, 0.008, 0.04, 0.16], [0.105, .03, 0, 0.008, 0.04, 0.16]].forEach(([x, y, z, w, h, d]) => box(w, h, d, trayM, x, y, z, g));
+  const hm = M({ color: '#8a5a46', roughness: .95 });
+  const heap = add(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm, 0, 0.02, 0, g); heap.scale.set(0.08, 0.035, 0.058);
+  TRAYS.push(g); TRAYHEAP.push(hm);
 }
+export const PYC = new THREE.Group(); PYC.position.set(-1.25, BY, -0.56); LAB.add(PYC);
+{ const gl = M({ color: '#d8eef7', roughness: .05, transparent: true, opacity: .45, depthWrite: false, side: THREE.DoubleSide });
+  add(new THREE.SphereGeometry(0.06, 24, 16), gl, 0, 0.06, 0, PYC); cyl(0.014, 0.014, 0.09, gl, 0, 0.15, 0, PYC, 16, true); cyl(0.018, 0.018, 0.02, mat.white, 0, 0.2, 0, PYC, 16);
+  add(new THREE.SphereGeometry(0.045, 20, 12, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), M({ color: '#4a2a1e', roughness: .8 }), 0, 0.055, 0, PYC); }
 // balança
 export const SCALE = new THREE.Group(); SCALE.position.set(0.55, BY, 0.0); LAB.add(SCALE);
 box(0.3, 0.06, 0.32, mat.white, 0, 0.03, 0, SCALE); cyl(0.11, 0.11, 0.012, mat.steel, 0, 0.066, -0.02, SCALE, 32);
@@ -364,7 +380,62 @@ box(0.44, 0.36, 0.02, mat.steelD, -0.04, 0.3, 0.255, OVEN);
 export const ovenWin = box(0.3, 0.22, 0.01, new THREE.MeshStandardMaterial({ color: '#2a1a12', emissive: '#ff7a1a', emissiveIntensity: 0 }), -0.04, 0.3, 0.268, OVEN);
 box(0.1, 0.4, 0.01, mat.glass, 0.24, 0.3, 0.256, OVEN);
 box(0.02, 0.2, 0.03, mat.steel, 0.16, 0.3, 0.28, OVEN);
-export const labAnchors = { trays: new THREE.Vector3(-0.71, BY + 0.06, 0.02), scale: new THREE.Vector3(0.55, BY + 0.05, 0.12), oven: new THREE.Vector3(1.2, BY + 0.5, 0.12) };
+export const labAnchors = { pyc: new THREE.Vector3(-1.25, BY + 0.21, -0.56), tray0: new THREE.Vector3(-1.62, BY + 0.05, -0.22), trays: new THREE.Vector3(-1.25, BY + 0.06, 0.04), scale: new THREE.Vector3(0.55, BY + 0.05, 0.12), oven: new THREE.Vector3(1.2, BY + 0.5, 0.12) };
+
+const YB = 3.4, YZ = -6, SMPX = -14, STX = 24, STY = 7.6, STZ = 11;
+export const YARDP = { YB, YZ, SMPX, STX, STY, STZ };
+/* ============================================================
+   PÁTIO DE ESTOCAGEM (grupo deslocado): filtragem, correia, amostrador automático, empilhadeira, pilhas
+   ============================================================ */
+export const YX = -600;
+export const YARD = new THREE.Group(); YARD.position.set(YX, 0, 0); scene.add(YARD); YARD.visible = false;
+{
+  const ground = M({ color: '#a18f7a', roughness: 1 }), padM = M({ color: '#7d5a48', roughness: 1 });
+  box(420, 0.4, 300, ground, 0, -0.2, 0, YARD);
+  box(130, 0.05, 30, padM, -5, 0.02, 11, YARD); box(130, 0.05, 30, padM, -5, 0.02, 40, YARD);
+  [[-150, -120, 90, 26, 'hill'], [-40, -140, 110, 32, 'hill2'], [90, -125, 90, 22, 'hill'], [200, -150, 120, 30, 'hill2'], [-260, -100, 90, 24, 'hill2']].forEach(([x, z, r, h, m], i) => { const c = add(new THREE.ConeGeometry(r, h, 9, 1), mat[m], x, h / 2 - 1, z, YARD, false); c.scale.z = 0.4; c.rotation.y = i; });
+  // prédio da filtragem
+  const wall = M({ color: '#e4e8eb', roughness: .7 }), navyM = M({ color: '#00335A', roughness: .5 });
+  box(22, 14, 16, wall, -46, 7, -10, YARD); box(23, 0.8, 17, navyM, -46, 14.4, -10, YARD);
+  for (let k = 0; k < 5; k++) box(2.6, 1.6, 0.06, mat.glass, -54 + k * 4, 10.5, -1.96, YARD);
+  box(5, 6, 0.06, M({ color: '#9aa5ad', roughness: .6 }), -40, 3, -1.96, YARD);
+  const ft = canvasTex(1024, 160, (g, w, h) => { g.fillStyle = '#00335A'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFC000'; g.fillRect(0, h - 12, w, 12); g.fillStyle = '#fff'; g.font = '700 92px Inter, Segoe UI, Arial'; g.textBaseline = 'middle'; g.fillText('FILTRAGEM', 40, h / 2 - 4); });
+  add(new THREE.PlaneGeometry(10, 1.56), new THREE.MeshBasicMaterial({ map: ft, toneMapped: false }), -50, 13.2, -1.9, YARD, false);
+  [-62, -66].forEach((x, i) => { cyl(3, 3, 9, wall, x - 4, 4.5, -18 + i * 7, YARD, 28); });
+  // correia da filtragem até a empilhadeira
+  box(60, 0.3, 1.6, mat.steelD, -5, YB - 0.2, YZ, YARD); box(60, 0.08, 1.2, mat.belt, -5, YB, YZ, YARD);
+  for (let x = -34; x <= 24; x += 4) { rod([x, 0, YZ - 0.75], [x, YB - 0.3, YZ - 0.75], 0.08, mat.steelD, YARD); rod([x, 0, YZ + 0.75], [x, YB - 0.3, YZ + 0.75], 0.08, mat.steelD, YARD); }
+  box(60, 0.06, 0.9, M({ color: '#7d8a92', roughness: .7 }), -5, YB - 0.4, YZ + 1.4, YARD);
+  // amostrador automático na correia (cross-belt)
+  const smp = new THREE.Group(); smp.position.set(SMPX, 0, YZ); YARD.add(smp);
+  box(2.6, 2.0, 3.4, navyM, 0, YB + 1.9, 0, smp); box(2.7, 0.2, 3.5, M({ color: '#FFC000', roughness: .5 }), 0, YB + 2.95, 0, smp);
+  [[-1.2, -1.6], [1.2, -1.6], [-1.2, 1.6], [1.2, 1.6]].forEach(([x, z]) => box(0.16, YB + 0.9, 0.16, navyM, x, (YB + 0.9) / 2, z, smp));
+  rod([0, YB + 0.9, 1.6], [0.6, 1.6, 3.2], 0.16, mat.steel, smp);
+  box(1.4, 1.8, 1.4, mat.white, 0.6, 0.9, 3.6, smp); box(1.45, 0.12, 1.45, navyM, 0.6, 1.86, 3.6, smp);
+  // empilhadeira
+  const orange = M({ color: '#c4542a', roughness: .55, metalness: .25 }), orangeD = M({ color: '#9c3f1f', roughness: .6, metalness: .25 });
+  box(4, 1.2, 4, navyM, STX, 0.6, YZ + 1.5, YARD); box(1.4, 9, 1.4, orange, STX, 5.4, YZ + 1.5, YARD);
+  box(3, 2, 2.6, M({ color: '#e9e4da', roughness: .6 }), STX - 1.8, 8.2, YZ + 0.2, YARD);
+  { const A = new THREE.Vector3(STX, 9.6, YZ + 1.5), B = new THREE.Vector3(STX, STY, STZ), d = B.clone().sub(A), L = d.length(), g = new THREE.Group();
+    g.position.copy(A).add(B).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize()); YARD.add(g);
+    [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, y]) => box(0.16, 0.16, L, orange, x, y, 0, g));
+    box(1.0, 0.06, L, mat.belt, 0, 0.0, 0, g);
+    for (let u = -L / 2; u < L / 2; u += 1.5) [-0.6, 0.6].forEach(x => rod([x, -0.4, u], [x, 0.6, u + 0.75], 0.05, orange, g));
+    box(1.6, 1.0, 1.2, orangeD, 0, 0.1, -L / 2 - 0.8, g); }
+  rod([STX, YB, YZ], [STX, 9.4, YZ + 1.2], 0.12, orange, YARD);
+}
+// pilhas alongadas de pellet feed (prisma triangular com pontas cônicas)
+function stockpile(x0, x1, z, h, r) {
+  const g = new THREE.Group(); g.position.set((x0 + x1) / 2, 0, z); YARD.add(g); const L = x1 - x0;
+  const sh = new THREE.Shape(); sh.moveTo(-r, 0); sh.lineTo(0, h); sh.lineTo(r, 0); sh.lineTo(-r, 0);
+  const pg = new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }); pg.translate(0, 0, -L / 2); pg.rotateY(Math.PI / 2);
+  add(pg, mat.ore, 0, 0, 0, g);
+  [-1, 1].forEach(k => { const c = add(new THREE.ConeGeometry(r, h, 24, 1, false, k < 0 ? Math.PI : 0, Math.PI), mat.ore, k * L / 2, h / 2, 0, g); });
+  return g;
+}
+export const SCUT = box(0.5, 0.7, 0.45, M({ color: '#FFC000', roughness: .4, metalness: .3 }), SMPX, YB + 0.55, YZ - 1.7, YARD);
+export const YPILES = [stockpile(-58, -18, 11, 6.5, 9), stockpile(-6, 22, 11, 6, 8.5), stockpile(-60, -22, 40, 6.5, 9), stockpile(-14, 26, 40, 6.5, 9)];
+export const yardAnchors = { bldg: new THREE.Vector3(-46, 12, -2), belt: new THREE.Vector3(-26, YB, YZ), sampler: new THREE.Vector3(SMPX - 1.3, YB + 2.4, YZ + 1.7), box: new THREE.Vector3(SMPX + 0.6, 1.4, YZ + 4.3), stacker: new THREE.Vector3(STX, 9, YZ + 1.5), pileA: new THREE.Vector3(-38, 5.5, 11), pileB: new THREE.Vector3(8, 5.0, 11), pileC: new THREE.Vector3(-41, 5.5, 40), pileD: new THREE.Vector3(6, 5.5, 40) };
 
 /* ---------- projeção ---------- */
 const _v = new THREE.Vector3();
