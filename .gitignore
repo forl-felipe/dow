@@ -2,3 +2,5 @@ modulo-compressao/*.mp4
 node_modules/
 filtragem/*.mp4
 filtragem/espelho/node_modules
+tml/node_modules
+tml/*.mp4
