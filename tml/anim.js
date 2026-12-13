@@ -24,7 +24,7 @@ const E = (k) => N[k] + D[k];            // fim da fala k
 const DEG = Math.PI / 180;
 
 /* ---------------- cenas e transições ---------------- */
-const WIPE = [N['05'] - 0.45, N['y1'] - 0.55, N['u1'] - 0.55, N['12'] - 0.5, N['18'] - 0.45, N['q'] - 0.55];
+const WIPE = [N['05'] - 0.45, N['y2'] - 0.55, N['u1'] - 0.55, N['12'] - 0.5, N['18'] - 0.45, N['q'] - 0.55];
 function sceneAt(t) {
   if (t < WIPE[0]) return 'port1'; if (t < WIPE[1]) return 'sea'; if (t < WIPE[2]) return 'yard'; if (t < WIPE[3]) return 'port2'; if (t < WIPE[4]) return 'lab'; if (t < WIPE[5]) return 'port3'; return 'lab';
 }
@@ -36,7 +36,7 @@ function makePlan(t0, init, stops) {
   return { t0, init, stops };
 }
 const PLAN1 = makePlan(0, [0.95, 0.6, 0.12, 0, 0], [[0, 32, 2, 0.95], [35, 52, 3, 0.8], [55, 80, 4, 0.4]]);
-const PLAN2 = makePlan(N['u1'] - 0.55, [1, 1, 0.5, 0, 0], [[0, 30, 2, 1.0], [33, 64, 3, 0.9], [67, 112, 4, 0.75]]);
+const PLAN2 = makePlan(N['u1'] - 0.55, [1, 1, 0.5, 0, 0], [[0, 12, 2, 1.0], [14, 25, 3, 0.9], [27, 40, 4, 0.75]]);
 const PLAN3 = makePlan(N['18'] - 0.45, [1, 1, 1, 0.95, 0.15], [[0, 4.5, 3, 1.0], [6.5, 40, 4, 0.9]]);
 function loadState(plan, tt) {
   const u = tt - plan.t0, f = plan.init.slice(); let lx = HOLDS[plan.stops[0][2]], on = 0;
@@ -51,7 +51,7 @@ function loadState(plan, tt) {
 
 /* ---------------- balanço do navio no mar ---------------- */
 const T5 = N['05'];
-function listAt(t) { return 0.14 * ease(seg(t, N['08'] + 2.5, N['09'])) + 0.28 * ease(seg(t, N['09'] + 1.0, N['09'] + 7.5)); }
+function listAt(t) { return 0.14 * ease(seg(t, N['08'] + 2.5, N['09'])) + 0.28 * ease(seg(t, N['09'] + 0.6, N['09'] + 5.0)); }
 function rollAt(t) {
   const A = lerp(7 * DEG, 4 * DEG, seg(t, N['09'], N['09'] + 4));
   return A * Math.sin((t - T5) * 2 * Math.PI / 7.2) + listAt(t);
@@ -61,9 +61,9 @@ function rollAt(t) {
 const LH0 = 0.05, LH1 = 0.0408;     // espessura da camada solta e compactada (ilustrativa; 5 camadas passam um pouco do molde)
 const NB = 25;                       // golpes por camada (PF C70)
 const LT = [];                       // cronograma das camadas
-{ const a = N['14'] + 5.0; LT.push({ fill: a, b0: a + 0.4, nb: NB, dt: 0.22 }); }
-for (let i = 1; i < 5; i++) { const a = N['14'] + 11.1 + (i - 1) * 1.85; LT.push({ fill: a, b0: a + 0.3, nb: NB, dt: 0.06 }); }
-const T_LEVEL = N['15'] + 3.2;      // raspagem do excesso acima do molde
+{ const a = N['14'] + 4.0; LT.push({ fill: a, b0: a + 0.4, nb: NB, dt: 0.2 }); }
+for (let i = 1; i < 5; i++) { const a = N['14'] + 9.7 + (i - 1) * 1.6; LT.push({ fill: a, b0: a + 0.3, nb: NB, dt: 0.05 }); }
+const T_LEVEL = N['15'] + 2.4;      // raspagem do excesso acima do molde
 function pfState(t) {
   const th = [], vis = []; let surf = 0.02, blowK = -1, blowPh = 0, curL = -1, curB = 0, fast = false;
   for (let i = 0; i < 5; i++) {
@@ -125,9 +125,9 @@ const SH = {
 const KEYS = [
   [0, 'P_UBU'], [N['01'] - 1.2, 'P_UBU2'], [N['01'] + 1.0, 'P_A'], [N['01'] + 4, 'P_A'], [N['02'] - 0.6, 'P_A2'], [N['02'] + 1.4, 'P_B'], [E('02'), 'P_B'], [N['03'] + 1.6, 'P_C'], [WIPE[0], 'P_C2'],
   [WIPE[0] + 0.001, 'S_A'], [N['06'] - 1.0, 'S_A'], [N['06'] + 0.8, 'S_B'], [E('09') + 0.4, 'S_B'], [N['10'] + 1.6, 'S_C'], [WIPE[1], 'S_C'],
-  [WIPE[1] + 0.001, 'Y_A'], [N['y2'] - 0.6, 'Y_A2'], [N['y2'] + 1.4, 'Y_B0'], [N['y2'] + 6.0, 'Y_B0'], [N['y2'] + 8.2, 'Y_B'], [N['y3'] - 0.2, 'Y_B'], [N['y3'] + 1.4, 'Y_B2'], [N['y4'] - 0.4, 'Y_B2'], [N['y4'] + 1.6, 'Y_D'], [WIPE[2], 'Y_D2'],
-  [WIPE[2] + 0.001, 'P_T'], [N['u1'] + 9, 'P_T2'], [E('u1') + 0.3, 'P_T2'], [N['u2'] + 1.2, 'P_D'], [E('u3'), 'P_D2'], [N['u4'] + 1.2, 'P_C'], [E('u4'), 'P_C2'], [N['u5'] + 1.2, 'P_B'], [E('u5'), 'P_B'], [N['11'] + 1.2, 'P_D'], [WIPE[3], 'P_D2'],
-  [WIPE[3] + 0.001, 'L_W'], [N['13'] - 0.6, 'L_W2'], [N['13'] + 1.2, 'L_PF'], [E('13') + 0.4, 'L_PF'], [N['pr'] + 1.2, 'L_TR'], [N['14'] + 3.6, 'L_TR'], [N['14'] + 5.0, 'L_PF2'], [N['15'] + 4.8, 'L_PF2'], [N['15'] + 6.4, 'L_SC'], [E('15') + 0.3, 'L_SC'], [N['16'] + 0.6, 'L_R'], [WIPE[4], 'L_R'],
+  [WIPE[1] + 0.001, 'Y_A'], [N['y2'] + 1.6, 'Y_B0'], [N['y2'] + 3.6, 'Y_B0'], [N['y2'] + 5.0, 'Y_B'], [N['y2'] + 6.6, 'Y_B'], [N['y2'] + 7.8, 'Y_B2'], [N['y4'] - 0.2, 'Y_B2'], [N['y4'] + 1.6, 'Y_D'], [WIPE[2], 'Y_D2'],
+  [WIPE[2] + 0.001, 'P_T'], [N['u1'] + 5.5, 'P_T2'], [E('u1') + 0.3, 'P_T2'], [N['u4'] + 1.2, 'P_C'], [E('u4'), 'P_C2'], [N['11'] + 1.2, 'P_D'], [WIPE[3], 'P_D2'],
+  [WIPE[3] + 0.001, 'L_W'], [N['13'] - 0.6, 'L_W2'], [N['13'] + 1.2, 'L_PF'], [E('13') + 0.4, 'L_PF'], [N['pr'] + 1.2, 'L_TR'], [N['14'] + 2.8, 'L_TR'], [N['14'] + 4.0, 'L_PF2'], [N['15'] + 3.6, 'L_PF2'], [N['15'] + 4.8, 'L_SC'], [E('15') + 0.3, 'L_SC'], [N['16'] + 0.6, 'L_R'], [WIPE[4], 'L_R'],
   [WIPE[4] + 0.001, 'P_E'], [WIPE[5], 'P_E2'], [WIPE[5] + 0.001, 'L_W'], [TOTAL, 'L_W2'],
 ];
 const _pos = new THREE.Vector3(), _tg = new THREE.Vector3();
@@ -581,32 +581,30 @@ const TAGS = [
   { a: N['01'] + 1.5, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(0, -2.6, 0), CHUTE), dx: 90, dy: -170, t: 'Shiploader (carregador de navios)', bg: '#c4542a' },
   { a: N['01'] + 3.5, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(HOLDS[3], 2.6, 2.0), HULL), dx: 60, dy: 110, t: 'Porões do navio graneleiro', bg: H.minerio },
   { a: N['01'] + 2.2, b: E('01') + 0.4, k: () => proj(new THREE.Vector3(-22, PIERBELT.y, PIERBELT.z)), dx: -40, dy: 150, t: 'Píer de Ubu · correia transportadora', bg: H.azul },
-  { a: N['05'] + 2.0, b: E('05') + 0.2, k: () => proj(shipAnchors.side, HULL), dx: 60, dy: 120, t: 'Balanço das ondas', bg: H.azul },
-  { a: N['05'] + 3.6, b: E('05') + 0.2, k: () => proj(shipAnchors.engine, HULL), dx: -60, dy: 130, t: 'Vibração do motor', bg: H.azul },
+  { a: N['05'] + 1.0, b: E('05') + 0.2, k: () => proj(shipAnchors.side, HULL), dx: 60, dy: 120, t: 'Balanço das ondas', bg: H.azul },
+  { a: N['05'] + 2.2, b: E('05') + 0.2, k: () => proj(shipAnchors.engine, HULL), dx: -60, dy: 130, t: 'Vibração do motor', bg: H.azul },
   // pátio
-  { a: N['y2'] + 0.8, b: N['y2'] + 7.6, k: () => proj(yardAnchors.bldg, YARD), dx: -60, dy: 60, t: 'Filtragem', bg: H.azul },
-  { a: N['y2'] + 2.6, b: N['y2'] + 7.6, k: () => proj(yardAnchors.belt, YARD), dx: -40, dy: 130, t: 'Correia para o pátio', bg: H.cinza },
-  { a: N['y2'] + 4.2, b: N['y2'] + 7.6, k: () => proj(yardAnchors.pileB, YARD), dx: 60, dy: -110, t: 'Pátio de estocagem · empilhadeira', bg: H.minerio },
-  { a: N['y2'] + 8.6, b: E('y2') + 0.4, k: () => proj(yardAnchors.sampler, YARD), dx: -80, dy: -110, t: 'Amostrador automático · a cada 30 min', bg: H.azul },
-  { a: N['y3'] + 1.2, b: E('y3') + 0.3, k: () => proj(yardAnchors.box, YARD), dx: 40, dy: 120, t: 'Amostra → laboratório a cada 2 h', bg: H.ambar },
+  { a: N['y2'] + 1.8, b: N['y2'] + 4.6, k: () => proj(yardAnchors.bldg, YARD), dx: -60, dy: 60, t: 'Filtragem', bg: H.azul },
+  { a: N['y2'] + 2.4, b: N['y2'] + 4.6, k: () => proj(yardAnchors.belt, YARD), dx: -40, dy: 130, t: 'Correia para o pátio', bg: H.cinza },
+  { a: N['y2'] + 5.4, b: N['y2'] + 7.6, k: () => proj(yardAnchors.sampler, YARD), dx: -80, dy: -110, t: 'Amostrador automático · a cada 30 min', bg: H.azul },
+  { a: N['y2'] + 8.0, b: E('y2') + 0.5, k: () => proj(yardAnchors.box, YARD), dx: 40, dy: 120, t: 'Amostra → laboratório a cada 2 h', bg: H.ambar },
   { a: N['y4'] + 2.0, b: E('y4') + 0.4, k: () => proj(yardAnchors.pileA, YARD), dx: -50, dy: -90, t: 'Pilha 1', bg: H.minerio },
   { a: N['y4'] + 2.4, b: E('y4') + 0.4, k: () => proj(yardAnchors.pileB, YARD), dx: -40, dy: -90, t: 'Pilha 2', bg: H.minerio },
-  { a: N['y4'] + 2.8, b: E('y4') + 0.4, k: () => proj(yardAnchors.pileC, YARD), dx: 50, dy: -80, t: 'Pilha 3', bg: H.minerio },
   // embarque
-  { a: N['u1'] + 4.6, b: N['u1'] + 9.6, k: () => proj(towerAnchors.top, TOWER), dx: -60, dy: -100, t: 'Torre de amostragem', bg: H.azul },
-  { a: N['u1'] + 6.4, b: N['u1'] + 9.6, k: () => proj(towerAnchors.cut, TOWER), dx: -80, dy: 120, t: 'Cortadores automáticos', bg: H.cinza },
+  { a: N['u1'] + 1.2, b: N['u1'] + 5.0, k: () => proj(towerAnchors.top, TOWER), dx: -60, dy: -100, t: 'Torre de amostragem', bg: H.azul },
+  { a: N['u1'] + 2.2, b: N['u1'] + 5.0, k: () => proj(towerAnchors.cut, TOWER), dx: -80, dy: 120, t: 'Cortadores automáticos', bg: H.cinza },
   // laboratório
-  { a: E('13') - 5.6, b: E('13') + 0.3, k: () => proj(pfAnchors.mould, PF), dx: -120, dy: 90, t: 'Cilindro de compactação', bg: H.azul },
-  { a: E('13') - 5.0, b: E('13') + 0.3, k: () => proj(pfAnchors.collar, PF), dx: 120, dy: 40, t: 'Colar (extensão removível)', bg: H.cinza },
-  { a: E('13') - 4.2, b: E('13') + 0.3, k: () => proj(pfAnchors.hammer, HAMMER), dx: -140, dy: -70, t: 'Martelo de 350 g', bg: H.minerio },
-  { a: E('13') - 3.2, b: E('13') + 0.3, k: () => proj(pfAnchors.tube, TUBE), dx: 120, dy: -80, t: 'Tubo-guia · queda livre de 20 cm', bg: H.azul },
-  { a: N['pr'] + 9.4, b: E('pr') + 0.3, k: () => proj(labAnchors.trays, LAB), dx: 40, dy: 150, t: '8 alíquotas de 5,0 a 5,1 kg', bg: H.azul },
-  { a: N['pr'] + 12.8, b: E('pr') + 0.3, k: () => proj(labAnchors.tray0, LAB), dx: -60, dy: -150, t: 'Caracterização', bg: H.ambar },
-  { a: N['pr'] + 14.0, b: E('pr') + 0.3, k: () => proj(labAnchors.pyc, LAB), dx: 40, dy: -120, t: 'Picnômetro · densidade', bg: H.cinza },
-  { a: N['14'] + 1.0, b: N['14'] + 4.2, k: () => proj(labAnchors.trays, LAB), dx: 40, dy: 150, t: 'Teores de umidade crescentes', bg: H.azul },
-  { a: N['15'] + 1.0, b: N['15'] + 5.2, k: () => proj(PFTOP, PF), dx: 110, dy: -60, t: 'Excesso acima do molde: máx. 10 mm', bg: H.vermelho },
-  { a: N['15'] + 6.8, b: E('15') + 0.4, k: () => proj(labAnchors.scale, LAB), dx: 140, dy: 90, t: 'Pesagem', bg: H.azul },
-  { a: N['15'] + 8.8, b: E('15') + 0.4, k: () => proj(labAnchors.oven, LAB), dx: 60, dy: -140, t: 'Secagem em estufa', bg: H.ambar },
+  { a: N['13'] + 3.8, b: E('13') + 0.3, k: () => proj(pfAnchors.mould, PF), dx: -120, dy: 90, t: 'Cilindro de compactação', bg: H.azul },
+  { a: N['13'] + 4.2, b: E('13') + 0.3, k: () => proj(pfAnchors.collar, PF), dx: 120, dy: 40, t: 'Colar (extensão removível)', bg: H.cinza },
+  { a: N['13'] + 4.8, b: E('13') + 0.3, k: () => proj(pfAnchors.hammer, HAMMER), dx: -140, dy: -70, t: 'Martelo de 350 g', bg: H.minerio },
+  { a: N['13'] + 6.2, b: E('13') + 0.3, k: () => proj(pfAnchors.tube, TUBE), dx: 120, dy: -80, t: 'Tubo-guia · queda livre de 20 cm', bg: H.azul },
+  { a: N['pr'] + 6.2, b: E('pr') + 0.3, k: () => proj(labAnchors.trays, LAB), dx: 40, dy: 150, t: '8 alíquotas de 5,0 a 5,1 kg', bg: H.azul },
+  { a: N['pr'] + 8.6, b: E('pr') + 0.3, k: () => proj(labAnchors.tray0, LAB), dx: -60, dy: -150, t: 'Caracterização', bg: H.ambar },
+  { a: N['pr'] + 9.6, b: E('pr') + 0.3, k: () => proj(labAnchors.pyc, LAB), dx: 60, dy: -60, t: 'Picnômetro · densidade', bg: H.cinza },
+  { a: N['14'] + 0.8, b: N['14'] + 3.2, k: () => proj(labAnchors.trays, LAB), dx: 40, dy: 150, t: 'Teores de umidade crescentes', bg: H.azul },
+  { a: N['15'] + 0.8, b: N['15'] + 3.8, k: () => proj(PFTOP, PF), dx: 110, dy: -60, t: 'Excesso acima do molde: máx. 10 mm', bg: H.vermelho },
+  { a: N['15'] + 5.2, b: E('15') + 0.5, k: () => proj(labAnchors.scale, LAB), dx: 140, dy: 90, t: 'Pesagem', bg: H.azul },
+  { a: N['15'] + 6.4, b: E('15') + 0.5, k: () => proj(labAnchors.oven, LAB), dx: 60, dy: -140, t: 'Secagem em estufa', bg: H.ambar },
 ];
 TAGS.forEach(tg => {
   tg.g = el('g', { opacity: 0 }, gTags);
@@ -630,26 +628,21 @@ const STEPS = [
   { c: 2, a: C('07'), b: N['08'] - 0.1, n: '!', t: 'Umidade acima do TML', d: ['A compactação expulsa a água para cima: a pressão', 'da água aumenta e os grãos perdem o contato.'] },
   { c: 2, a: C('08'), b: N['09'] - 0.1, n: '!', t: 'Liquefação', d: ['A carga passa a se comportar como um fluido.'] },
   { c: 2, a: C('09'), b: N['10'] - 0.1, n: '!', t: 'Perda de estabilidade', d: ['A carga escorre para o lado mais baixo e não volta:', 'inclinação permanente e risco de emborcamento.'] },
-  { c: 3, a: C('y1'), b: N['y2'] - 0.1, n: '04', t: 'Do concentrado ao pátio', d: ['Germano (MG) → Ubu (ES): 3 minerodutos, 395 km.', 'Qualidade de cada remessa acompanhada a cada 2 h.'] },
-  { c: 3, a: C('y2'), b: N['y3'] - 0.1, n: '04', t: 'Amostragem para o pátio', d: ['Amostrador automático na correia da filtragem:', 'uma amostra a cada 30 minutos.'] },
-  { c: 3, a: C('y3'), b: N['y4'] - 0.1, n: '04', t: 'Amostra no laboratório', d: ['A cada 2 h: ensaios físicos e químicos', 'e composto para o ensaio de TML.'] },
+  { c: 3, a: C('y2'), b: N['y4'] - 0.1, n: '04', t: 'Controle no pátio', d: ['Amostrador automático na correia: uma amostra a cada', '30 min, que chega ao laboratório a cada 2 h.'] },
   { c: 3, a: C('y4'), b: WIPE[2], n: '04', t: 'Material identificado', d: ['Umidade e qualidade de cada pilha conhecidas', 'antes do embarque.'] },
-  { c: 4, a: C('u1'), b: N['u2'] - 0.1, n: '05', t: 'Amostragem no embarque', d: ['ISO 3082: torres de amostragem e cortadores automáticos.', 'Cortes, ritmo e massa acompanhados por porão.'] },
-  { c: 4, a: C('u2'), b: N['u3'] - 0.1, n: '05', t: 'Plano amostral', d: ['Critérios da ISO 3082 e, no mínimo,', 'oito análises de umidade.'] },
-  { c: 4, a: C('u3'), b: N['u4'] - 0.1, n: '05', t: 'Umidade oficial · ISO 3087', d: ['1 kg por bandeja, estufa a 105 ± 5 °C.', 'Análises intermediárias com analisador de umidade.'] },
-  { c: 4, a: C('u4'), b: N['u5'] - 0.1, n: '05', t: 'Folga mínima de 0,2%', d: ['Média da carga e de cada porão abaixo do TML.', 'Folga menor: o embarque é interrompido.'] },
-  { c: 4, a: C('u5'), b: N['11'] - 0.1, n: '05', t: 'Precauções no embarque', d: ['Inspeção das pilhas e dos porões, porões fechados', 'na chuva e camada de fundo retida.'] },
-  { c: 4, a: C('11'), b: N['val'] - 0.1, n: '05', t: 'Dois certificados', d: ['TML: validade de 6 meses.', 'Umidade: média por porão, assinado pelo comandante.'] },
-  { c: 4, a: C('val'), b: WIPE[3], n: '05', t: 'Não é um número qualquer', d: ['Cada certificado é a garantia de uma viagem segura.'] },
-  { c: 5, a: C('12'), b: N['13'] - 0.1, n: '06', t: 'TML no nosso laboratório', d: ['Ensaio Proctor-Fagerberg: Código IMSBC,', 'Guia TML do Ibram e normas ISO.'] },
-  { c: 5, a: C('13'), b: N['pr'] - 0.1, n: '06', t: 'Proctor-Fagerberg C70', d: ['Método do Código IMSBC para minérios concentrados.', 'Martelo de 350 g em queda livre de 20 cm.'] },
-  { c: 5, a: C('pr'), b: N['14'] - 0.1, n: '06', t: 'Preparação da amostra', d: ['≥ 60 kg → divisor rotativo → peneira de 5,0 mm', '→ no mínimo 8 alíquotas de 5,0 a 5,1 kg.'] },
-  { c: 5, a: C('14'), b: N['15'] - 0.1, n: '06', t: 'Compactação', d: ['Umidades crescentes, a partir de ~50% de saturação.', '5 camadas · 25 golpes por camada.'] },
-  { c: 5, a: C('15'), b: N['16'] - 0.1, n: '06', t: 'Pesagem e secagem', d: ['Excesso acima do molde: no máximo 10 mm.', 'Umidade e massa seca de cada ponto.'] },
-  { c: 6, a: C('16'), b: N['17'] - 0.1, n: '07', t: 'Índice de vazios e saturação', d: ['Quanto dos vazios entre os grãos está ocupado por água.'] },
-  { c: 6, a: C('17'), b: WIPE[4], n: '07', t: 'TML: 70% de saturação', d: ['Cruzamento da curva de compactação', 'com a linha de 70% de grau de saturação.'] },
-  { c: 6, a: C('18'), b: WIPE[5], n: '07', t: 'Controle de cada lote', d: ['Abaixo do TML, com a folga exigida: liberado.', 'Acima do TML: a carga não embarca.'] },
-  { c: 7, a: C('q'), b: N['rig'] - 0.3, n: '08', t: 'Confiabilidade do ensaio', d: ['Aparato verificado todo mês · curva em até 6 meses.', 'Proficiência dos analistas: diferença ≤ 0,2 p.p.'] },
+  { c: 3, a: C('u1'), b: N['u4'] - 0.1, n: '04', t: 'Amostragem e umidade no embarque', d: ['ISO 3082: amostragem da carga.', 'ISO 3087: umidade em estufa a 105 ± 5 °C.'] },
+  { c: 3, a: C('u4'), b: N['11'] - 0.1, n: '04', t: 'Folga mínima de 0,2%', d: ['Média da carga e de cada porão abaixo do TML.', 'Folga menor: o embarque é interrompido.'] },
+  { c: 3, a: C('11'), b: N['val'] - 0.1, n: '04', t: 'Dois certificados', d: ['TML: validade de 6 meses.', 'Umidade: média por porão, assinado pelo comandante.'] },
+  { c: 3, a: C('val'), b: WIPE[3], n: '04', t: 'Não é um número qualquer', d: ['Cada certificado é a garantia de uma viagem segura.'] },
+  { c: 4, a: C('12'), b: N['13'] - 0.1, n: '05', t: 'TML no nosso laboratório', d: ['Ensaio Proctor-Fagerberg: Código IMSBC,', 'Guia TML do Ibram e normas ISO.'] },
+  { c: 4, a: C('13'), b: N['pr'] - 0.1, n: '05', t: 'Proctor-Fagerberg C70', d: ['Método do Código IMSBC para minérios concentrados.', 'Martelo de 350 g em queda livre de 20 cm.'] },
+  { c: 4, a: C('pr'), b: N['14'] - 0.1, n: '05', t: 'Preparação da amostra', d: ['≥ 60 kg → divisor rotativo → peneira de 5,0 mm', '→ no mínimo 8 alíquotas de 5,0 a 5,1 kg.'] },
+  { c: 4, a: C('14'), b: N['15'] - 0.1, n: '05', t: 'Compactação', d: ['Umidades crescentes, a partir de ~50% de saturação.', '5 camadas · 25 golpes por camada.'] },
+  { c: 4, a: C('15'), b: N['16'] - 0.1, n: '05', t: 'Pesagem e secagem', d: ['Excesso acima do molde: no máximo 10 mm.', 'Umidade e massa seca de cada ponto.'] },
+  { c: 5, a: C('16'), b: N['17'] - 0.1, n: '06', t: 'Índice de vazios e saturação', d: ['Quanto dos vazios entre os grãos está ocupado por água.'] },
+  { c: 5, a: C('17'), b: WIPE[4], n: '06', t: 'TML: 70% de saturação', d: ['Cruzamento da curva de compactação', 'com a linha de 70% de grau de saturação.'] },
+  { c: 5, a: C('18'), b: WIPE[5], n: '06', t: 'Controle de cada lote', d: ['Abaixo do TML, com a folga exigida: liberado.', 'Acima do TML: a carga não embarca.'] },
+  { c: 6, a: C('q'), b: N['rig'] - 0.3, n: '07', t: 'Confiabilidade do ensaio', d: ['Aparato verificado todo mês · curva em até 6 meses.', 'Proficiência dos analistas: diferença ≤ 0,2 p.p.'] },
 ];
 STEPS.forEach(s => {
   s.g = el('g', { opacity: 0 }, gHud);
@@ -671,7 +664,7 @@ const bA = tx(badge, 0, 42, 'TML', { 'font-size': 23, 'font-weight': 800, fill: 
 const bB = tx(badge, 0, 40, 'Laboratório Samarco', { 'font-size': 20, 'font-weight': 600, fill: '#fff' });
 
 /* ---- barra de capítulos ---- */
-const CHIPS = ['Embarque', 'O que é o TML', 'Riscos no mar', 'Controle no pátio', 'Umidade no embarque', 'Ensaio do TML', 'Curva e TML', 'Confiabilidade'];
+const CHIPS = ['Embarque', 'O que é o TML', 'Riscos no mar', 'Controle de umidade', 'Ensaio do TML', 'Curva e TML', 'Confiabilidade'];
 const gProg = el('g', { opacity: 0 }, gHud), chipW = (1580 - (CHIPS.length - 1) * 8) / CHIPS.length;
 const chips = CHIPS.map((c, i) => {
   const g = el('g', { transform: `translate(${f1(56 + i * (chipW + 8))},1018)` }, gProg);
@@ -859,14 +852,14 @@ function renderLab(t) {
   if (t > N['13'] + 0.2 && t < Math.min(LT[0].fill, E('13') + 0.6)) HAMMER.position.y = hammerY(frac((t - N['13']) / 1.1));
   COLLAR.position.y = cl * 0.25; COLLAR.visible = cl < 0.98;
   // corpo de prova vai para a balança
-  const mv = ease(seg(t, N['15'] + 5.5, N['15'] + 6.9));
+  const mv = ease(seg(t, N['15'] + 4.0, N['15'] + 5.2));
   PF.position.set(lerp(0, 0.55, mv), lerp(0.95, 0.95 + 0.072, mv) + Math.sin(mv * Math.PI) * 0.08, lerp(0, -0.02, mv));
   scaleDisp.material.color.set(mv > 0.99 ? '#38e08a' : '#0d2a20');
-  ovenWin.material.emissiveIntensity = seg(t, N['15'] + 8.4, N['15'] + 9.4) * (0.45 + 0.12 * Math.sin(t * 4));
+  ovenWin.material.emissiveIntensity = seg(t, N['15'] + 6.0, N['15'] + 6.8) * (0.45 + 0.12 * Math.sin(t * 4));
   // alíquotas: iguais na preparação; a 1ª vai para a caracterização; as demais recebem umidades crescentes
   TRAYS.forEach((g, i) => {
     let y = 0.95;
-    if (i === 0) y += 0.04 * Math.sin(Math.PI * seg(t, N['pr'] + 12.6, N['pr'] + 13.4));
+    if (i === 0) y += 0.04 * Math.sin(Math.PI * seg(t, N['pr'] + 8.4, N['pr'] + 9.2));
     else { const a = N['14'] + 0.8 + (i - 1) * 0.45; y += 0.03 * Math.sin(Math.PI * seg(t, a, a + 0.6)); const u = seg(t, a + 0.2, a + 0.6); TRAYHEAP[i].color.set('#8a5a46').lerp(_cw.set('#9c6a54').lerp(_cw2.set('#3a2017'), (i - 1) / 6), u); }
     g.position.y = y;
   });
@@ -903,7 +896,7 @@ function render(t) {
   // grãos
   const mO = Math.max(win(t, N['02'] + 0.6, N['03'] - 0.1, .5), win(t, N['07'] + 0.1, N['08'] - 0.1, .5)); op(gMic, mO); tr(gMic, (1 - eo(mO)) * 40, 0);
   if (mO > 0) {
-    const s7 = t > N['07'] - 1, cp = s7 ? ease(seg(t, N['07'] + 0.6, N['07'] + 3.6)) : 0, wu = s7 ? ease(seg(t, N['07'] + 2.6, N['07'] + 5.6)) : 0, sp = s7 ? ease(seg(t, N['07'] + 6.0, N['07'] + 9.0)) : 0;
+    const s7 = t > N['07'] - 1, cp = s7 ? ease(seg(t, N['07'] + 0.4, N['07'] + 2.6)) : 0, wu = s7 ? ease(seg(t, N['07'] + 1.8, N['07'] + 4.0)) : 0, sp = s7 ? ease(seg(t, N['07'] + 4.4, N['07'] + 6.6)) : 0;
     GRAINS.forEach(g => {
       const yc = GB - (GB - g.y) * lerp(1, 0.86, cp), ys = GB - (GB - g.y) * 1.2 + 7 * Math.sin(t * 2.2 + g.i);
       const x = g.x + sp * 9 * Math.sin(t * 1.4 + g.i * 1.7), y = lerp(yc, ys, sp) + (s7 ? 0 : 0.6 * Math.sin(t * 3 + g.i));
@@ -920,7 +913,7 @@ function render(t) {
   }
 
   // corte do porão
-  const sO = Math.max(win(t, N['06'] + 0.8, N['07'] - 0.1, .5), win(t, N['08'] + 0.1, N['10'] + 2.2, .5)); op(gSec, sO); tr(gSec, (1 - eo(sO)) * 40, 0);
+  const sO = Math.max(win(t, N['06'] + 0.8, N['07'] - 0.1, .5), win(t, N['08'] + 0.1, N['10'] + 1.6, .5)); op(gSec, sO); tr(gSec, (1 - eo(sO)) * 40, 0);
   if (sO > 0) {
     const liq = t > N['08'] - 0.5 ? ease(seg(t, N['08'] + 0.4, N['08'] + 3.0)) : 0;
     const ang = -phi;   // rotação SVG (anti-horário = bordo esquerdo desce)
@@ -945,21 +938,21 @@ function render(t) {
   }
 
   // IMSBC
-  const iO = win(t, N['03'] + 0.6, N['04'] - 0.1, .5); op(gIm, iO); tr(gIm, (1 - eo(iO)) * 40, 0); op(imA, seg(t, N['03'] + 4.5, N['03'] + 5.1));
+  const iO = win(t, N['03'] + 0.6, N['04'] - 0.1, .5); op(gIm, iO); tr(gIm, (1 - eo(iO)) * 40, 0); op(imA, seg(t, N['03'] + 3.4, N['03'] + 4.0));
   // régua do TML
   const tO = win(t, N['04'] + 0.5, WIPE[0] - 0.1, .5); op(gTm, tO); tr(gTm, (1 - eo(tO)) * 40, 0);
   if (tO > 0) { const u = 0.5 + 0.5 * Math.sin((t - N['04']) * 0.9 - 1.4); const x = lerp(BX0 + 60, BX1 - 60, u); tr(tmPtr, x, BYb - 2); tmPtrT.setAttribute('fill', x < TMLX ? H.verde : H.vermelho); }
   // regra
-  const rO = win(t, N['10'] + 4.6, WIPE[1] + 0.2, .6); op(gRule, rO); tr(ruleRow, 0, (1 - eo(seg(t, N['10'] + 4.6, N['10'] + 5.4))) * 20);
+  const rO = win(t, N['10'] + 2.6, WIPE[1] + 0.2, .6); op(gRule, rO); tr(ruleRow, 0, (1 - eo(seg(t, N['10'] + 2.6, N['10'] + 3.4))) * 20);
   // certificados
-  const cO = win(t, N['11'] + 2.4, N['val'] - 0.1, .5); op(gCert, cO);
-  CERTS.forEach((c, i) => { const a = N['11'] + [4.2, 11.0][i]; op(c.g, seg(t, a - 1.2, a - 0.6)); op(c.seal, seg(t, a, a + 0.4)); });
+  const cO = win(t, N['11'] + 0.8, N['val'] - 0.1, .5); op(gCert, cO);
+  CERTS.forEach((c, i) => { const a = N['11'] + [2.6, 5.8][i]; op(c.g, seg(t, a - 1.2, a - 0.6)); op(c.seal, seg(t, a, a + 0.4)); });
   // selo do laboratório
   const lO = win(t, N['12'] + 1.0, E('12') + 0.4, .5); op(gLabB, lO); tr(gLabB, (1 - eo(lO)) * 40, 0);
   LBP.forEach((g, i) => op(g, seg(t, N['12'] + 3.0 + i * 1.2, N['12'] + 3.5 + i * 1.2)));
   // fórmulas
   const fO = win(t, N['16'] + 0.4, N['17'] - 0.1, .5); op(gFm, fO); tr(gFm, (1 - eo(fO)) * 40, 0);
-  FROWS.forEach((g, i) => op(g, seg(t, N['16'] + 0.6 + i * 0.35, N['16'] + 1.0 + i * 0.35))); FEQ.forEach((g, i) => op(g, seg(t, N['16'] + [2.2, 2.8, 3.6, 5.0][i], N['16'] + [2.6, 3.2, 4.0, 5.4][i])));
+  FROWS.forEach((g, i) => op(g, seg(t, N['16'] + 0.6 + i * 0.35, N['16'] + 1.0 + i * 0.35))); FEQ.forEach((g, i) => op(g, seg(t, N['16'] + [1.8, 2.4, 3.0, 3.6][i], N['16'] + [2.2, 2.8, 3.4, 4.0][i])));
   // curva
   const kO = win(t, N['17'] - 0.1, WIPE[4], .5); op(gCv, kO); tr(gCv, (1 - eo(kO)) * 40, 0);
   if (kO > 0) {
@@ -984,55 +977,34 @@ function render(t) {
   op(endP, seg(t, N['fim'] + 1.4, N['fim'] + 2.0)); op(endT, seg(t, N['fim'] + 5.6, N['fim'] + 6.2));
   // produtos
   const pO = win(t, N['pf'] + 0.4, N['01'] - 0.2, .5); op(gPf, pO); tr(gPf, (1 - eo(pO)) * 40, 0);
-  op(pfR, seg(t, N['pf'] + 5.0, N['pf'] + 5.6)); op(pfRing, seg(t, N['pf'] + 10.0, N['pf'] + 10.5)); op(pfWarn, seg(t, N['pf'] + 10.3, N['pf'] + 10.8));
+  op(pfR, seg(t, N['pf'] + 2.8, N['pf'] + 3.4)); op(pfRing, seg(t, N['pf'] + 5.0, N['pf'] + 5.5)); op(pfWarn, seg(t, N['pf'] + 5.3, N['pf'] + 5.8));
   // garantia
-  op(gVal, win(t, N['val'] + 0.1, WIPE[3] + 0.1, .5)); VALI.forEach((g, i) => { const a = N['val'] + 7.6 + i * 1.0; op(g, seg(t, a, a + 0.4)); tr(g, 0, (1 - eo(seg(t, a, a + 0.4))) * 20); });
+  op(gVal, win(t, N['val'] + 0.1, WIPE[3] + 0.1, .5)); VALI.forEach((g, i) => { const a = N['val'] + 1.0 + i * 0.6; op(g, seg(t, a, a + 0.4)); tr(g, 0, (1 - eo(seg(t, a, a + 0.4))) * 20); });
   // método
-  const meO = win(t, N['13'] + 0.4, E('13') - 5.8, .5); op(gMet, meO); tr(gMet, (1 - eo(meO)) * 40, 0); METR.forEach((g, i) => op(g, seg(t, N['13'] + [1.4, 4.4, 7.0][i], N['13'] + [1.8, 4.8, 7.4][i])));
+  const meO = win(t, N['13'] + 0.3, N['13'] + 3.7, .5); op(gMet, meO); tr(gMet, (1 - eo(meO)) * 40, 0); METR.forEach((g, i) => op(g, seg(t, N['13'] + [0.8, 1.5, 2.2][i], N['13'] + [1.2, 1.9, 2.6][i])));
   // trabalho do laboratório
-  op(gRig, win(t, N['rig'] + 0.3, N['fim'] - 0.2, .6)); RIGR.forEach((g, i) => { const a = N['rig'] + [2.0, 3.8, 10.0, 13.4][i]; op(g, seg(t, a, a + 0.4)); });
+  op(gRig, win(t, N['rig'] + 0.3, N['fim'] - 0.2, .6)); RIGR.forEach((g, i) => { const a = N['rig'] + [0.8, 1.8, 2.8, 3.8][i]; op(g, seg(t, a, a + 0.4)); });
 
   // --- pátio ---
-  const mpO = win(t, N['y1'] + 2.4, N['y2'] - 0.2, .5); op(gMap, mpO); tr(gMap, (1 - eo(mpO)) * 40, 0);
-  if (mpO > 0) {
-    const dr = ease(seg(t, N['y1'] + 5.2, N['y1'] + 7.6)); mapPipes.forEach(e => e.setAttribute('stroke-dashoffset', f1(700 * (1 - dr))));
-    const L = mapRef.getTotalLength();
-    mapDots.forEach((d, i) => { const u = frac((t - N['y1']) * 0.09 + i / 3); const q = mapRef.getPointAtLength(u * L); d.setAttribute('cx', f1(q.x)); d.setAttribute('cy', f1(q.y)); op(d, dr * Math.min(1, u * 8, (1 - u) * 8)); });
-    MST.forEach((g, i) => { const a = N['y1'] + [7.4, 8.6, 11.6, 14.0][i]; op(g, seg(t, a, a + 0.4)); tr(g, 0, (1 - eo(seg(t, a, a + 0.4))) * 16); });
-  }
-  const inO = win(t, N['y3'] + 0.3, N['y4'] - 0.2, .5); op(gInc, inO); tr(gInc, (1 - eo(inO)) * 40, 0);
-  if (inO > 0) {
-    const pr = seg(t, N['y3'] + 0.6, N['y3'] + 3.0); incT.setAttribute('x2', f1(1090 + 400 * pr));
-    CUPS.forEach((c, i) => { const f = seg(pr, i / 4, (i + 1) / 4); c.f.setAttribute('y', f1(434 - 50 * f)); c.f.setAttribute('height', f1(50 * f)); });
-    op(incArr, seg(t, N['y3'] + 3.0, N['y3'] + 3.4)); op(incLab, seg(t, N['y3'] + 3.2, N['y3'] + 3.6));
-    INCR.forEach((g, i) => { const a = N['y3'] + [5.0, 6.8, 8.8][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
-  }
+  op(gMap, 0); op(gInc, 0);
   const paO = win(t, N['y4'] + 0.4, WIPE[2] - 0.1, .5); op(gPat, paO); tr(gPat, (1 - eo(paO)) * 40, 0);
-  PATR.forEach((r, i) => { const a = N['y4'] + 0.8 + i * 0.5; op(r.g, seg(t, a, a + 0.4)); r.chips.forEach((c, k) => op(c, seg(t, a + 1.2 + k * 0.6, a + 1.5 + k * 0.6))); op(r.st, seg(t, N['y4'] + 5.4 + i * 0.6, N['y4'] + 5.8 + i * 0.6)); });
+  PATR.forEach((r, i) => { const a = N['y4'] + 0.6 + i * 0.4; op(r.g, seg(t, a, a + 0.4)); r.chips.forEach((c, k) => op(c, seg(t, a + 1.2 + k * 0.6, a + 1.5 + k * 0.6))); op(r.st, seg(t, N['y4'] + 3.4 + i * 0.4, N['y4'] + 3.8 + i * 0.4)); });
   // --- embarque ---
-  const i1 = win(t, N['u1'] + 0.8, N['u1'] + 9.4, .5); op(gISO1, i1); tr(gISO1, (1 - eo(i1)) * 40, 0);
-  const suO = win(t, N['u1'] + 9.6, N['u2'] - 0.1, .5); op(gSup, suO); tr(gSup, (1 - eo(suO)) * 40, 0);
-  if (suO > 0) {
-    const st = loadState(PLAN2, t);
-    SUPB.forEach((h, i) => { const v = st.f[i]; h.b.setAttribute('y', f1(720 - 250 * v)); h.b.setAttribute('height', f1(250 * v));
-      const nc = Math.min(6, Math.floor(v * 6.5)); h.dots.forEach((d, k) => d.setAttribute('fill', k < nc ? H.amarelo : '#2d5470')); });
-  }
-  const plO = win(t, N['u2'] + 0.4, N['u3'] - 0.1, .5); op(gPlan, plO); tr(gPlan, (1 - eo(plO)) * 40, 0);
-  op(planPlus, seg(t, N['u2'] + 6.8, N['u2'] + 7.2)); PLN.forEach(([c, x], i) => { const a = N['u2'] + 8.2 + i * 0.32; op(c, seg(t, a, a + 0.25)); op(x, seg(t, a, a + 0.25)); }); op(planTx, seg(t, N['u2'] + 10.6, N['u2'] + 11.0));
-  const isO = win(t, N['u3'] + 0.4, N['u4'] - 0.1, .5); op(gIso, isO); tr(gIso, (1 - eo(isO)) * 40, 0);
-  ISOR.forEach((g, i) => { const a = N['u3'] + [5.4, 8.2, 13.0][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); }); op(isoNote, seg(t, N['u3'] + 15.6, N['u3'] + 16.0));
-  const hoO = win(t, N['u4'] + 0.4, N['u5'] - 0.1, .5); op(gHold, hoO); tr(gHold, (1 - eo(hoO)) * 40, 0);
+  const i1 = win(t, N['u1'] + 0.6, N['u1'] + 5.0, .5); op(gISO1, i1); tr(gISO1, (1 - eo(i1)) * 40, 0);
+  op(gSup, 0); op(gPlan, 0);
+  const isO = win(t, N['u1'] + 5.2, N['u4'] - 0.1, .5); op(gIso, isO); tr(gIso, (1 - eo(isO)) * 40, 0);
+  ISOR.forEach((g, i) => { const a = N['u1'] + [6.0, 7.6, 9.0][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); }); op(isoNote, seg(t, N['u1'] + 9.6, N['u1'] + 10.0));
+  const hoO = win(t, N['u4'] + 0.4, N['11'] - 0.1, .5); op(gHold, hoO); tr(gHold, (1 - eo(hoO)) * 40, 0);
   if (hoO > 0) {
-    const up = ease(seg(t, N['u4'] + 8.8, N['u4'] + 10.0)); let av = 0;
+    const up = ease(seg(t, N['u4'] + 7.6, N['u4'] + 8.8)); let av = 0;
     HBARS.forEach((b, i) => { const g0 = eo(seg(t, N['u4'] + 1.0 + i * 0.3, N['u4'] + 1.8 + i * 0.3)); let v = HBV[i] * g0; if (i === 3) v += up * 0.075; av += v / 5;
       const y = hY(v); b.setAttribute('y', f1(y)); b.setAttribute('height', f1(HB0 - y)); b.setAttribute('fill', y < HMG + 1 ? (y < HTML + 1 ? H.vermelho : H.ambar) : H.verde); });
-    tr(hAvg, 0, hY(av)); op(hAvg, seg(t, N['u4'] + 2.8, N['u4'] + 3.3)); op(hMg, seg(t, N['u4'] + 6.0, N['u4'] + 6.4)); op(hStop, seg(t, N['u4'] + 9.8, N['u4'] + 10.2));
+    tr(hAvg, 0, hY(av)); op(hAvg, seg(t, N['u4'] + 2.8, N['u4'] + 3.3)); op(hMg, seg(t, N['u4'] + 6.0, N['u4'] + 6.4)); op(hStop, seg(t, N['u4'] + 8.6, N['u4'] + 9.0));
   }
-  const peO = win(t, N['u5'] + 0.4, N['11'] - 0.1, .5); op(gPrec, peO); tr(gPrec, (1 - eo(peO)) * 40, 0);
-  PRECR.forEach((g, i) => { const a = N['u5'] + [0.8, 3.8, 7.2, 11.2][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
+  op(gPrec, 0);
   // --- laboratório ---
   const ppO = win(t, N['pr'] + 0.3, E('pr') + 0.4, .5); op(gPrep, ppO); tr(gPrep, (1 - eo(ppO)) * 40, 0);
-  PREPR.forEach((g, i) => { const a = N['pr'] + [0.6, 3.6, 6.2, 9.2, 12.8][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
+  PREPR.forEach((g, i) => { const a = N['pr'] + [0.5, 2.6, 4.2, 6.0, 8.6][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
   const cnO = win(t, LT[0].fill - 0.2, N['15'] + 0.4, .5); op(gCnt, cnO); tr(gCnt, (1 - eo(cnO)) * 40, 0);
   if (cnO > 0) {
     const ps = pfState(t), L = Math.max(0, ps.curL), B = ps.curL < 0 ? 0 : ps.curB;
@@ -1042,7 +1014,7 @@ function render(t) {
     op(cntFast, seg(t, LT[1].fill - 0.2, LT[1].fill + 0.2));
   }
   const quO = win(t, N['q'] + 0.4, N['rig'] - 0.1, .5); op(gQual, quO); tr(gQual, (1 - eo(quO)) * 40, 0);
-  QUALR.forEach((g, i) => { const a = N['q'] + [2.6, 7.2, 12.0, 16.2][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
+  QUALR.forEach((g, i) => { const a = N['q'] + [1.4, 3.6, 6.0, 8.0][i]; op(g, seg(t, a, a + 0.4)); tr(g, (1 - eo(seg(t, a, a + 0.4))) * 30, 0); });
 }
 
 function imgsLoaded() { return Promise.all([...ov.querySelectorAll('image')].map(im => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = new URL(im.getAttribute('href'), location.href).href; }))); }

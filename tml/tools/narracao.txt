@@ -1,34 +1,29 @@
-00|Seja bem-vindo ao laboratório da Samarco. Neste vídeo, vamos mostrar como nós garantimos a segurança do nosso minério no transporte marítimo.
-pf|O principal produto da Samarco são as pelotas de minério de ferro. Mas a Samarco também vem encontrando no mercado oportunidades para vender finos de minério de ferro, o pellet feed. E é com os finos que o cuidado precisa ser ainda maior.
-01|Tudo começa no nosso porto, em Ubu, no Espírito Santo. No píer, o carregador de navios, o shiploader, embarca o minério nos porões do navio graneleiro, porão por porão.
-02|Os finos têm um pouco de água entre os grãos. No porto, eles parecem um material sólido e estável. Mas, no mar, o comportamento pode mudar.
-03|O Código IMSBC, da Organização Marítima Internacional, classifica os finos de minério de ferro como carga do Grupo A: uma carga que pode se liquefazer.
-04|Por isso, existe um limite que nós acompanhamos de perto: o TML, Transportable Moisture Limit. É o teor máximo de umidade com que a carga pode ser transportada com segurança.
-05|Durante a viagem, o navio balança com as ondas, e o motor vibra sem parar. Essas forças sacodem e compactam a carga, dia após dia.
-06|Com a umidade abaixo do TML, os grãos continuam em contato, a carga se mantém firme e o navio segue estável.
-07|Mas, se a carga embarcar com umidade acima do TML, a compactação expulsa a água para cima. A pressão da água entre os grãos aumenta, e os grãos perdem o contato entre si.
-08|A carga deixa de se comportar como sólido. Ela se liquefaz, e passa a correr de um lado para o outro dentro do porão, como um fluido.
-09|A cada balanço, a massa escorre para o lado mais baixo e não volta. O navio ganha uma inclinação permanente, perde a estabilidade e pode emborcar.
-10|Navios graneleiros já foram perdidos dessa forma, junto com suas tripulações. É por isso que, na Samarco, a regra é clara: a umidade da carga no embarque precisa estar abaixo do TML.
-y1|E esse controle começa muito antes do navio. O nosso concentrado vem de Germano, em Minas Gerais, por minerodutos de trezentos e noventa e cinco quilômetros até Ubu. Cada remessa leva cerca de três dias para chegar, e a sua qualidade é acompanhada a cada duas horas.
-y2|Em Ubu, depois da filtragem, o pellet feed segue por correia até o pátio de estocagem. No caminho, um amostrador automático, instalado na correia, retira uma amostra a cada trinta minutos.
-y3|A cada duas horas, essa amostra chega ao nosso laboratório. Ela é homogeneizada e separada para os ensaios físicos e químicos, e também forma o composto usado no ensaio de TML.
-y4|Assim, nós conhecemos a umidade e a qualidade do material de cada pilha, e identificamos o material que está dentro da especificação, antes mesmo de ele chegar ao navio.
-u1|No embarque, a amostragem segue a norma ISO três mil e oitenta e dois. Nas torres de amostragem, cortadores automáticos retiram incrementos da carga, e a sala de controle acompanha os cortes, o ritmo e a massa embarcada em cada porão.
-u2|O nosso plano amostral segue os critérios da ISO três mil e oitenta e dois. Mas, para ter ainda mais segurança, nós controlamos a umidade dos finos embarcados com, no mínimo, oito análises.
-u3|A umidade oficial da carga é determinada conforme a ISO três mil e oitenta e sete: um quilo de amostra em cada bandeja, seco em estufa com circulação de ar, a cento e cinco graus Celsius. E, entre esses resultados, fazemos análises intermediárias, com analisador de umidade, para decidir mais rápido.
-u4|Durante o carregamento, a umidade média da carga, e também a de cada porão, precisa ficar pelo menos zero vírgula dois por cento abaixo do TML. Se essa folga diminuir, o embarque é interrompido.
-u5|Antes do embarque, inspecionamos as pilhas e os porões. Com chuva, só o porão em carregamento fica aberto. E, se for preciso, deixamos de meio metro a um metro e meio no fundo das pilhas, para não embarcar a parte mais úmida.
-11|E nós comprovamos tudo isso com dois certificados. O certificado de TML, determinado aqui no nosso laboratório, vale por seis meses para o material com as mesmas características. E o certificado de umidade traz a umidade média de cada porão, e é assinado pelo comandante do navio.
-val|E esse resultado não é um número qualquer. Cada certificado que emitimos é a garantia de que o navio pode partir com segurança. A vida da tripulação, o navio e a carga dependem dele.
-12|Aqui no laboratório da Samarco, nós determinamos o TML pelo ensaio Proctor Fagerberg, seguindo o Código IMSBC, o Guia TML do Ibram e as normas ISO, de acordo com o nosso procedimento.
-13|Como o nosso minério passa por concentração para aumentar o teor de ferro, utilizamos o método Proctor Fagerberg C setenta, o método do Código IMSBC para minérios concentrados. O martelo, de trezentos e cinquenta gramas, cai livremente de vinte centímetros por um tubo-guia.
-pr|A amostra, de no mínimo sessenta quilos, é reduzida em um divisor rotativo, desagregada em peneira de cinco milímetros e dividida em, pelo menos, oito alíquotas de cerca de cinco quilos. Uma delas vai para a caracterização e para a densidade, medida por picnômetro.
-14|Cada alíquota é ajustada para um teor de umidade diferente, a partir de cerca de cinquenta por cento de saturação. No cilindro, o material entra em cinco camadas, e cada camada recebe vinte e cinco golpes, das bordas para o centro.
-15|O excesso acima do molde não pode passar de dez milímetros. Se passar, o ensaio é invalidado. O corpo de prova é pesado e seco em estufa, e assim obtemos a umidade e a massa seca de cada ponto.
-16|Com a densidade dos sólidos, calculamos o índice de vazios e o grau de saturação: quanto dos espaços entre os grãos está ocupado por água.
-17|Os pontos formam a curva de compactação, que nós cruzamos com a linha de setenta por cento de grau de saturação. Nesse cruzamento está o teor crítico de umidade: esse é o TML.
-18|Com o TML definido, nós comparamos a umidade de cada lote com ele. Abaixo do TML, com a folga exigida, a carga está liberada para o embarque. Acima, ela não embarca.
-q|Para garantir resultados confiáveis, o aparato do ensaio é verificado todo mês, em pesos e medidas, e a curva é atualizada em até seis meses, ou quando o material muda. E os nossos analistas passam por prova de proficiência: a diferença no TML não pode passar de zero vírgula dois ponto percentual.
-rig|Por trás de cada navio que sai do nosso porto com segurança, existe o trabalho do nosso laboratório: ensaios feitos com rigor, cumprindo as regras e as normas internacionais. E seguimos evoluindo, com o compactador Proctor automático e com novas formas de medir a umidade, por sensor infravermelho e por robô em campo.
+00|Seja bem-vindo ao laboratório da Samarco. Vamos mostrar como garantimos a segurança do nosso minério no transporte marítimo.
+pf|Além das pelotas, a Samarco também vende finos de minério, o pellet feed. E, com os finos, o cuidado é ainda maior.
+01|No porto de Ubu, no Espírito Santo, o shiploader embarca o minério nos porões do navio, porão por porão.
+02|Os finos têm um pouco de água entre os grãos. No porto, eles parecem sólidos e estáveis.
+03|Mas o Código IMSBC classifica esses finos como carga do Grupo A: uma carga que pode se liquefazer.
+04|Por isso existe o TML, o limite de umidade transportável: a umidade máxima para a carga viajar com segurança.
+05|No mar, as ondas e a vibração do motor sacodem e compactam a carga.
+06|Com a umidade abaixo do TML, os grãos continuam em contato, e a carga se mantém firme.
+07|Mas, acima do TML, a compactação expulsa a água para cima, a pressão entre os grãos aumenta, e eles perdem o contato.
+08|A carga se liquefaz e passa a correr dentro do porão, como um fluido.
+09|O navio ganha uma inclinação permanente, perde a estabilidade e pode emborcar.
+10|Por isso, na Samarco, a regra é clara: a umidade da carga no embarque precisa estar abaixo do TML.
+y2|E esse controle começa no pátio. Um amostrador automático na correia retira uma amostra a cada trinta minutos, que chega ao laboratório a cada duas horas.
+y4|Assim, conhecemos a umidade e a qualidade de cada pilha, antes de o material chegar ao navio.
+u1|No embarque, a amostragem segue a ISO três mil e oitenta e dois, e a umidade é medida pela ISO três mil e oitenta e sete, em estufa a cento e cinco graus.
+u4|A umidade média da carga, e a de cada porão, precisa ficar pelo menos zero vírgula dois por cento abaixo do TML. Se essa folga diminuir, o embarque é interrompido.
+11|Tudo isso é comprovado com dois certificados: o de TML, válido por seis meses, e o de umidade, assinado pelo comandante do navio.
+val|Cada certificado é a garantia de que o navio pode partir com segurança.
+12|Aqui no laboratório, nós determinamos o TML pelo ensaio Proctor Fagerberg, conforme o Código IMSBC, o Guia TML do Ibram e o nosso procedimento.
+13|Como o nosso minério é concentrado, usamos o método C setenta: um martelo de trezentos e cinquenta gramas, em queda livre de vinte centímetros.
+pr|A amostra, de no mínimo sessenta quilos, é dividida, peneirada em cinco milímetros e separada em pelo menos oito alíquotas de cinco quilos. Uma delas vai para a medida de densidade, no picnômetro.
+14|Cada alíquota recebe uma umidade diferente. No cilindro, o material entra em cinco camadas, e cada camada recebe vinte e cinco golpes, das bordas para o centro.
+15|O excesso acima do molde não pode passar de dez milímetros. Depois, o corpo de prova é pesado e seco em estufa.
+16|Com a densidade dos sólidos, calculamos o índice de vazios e o grau de saturação de cada ponto.
+17|Os pontos formam a curva de compactação. No cruzamento com a linha de setenta por cento de saturação está o teor crítico de umidade: esse é o TML.
+18|Abaixo do TML, com a folga exigida, a carga é liberada para o embarque. Acima, ela não embarca.
+q|Para garantir a confiabilidade, o aparato é verificado todo mês, a curva é atualizada em até seis meses, e os nossos analistas passam por prova de proficiência.
+rig|Por trás de cada navio que parte do nosso porto com segurança, existe o trabalho rigoroso do nosso laboratório.
 fim|Esperamos que vocês tenham compreendido a importância desse ensaio. Nós, do laboratório da Samarco, agradecemos a sua visita.
