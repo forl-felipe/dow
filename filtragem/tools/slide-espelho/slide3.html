@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:#F2F5F8;font-family:Inter,"Segoe UI",Calibri,Arial,sans-serif;color:#3C4F5D;position:relative;overflow:hidden}
+.top{position:absolute;left:0;top:0;width:1920px;height:156px;padding-top:6px;background:#fff;border-bottom:6px solid #FFC000;display:flex;align-items:center;padding:0 72px}
+.top .k{font-size:20px;font-weight:800;letter-spacing:3px;color:#C48F00}
+.top h1{font-size:50px;font-weight:800;color:#00335A;letter-spacing:-.5px;margin-top:2px}
+.top p{font-size:22px;color:#61889B;margin-top:2px}
+.top img{margin-left:auto;height:44px}
+.cols{position:absolute;left:72px;right:72px;top:190px;display:flex;gap:0;align-items:stretch}
+.card{width:842px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(0,38,67,.12);overflow:hidden;display:flex;flex-direction:column}
+.img{height:440px;background-size:cover;position:relative;border-bottom:1px solid #E1E8EE}
+.tag{position:absolute;left:24px;top:22px;display:flex;align-items:center;border-radius:30px;overflow:hidden;box-shadow:0 3px 10px rgba(0,38,67,.25)}
+.tag b{font-size:20px;font-weight:800;letter-spacing:2px;padding:10px 20px}
+.tag span{font-size:19px;font-weight:600;padding:10px 20px;background:#00335A;color:#fff}
+.hoje .tag b{background:#61889B;color:#fff}
+.prop .tag b{background:#FFC000;color:#00335A}
+ul{list-style:none;padding:26px 34px 30px;display:flex;flex-direction:column;gap:15px}
+li{font-size:22px;line-height:1.3;display:flex;gap:14px}
+li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:9px}
+.hoje li i{background:#D23C3C}
+.prop li i{background:#1E9E5A}
+li strong{color:#00335A}
+.mid{width:92px;display:flex;align-items:center;justify-content:center}
+.arrow{width:70px;height:70px;border-radius:50%;background:#00335A;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,38,67,.3)}
+.band{position:absolute;left:72px;right:72px;bottom:44px;height:118px;background:#00335A;border-radius:18px;display:flex;align-items:center;padding:0 34px;gap:22px}
+.band .lab{font-size:19px;font-weight:800;letter-spacing:2px;color:#FFC000;width:160px;line-height:1.25}
+.it{flex:1;display:flex;align-items:center;gap:14px;color:#fff;font-size:19px;line-height:1.28;border-left:1px solid rgba(255,255,255,.18);padding-left:22px}
+.it .n{flex:none;width:44px;height:44px;border-radius:50%;background:#FFC000;color:#00335A;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.it b{color:#FFC000}
+.temp{position:absolute;right:22px;top:22px;background:#fff;border-radius:14px;padding:8px 16px;font-size:18px;font-weight:700;color:#D42A2F;box-shadow:0 3px 10px rgba(0,38,67,.2)}
+
+.cols{top:186px;height:700px;gap:24px}
+.side{width:476px;background:#fff;border-radius:18px;box-shadow:0 8px 28px rgba(0,38,67,.12);display:flex;flex-direction:column;padding:28px 0 0}
+.side .tag{position:static;align-self:flex-start;margin-left:28px}
+.side ul{padding:26px 28px 20px;gap:20px}
+.side li{font-size:21px;line-height:1.32}
+.center{flex:1;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px rgba(0,38,67,.12);background-size:cover;background-position:51% 50%;position:relative}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:16px 24px;background:linear-gradient(transparent,rgba(0,38,67,.85));color:#fff;font-size:20px;font-weight:600}
+.cap b{color:#FFC000}
+.co{position:absolute;background:#fff;color:#00335A;border-radius:22px;padding:8px 16px;font-size:18px;font-weight:600;box-shadow:0 3px 10px rgba(0,38,67,.25);white-space:nowrap}
+.co b{background:#FFC000;border-radius:10px;padding:1px 8px;margin-right:4px}
+.co:last-of-type b{background:none;padding:0;margin:0;color:#C8102E}
+.ln{position:absolute;left:0;top:0}.ln path{stroke:#00335A;stroke-width:2.5;fill:none}.ln circle{fill:#FFC000;stroke:#00335A;stroke-width:2}
+</style></head><body>
+<div class="top">
+  <div>
+    <div class="k">ÁREA DE FILTRAGEM</div>
+    <h1>Filtro Espelho</h1>
+    <p>O filtro que vai ditar o momento certo da limpeza</p>
+  </div>
+  <img src="logo-azul.svg">
+</div>
+<div class="cols">
+  <div class="side hoje">
+    <div class="tag"><b>HOJE</b><span>Limpeza sem critério</span></div>
+    <ul>
+      <li><i></i><span>Não sabemos responder <strong>qual é o melhor momento</strong> para limpar um filtro.</span></li>
+      <li><i></i><span><strong>Limpar tarde</strong>: a produtividade cai e o filtro passa horas abaixo do seu potencial.</span></li>
+      <li><i></i><span><strong>Limpar toda hora</strong>: cada limpeza deixa o filtro <strong>20 a 30 min</strong> parado, em vários filtros, todos os dias.</span></li>
+    </ul>
+  </div>
+  <div class="center" style="background-image:url(hq2/b-0.png)">
+    <svg class="ln" width="776" height="700"><path d="M334 439 L588 489" /><path d="M350 600 L548 566" /><circle cx="588" cy="489" r="6"/><circle cx="548" cy="566" r="6"/></svg>
+    <div class="co" style="left:96px;top:420px"><b>PT</b> Pressão de vácuo</div>
+    <div class="co" style="left:60px;top:580px">Bomba de vácuo <b>dedicada</b></div>
+    <div class="cap">Filtros espelho <b>9 e 19</b> · cada um com a sua bomba de vácuo</div>
+  </div>
+  <div class="side prop">
+    <div class="tag"><b>PROPOSTA</b><span>Filtros 9 e 19 espelho</span></div>
+    <ul>
+      <li><i></i><span><strong>Balança</strong> mede a produção (t/h); <strong>temperatura e densidade</strong> da polpa.</span></li>
+      <li><i></i><span>Filtro limpo produz <strong>100 t/h</strong>; ao chegar a <strong>70 t/h</strong>, é hora de limpar.</span></li>
+      <li><i></i><span>A balança mostra se a limpeza funcionou ou se é hora da <strong>troca geral</strong>.</span></li>
+      <li><i></i><span><strong>Bomba de vácuo dedicada</strong>: cada mudança na superfície aparece na <strong>pressão de vácuo</strong> (subiu ou abaixou).</span></li>
+      <li><i></i><span>A decisão é <strong>replicada para os demais filtros</strong>.</span></li>
+    </ul>
+  </div>
+</div>
+<div class="band">
+  <div class="lab">O QUE<br>MUDA</div>
+  <div class="it"><div class="n">1</div><div>Limpeza no <b>momento certo</b>, definida pela produtividade</div></div>
+  <div class="it"><div class="n">2</div><div>Decisões <b>baseadas em dados</b>, e não em tentativa</div></div>
+  <div class="it"><div class="n">3</div><div>Simulação: <b>+7% a +8%</b> de produção, <b>&gt;100 t/dia</b> por filtro</div></div>
+  <div class="it"><div class="n">4</div><div>Animação 3D narrada <b>em anexo</b></div></div>
+</div>
+</body></html>
