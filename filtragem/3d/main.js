@@ -438,6 +438,18 @@ pipe(COLD, 0.13, mat.cold);
 box(0.3, 0.3, 0.3, mat.cold, -11.4, 3.2, 3.05);
 anchors.coldOut = [-10.2, L2 + 0.36, 3.05];
 anchors.cold = [-11.4, 3.6, 3.05];
+// HOJE: over da linha de água fria — um ponto acima da alimentação da bomba de vácuo → caixa
+ROOT = gToday;
+{
+  const oy = L1 + 1.45, bx = -10.15, bz = 2.85;
+  pipe([[-11.4, oy, 3.05], [bx, oy, 3.05], [bx, L1 + 1.12, 3.05]], 0.1, mat.cold, false);
+  box(0.26, 0.26, 0.26, mat.cold, -11.4, oy, 3.05);
+  box(1.1, 0.95, 0.9, M({ color: '#c9d4dc', metalness: .4, roughness: .4 }), bx, L1 + 0.1 + 0.47, bz);
+  box(1.16, 0.06, 0.96, mat.steelD, bx, L1 + 1.07, bz);
+  add(new THREE.PlaneGeometry(1.0, 0.3), M({ map: texLabel('CAIXA'), roughness: .5 }), bx, L1 + 0.62, bz + 0.46, ROOT, false);
+  anchors.over = [bx, L1 + 1.1, bz];
+}
+ROOT = scene;
 
 
 /* ============================================================
