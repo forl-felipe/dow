@@ -26,6 +26,6 @@ pr|A amostra, de no mínimo sessenta quilos, é dividida, peneirada em cinco mil
 18|Abaixo do TML, com a folga exigida, a carga é liberada para o embarque. Acima, ela não embarca.
 q|Para garantir a confiabilidade, o aparato é verificado todo mês, a curva é atualizada em até seis meses, e os nossos analistas passam por prova de proficiência.
 rig|Por trás de cada navio que parte do nosso porto com segurança, existe o trabalho rigoroso do nosso laboratório.
-mb|E esse trabalho tem reconhecimento oficial. Além dos certificados de cada embarque, a Samarco é certificada pela Marinha do Brasil em dois certificados: o de controle de umidade e o de teste de TML, com validade de cinco anos.
+mb|E esse trabalho tem reconhecimento oficial. O nosso laboratório é certificado pela Marinha do Brasil em dois certificados: o de controle de umidade e o de teste de TML. É uma certificação do laboratório, e a cada cinco anos passamos por uma auditoria rigorosa.
 mb2|Essa certificação segue requisitos rigorosos, regidos pela NORMAM trezentos e vinte e um, da Diretoria de Portos e Costas da Marinha do Brasil.
 fim|Nós, do laboratório da Samarco, agradecemos a sua compreensão. Para mais esclarecimentos, procure a equipe dos nossos laboratórios.
