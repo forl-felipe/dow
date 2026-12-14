@@ -2,9 +2,11 @@
    Filtro Espelho — animação narrada
    renderAt(t) desenha o quadro do instante t (segundos)
    ============================================================ */
-import { THREE, scene, camera, renderer, anchors, mat, F, OTHERS, WASH, HALO, MOIST, FALL, BELTCAKE, NDISC, NSEC, DISC_X, YC, L1, BELT, BELT_Y, BZ, FEED, DILP, proj, rnd, W, Hh, HQ } from './cena.js';
+import { THREE, scene, camera, renderer, anchors, mat, F, OTHERS, WASH, HALO, MOIST, FALL, BELTCAKE, NDISC, NSEC, DISC_X, YC, L1, BELT, BELT_Y, BZ, FEED, HOT0, HOTA, HOTB, VACP, proj, rnd, W, Hh, HQ } from './cena.js';
 
-const TOTAL = 122;
+const TOTAL = 122;          // linha do tempo original ("tempo antigo"); o vídeo final é montado em PIECES
+const OLDMAX = 420;
+let NT = 0;                 // tempo do vídeo final (s)
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const ease = (x) => x * x * (3 - 2 * x);
@@ -73,9 +75,9 @@ const washing = (t) => { const m = stateAt(t).mode; return m === 'wash' || m ===
 
 /* ---------------- rotação dos discos (integral da velocidade) ---------------- */
 function speedAt(t) { const m = stateAt(t).mode; return m === 'troca' ? 0 : m === 'wash' ? 0.32 : 0.5; }
-const ROT = []; for (let t = 0, r = 0; t <= TOTAL + 0.1; t += 0.05) { ROT.push(r); r += speedAt(t) * 0.05; }
+const ROT = []; for (let t = 0, r = 0; t <= OLDMAX + 0.1; t += 0.05) { ROT.push(r); r += speedAt(t) * 0.05; }
 const rotAt = (t) => { const i = clamp(Math.floor(t / 0.05), 0, ROT.length - 2), u = t / 0.05 - i; return lerp(ROT[i], ROT[i + 1], u); };
-const WASHMAP = []; for (let t = 0; t <= TOTAL + 0.1; t += 0.05) WASHMAP.push(washing(t) ? 1 : 0);
+const WASHMAP = []; for (let t = 0; t <= OLDMAX + 0.1; t += 0.05) WASHMAP.push(washing(t) ? 1 : 0);
 const drainAt = (t) => { let s = 0, n = 0; for (let d = 0; d <= 0.9; d += 0.1) { const i = Math.round((t - d) / 0.05); s += i >= 0 && i < WASHMAP.length ? WASHMAP[i] : 0; n++; } return ease(s / n); };
 
 /* ---------------- cores das telas / torta ---------------- */
@@ -142,14 +144,17 @@ function updateWash(t, on) {
 }
 
 // fluxo nos tubos (pulsos) — polpa e diluição
-const FL = []; const flowMat = { pulp: M2('#c29268', '#5a3410', .4), dil: M2('#c08aff', '#7a2be0', .55) };
+const FL = []; const flowMat = { pulp: M2('#c29268', '#5a3410', .4), hot: M2('#ffb08a', '#e0521c', .7), vac: M2('#a9bccb', '#3d6a8c', .25) };
 function M2(c, e, i) { return new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: i, roughness: .35 }); }
 const fInst = {}; for (const k in flowMat) { fInst[k] = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), flowMat[k], 300); fInst[k].frustumCulled = false; scene.add(fInst[k]); }
 function flow(pts, r, col, on) { const P = pts.map(p => new THREE.Vector3(...p)), cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1])); FL.push({ P, cum, L: cum[cum.length - 1], r, col, on }); }
 flow(FEED, 0.15, 'pulp', (t) => seg(t, 6.0, 8.0));
-flow(DILP, 0.085, 'dil', (t) => t > 98.0 ? seg(t, 98.0, 99.6) : 0);
+flow(VACP, 0.168, 'vac', () => seg(NT, PC.B + 1.2, PC.B + 3.0));
+flow(HOT0, 0.095, 'hot', () => seg(NT, PC.C + 1.6, PC.C + 5.0));
+flow(HOTA, 0.095, 'hot', () => seg(NT, PC.C + 11.4, PC.C + 13.0));
+flow(HOTB, 0.095, 'hot', () => seg(NT, PC.C + 25.6, PC.C + 27.2));
 function updateFlows(t) {
-  const cnt = { pulp: 0, dil: 0 }, d = new THREE.Vector3();
+  const cnt = { pulp: 0, hot: 0, vac: 0 }, d = new THREE.Vector3();
   for (const f of FL) {
     const fill = f.on(t) * f.L; if (fill <= 0) continue; const sp = 0.5, ph = frac(t * 2.2 / sp) * sp;
     for (let s = ph; s < fill; s += sp) {
@@ -242,7 +247,7 @@ const STEPS = [
   { c: 3, a: 68.0, b: 76.1, n: '03', t: 'Hora da troca geral', d: ['Quando a limpeza já não recupera a produtividade,', 'não adianta mais limpar: troca geral.'] },
   { c: 4, a: 76.3, b: 84.0, n: '04', t: 'Replicação para os demais filtros', d: ['A decisão tomada no filtro espelho vale para todos:', 'com base em dados, e não em tentativa.'] },
   { c: 6, a: 97.2, b: 103.4, n: '06', t: 'Diluição × produtividade', d: ['Com a balança, medimos o efeito da diluição', 'na produtividade do filtro.'] },
-  { c: 7, a: 103.7, b: 112.9, n: '07', t: 'Futuro: sensor de umidade', d: ['Produtividade, temperatura, densidade e umidade:', 'a gente cerca tudo.'] },
+  { c: 7, a: 103.7, b: 112.9, n: '08', t: 'Futuro: sensor de umidade', d: ['Produtividade, temperatura, densidade, vácuo, vazão e umidade:', 'a gente cerca tudo.'] },
 ];
 STEPS.forEach(s => {
   s.g = el('g', { opacity: 0 }, gHud);
@@ -264,22 +269,23 @@ const bA = tx(badge, 0, 41, 'FILTRO 9', { 'font-size': 21, 'font-weight': 800, f
 const bB = tx(badge, 0, 40, 'Filtro espelho', { 'font-size': 20, 'font-weight': 600, fill: '#fff' });
 
 /* ---- barra de capítulos ---- */
-const CHIPS = ['O problema', 'Filtro espelho', 'Instrumentação', 'Regra de limpeza', 'Replicação', 'Ganhos', 'Diluição', 'Futuro'];
+const CHIPS = ['O problema', 'Filtro espelho', 'Instrumentação', 'Regra de limpeza', 'Replicação', 'Bomba de vácuo', 'Água quente', 'Balança', 'Futuro', 'Ganhos'];
+const CHIP_OLD = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 9, 6: 6, 7: 8 };
 const gProg = el('g', { opacity: 0 }, gHud), chipW = (1580 - (CHIPS.length - 1) * 8) / CHIPS.length;
 const chips = CHIPS.map((c, i) => {
   const g = el('g', { transform: `translate(${f1(56 + i * (chipW + 8))},1018)` }, gProg);
   const r = el('rect', { width: f1(chipW), height: 40, rx: 20, fill: '#FFFFFF', stroke: H.linha, 'stroke-width': 2 }, g);
-  const tt = tx(g, chipW / 2, 26, c, { 'font-size': 16, 'font-weight': 600, fill: H.cinza, 'text-anchor': 'middle' });
+  const tt = tx(g, chipW / 2, 26, c, { 'font-size': 15, 'font-weight': 600, fill: H.cinza, 'text-anchor': 'middle' });
   return { r, tt };
 });
 const logo = el('image', { href: '../logo-azul.svg', x: 1694, y: 1020, width: 172, height: 38, opacity: 0 }, gHud);
 
 /* ---- pílulas "duas usinas" ---- */
 const gUs = el('g', { opacity: 0 }, gHud);
-['Usina 3', 'Usina 4'].forEach((u, i) => {
+[['Filtro 9', 'Usina 3', '9'], ['Filtro 19', 'Usina 4', '19']].forEach(([f, u, n], i) => {
   const x = 660 + i * 320; el('rect', { x, y: 880, width: 290, height: 92, rx: 16, fill: H.azul, filter: 'url(#sh)' }, gUs);
-  el('circle', { cx: x + 46, cy: 926, r: 24, fill: H.amarelo }, gUs); tx(gUs, x + 46, 935, '1', { 'font-size': 26, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
-  tx(gUs, x + 86, 918, u, { 'font-size': 26, 'font-weight': 800, fill: '#fff' }); tx(gUs, x + 86, 948, 'filtro espelho', { 'font-size': 19, fill: '#CFE3F1' });
+  el('circle', { cx: x + 46, cy: 926, r: 26, fill: H.amarelo }, gUs); tx(gUs, x + 46, 935, n, { 'font-size': 24, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
+  tx(gUs, x + 88, 918, f, { 'font-size': 26, 'font-weight': 800, fill: '#fff' }); tx(gUs, x + 88, 948, u + ' · filtro espelho', { 'font-size': 19, fill: '#CFE3F1' });
 });
 
 /* ---- gráfico do "problema" (limpar tarde / toda hora) ---- */
@@ -438,26 +444,28 @@ tx(gDil, 1521, 830, 'vs', { 'font-size': 22, 'font-weight': 800, fill: H.cinza, 
 const gFut = el('g', { opacity: 0 }, gHud);
 const SENS = [
   { t: 'Produtividade', s: 'balança · t/h', ic: 'scale' }, { t: 'Temperatura', s: 'polpa · TT', ic: 'temp' },
-  { t: 'Densidade', s: 'polpa · DT', ic: 'dens' }, { t: 'Umidade', s: 'torta · futuro', ic: 'moist' },
+  { t: 'Densidade', s: 'polpa · DT', ic: 'dens' }, { t: 'Vácuo', s: 'bomba · PT', ic: 'vac' }, { t: 'Vazão', s: 'água quente · FT', ic: 'flow' }, { t: 'Umidade', s: 'torta · futuro', ic: 'moist' },
 ];
-const SX0 = 400, SY = 812, SWd = 266, SG = 18;
+const SX0 = 196, SY = 812, SWd = 242, SG = 14;
 const sens = SENS.map((s, i) => {
-  const x = SX0 + i * (SWd + SG), g = el('g', { opacity: 0.25 }, gFut);
-  el('rect', { x, y: SY, width: SWd, height: 120, rx: 16, fill: '#FFFFFF', filter: 'url(#sh)', stroke: i === 3 ? '#0aa5d6' : 'none', 'stroke-width': 2.5, 'stroke-dasharray': i === 3 ? '9 6' : '' }, g);
-  const c = el('circle', { cx: x + 56, cy: SY + 60, r: 36, fill: i === 3 ? '#E3F6FC' : '#E6EEF5' }, g);
-  icon(g, s.ic, x + 56, SY + 60, i === 3 ? '#0aa5d6' : H.azul);
-  tx(g, x + 106, SY + 56, s.t, { 'font-size': 22, 'font-weight': 800, fill: H.azul }); tx(g, x + 106, SY + 84, s.s, { 'font-size': 16, fill: H.cinza });
-  return { g, t0: [106.8, 107.6, 108.4, 109.3][i] };
+  const x = SX0 + i * (SWd + SG), g = el('g', { opacity: 0.25 }, gFut), fu = i === 5;
+  el('rect', { x, y: SY, width: SWd, height: 120, rx: 16, fill: '#FFFFFF', filter: 'url(#sh)', stroke: fu ? '#0aa5d6' : 'none', 'stroke-width': 2.5, 'stroke-dasharray': fu ? '9 6' : '' }, g);
+  const c = el('circle', { cx: x + 56, cy: SY + 60, r: 36, fill: fu ? '#E3F6FC' : '#E6EEF5' }, g);
+  icon(g, s.ic, x + 56, SY + 60, fu ? '#0aa5d6' : H.azul);
+  tx(g, x + 104, SY + 56, s.t, { 'font-size': 22, 'font-weight': 800, fill: H.azul }); tx(g, x + 104, SY + 84, s.s, { 'font-size': 16, fill: H.cinza });
+  return { g, t0: [106.5, 107.05, 107.6, 108.15, 108.7, 109.3][i] };
 });
 function icon(g, k, x, y, c) {
   const s = { stroke: c, 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
   if (k === 'scale') { el('path', Object.assign({ d: `M${x - 18},${y + 12} L${x + 18},${y + 12} L${x + 14},${y - 2} L${x - 14},${y - 2} Z` }, s), g); el('path', Object.assign({ d: `M${x - 9},${y - 8} L${x + 9},${y - 8} M${x},${y - 8} L${x},${y - 16}` }, s), g); }
   if (k === 'temp') { el('path', Object.assign({ d: `M${x - 4},${y + 6} L${x - 4},${y - 16} A4,4 0 0 1 ${x + 4},${y - 16} L${x + 4},${y + 6}` }, s), g); el('circle', Object.assign({ cx: x, cy: y + 12, r: 8 }, s), g); el('circle', { cx: x, cy: y + 12, r: 4, fill: c }, g); }
   if (k === 'dens') { el('path', Object.assign({ d: `M${x},${y - 18} C${x + 14},${y - 2} ${x + 14},${y + 16} ${x},${y + 16} C${x - 14},${y + 16} ${x - 14},${y - 2} ${x},${y - 18} Z` }, s), g); el('path', Object.assign({ d: `M${x - 6},${y + 4} L${x + 6},${y + 4} M${x - 5},${y + 9} L${x + 5},${y + 9}` }, s), g); }
+  if (k === 'vac') { el('circle', Object.assign({ cx: x, cy: y + 2, r: 16 }, s), g); el('path', Object.assign({ d: `M${x},${y + 2} L${x + 9},${y - 7} M${x - 10},${y + 12} L${x + 10},${y + 12}` }, s), g); }
+  if (k === 'flow') { el('path', Object.assign({ d: `M${x - 18},${y - 6} L${x + 18},${y - 6} M${x - 18},${y + 8} L${x + 18},${y + 8} M${x + 8},${y - 14} L${x + 18},${y - 6} L${x + 8},${y + 2}` }, s), g); }
   if (k === 'moist') { el('path', Object.assign({ d: `M${x - 6},${y - 16} C${x + 4},${y - 4} ${x + 4},${y + 6} ${x - 6},${y + 6} C${x - 16},${y + 6} ${x - 16},${y - 4} ${x - 6},${y - 16} Z` }, s), g); tx(g, x + 10, y + 16, '%', { 'font-size': 20, 'font-weight': 800, fill: c }); }
 }
-const fence = el('rect', { x: SX0 - 22, y: SY - 22, width: 4 * SWd + 3 * SG + 44, height: 164, rx: 26, fill: 'none', stroke: H.amarelo, 'stroke-width': 5, filter: 'url(#glow)' }, gFut);
-const fenceLen = 2 * (4 * SWd + 3 * SG + 44 + 164); fence.setAttribute('stroke-dasharray', `${fenceLen} ${fenceLen}`);
+const fence = el('rect', { x: SX0 - 22, y: SY - 22, width: 6 * SWd + 5 * SG + 44, height: 164, rx: 26, fill: 'none', stroke: H.amarelo, 'stroke-width': 5, filter: 'url(#glow)' }, gFut);
+const fenceLen = 2 * (6 * SWd + 5 * SG + 44 + 164); fence.setAttribute('stroke-dasharray', `${fenceLen} ${fenceLen}`);
 const fenceTag = el('g', { opacity: 0 }, gFut); el('rect', { x: 790, y: SY - 72, width: 340, height: 46, rx: 23, fill: H.azul, filter: 'url(#sh2)' }, fenceTag); tx(fenceTag, 960, SY - 41, 'A gente cerca tudo', { 'font-size': 22, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle' });
 
 /* ---- abertura ---- */
@@ -481,7 +489,7 @@ el('image', { href: '../logo-branca.svg', x: 820, y: 250, width: 280, height: 61
 tx(gEnd, 960, 470, 'Filtro Espelho', { 'font-size': 92, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
 tx(gEnd, 960, 540, 'Limpeza no momento certo · mais produção · decisões baseadas em dados', { 'font-size': 30, fill: '#CFE3F1', 'text-anchor': 'middle' });
 const endPills = el('g', null, gEnd);
-['Balança: produtividade em t/h', 'Limpeza ao chegar em 70 t/h', 'Troca geral no tempo certo', 'Ciclo replicado para todos'].forEach((s, i) => {
+['Limpeza ao chegar em 70 t/h', 'Bomba de vácuo dedicada', 'Água quente: diluição e spray', 'Ciclo replicado para todos'].forEach((s, i) => {
   const x = 150 + i * 412; el('rect', { x, y: 640, width: 390, height: 60, rx: 30, fill: 'none', stroke: H.amarelo, 'stroke-width': 2 }, endPills);
   tx(endPills, x + 195, 678, s, { 'font-size': 21, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
 });
@@ -500,16 +508,16 @@ function layout() {
    quadro
    ============================================================ */
 let lastT = -1;
-function render(t) {
-  cam(t);
+function render(t, ctx = {}) {
+  if (ctx.cam) ctx.cam(); else cam(t);
   const st = stateAt(t);
   _lastTroca = t > 74.6;
   const drain = drainAt(t), pulpY = lerp(YC - 0.35, YC - 1.6, drain);
   paint(F, rotAt(t), st.mode === 'run' ? st.P : 0, st.cloth, st.mode, pulpY, st.u || 0);
   updateFall(t, st); updateBelt(t); updateFlows(t);
-  updateWash(t, st.mode === 'wash' ? Math.min(seg(st.u, 0, 0.06), 1 - seg(st.u, 0.94, 1)) * 1 : 0);
+  updateWash(t, ctx.wash != null ? ctx.wash : st.mode === 'wash' ? Math.min(seg(st.u, 0, 0.06), 1 - seg(st.u, 0.94, 1)) * 1 : 0);
   // demais filtros: aparecem e recebem o ciclo
-  const oOp = seg(t, 76.6, 78.2) * (1 - seg(t, 84.4, 85.6));
+  const oOp = ctx.hideOthers ? 0 : seg(t, 76.6, 78.2) * (1 - seg(t, 84.4, 85.6));
   OTHERS.forEach((o, i) => {
     o.g.visible = oOp > 0.01; if (!o.g.visible) return;
     o.fadeMats.forEach(m => { m.transparent = oOp < 0.999; m.opacity = oOp; m.depthWrite = oOp > 0.6; });
@@ -536,7 +544,7 @@ function render(t) {
   });
   STEPS.forEach(s => { const o = win(t, s.a, s.b, .5); op(s.g, o); tr(s.g, 56 - (1 - eo(o)) * 40, 46); });
   op(badge, win(t, 7.2, 113.2, .6)); op(gProg, win(t, 7.4, 113.2, .6) * (1 - win(t, 84.6, 96.8, .5))); op(logo, win(t, 7.2, 113.2, .6) * (1 - win(t, 84.6, 96.8, .5)));
-  let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; }); if (t >= 84.4 && t < 97.0) act = 5;
+  let act = -1; STEPS.forEach(s => { if (t >= s.a - .3) act = s.c; }); if (t >= 84.4 && t < 97.0) act = 5; act = ctx.chip != null ? ctx.chip : (CHIP_OLD[act] ?? act);
   chips.forEach((c, i) => { const on = i === act, done = i < act;
     c.r.setAttribute('fill', on ? H.azul : (done ? '#E3ECF3' : '#FFFFFF')); c.r.setAttribute('stroke', on ? H.amarelo : H.linha); c.r.setAttribute('stroke-width', on ? 3 : 2); c.tt.setAttribute('fill', on ? '#FFFFFF' : (done ? H.titulo : H.cinza)); });
   op(gUs, win(t, 36.2, 40.6, .5)); tr(gUs, 0, (1 - eo(seg(t, 36.2, 36.9))) * 30);
@@ -611,7 +619,219 @@ function render(t) {
   op(endGain, seg(t, 116.2, 116.8));
 }
 
+/* ============================================================
+   VERSÃO 2 — linha do tempo final (tempo do vídeo NT) montada em trechos
+   trechos "old": reaproveitam a animação original (tempo antigo, com ajuste de ritmo)
+   trechos novos: B (bomba de vácuo dedicada), C (água aquecida: mangote × spray), D (balança)
+   ============================================================ */
+const PC = { A2: 28.6, A3: 42.5, B: 85.9, C: 107.9, D: 147.8, E: 158.6, F: 170.0, G: 183.2, END: 191.8 };
+const PIECES = [
+  { n0: 0, n1: PC.A2, o0: 0, o1: 28.6 },
+  { n0: PC.A2, n1: PC.A3, o0: 28.6, o1: 41.2 },
+  { n0: PC.A3, n1: PC.B, o0: 41.2, o1: 84.6 },
+  { n0: PC.B, n1: PC.C, sec: 'B', chip: 5 },
+  { n0: PC.C, n1: PC.D, sec: 'C', chip: 6 },
+  { n0: PC.D, n1: PC.E, sec: 'D', chip: 7 },
+  { n0: PC.E, n1: PC.F, o0: 103.6, o1: 113.0 },
+  { n0: PC.F, n1: PC.G, o0: 84.6, o1: 96.6, hideOthers: true },
+  { n0: PC.G, n1: PC.END, o0: 113.4, o1: 122.0 },
+];
+const CUTS = [PC.B, PC.E, PC.F, PC.G];
+// falas no tempo final (mesmas chaves de tools/narracao-espelho-v2.txt)
+const NARR = { f00: 1.2, f01: 7.0, f02: 13.0, f03: 19.2, f04: 28.6, f05: 42.5, f06: 51.5, f07: 61.9, f08: 69.3, f09: 77.5, b1: 86.7, b2: 95.6, h1: 108.7, h2: 117.5, h3: 126.3, h4: 133.2, k1: 148.5, f12: 159.0, f10: 170.5, f13: 183.6 };
+
+const SH2 = {
+  PUMPW: [V(-7.0, 7.2, 22.0), V(2.0, 3.9, 2.0)],
+  PUMPC: [V(9.6, 3.7, 12.8), V(3.4, 1.5, 5.4)],
+  PTV: [V(6.9, 2.9, 10.0), V(3.2, 1.9, 5.6)],
+  HOT1: [V(11.6, 4.6, 13.6), V(4.2, 2.6, 2.6)],
+  HOT2: [V(11.4, 6.6, 7.4), V(4.6, 5.6, -1.2)],
+  DSV: [V(10.2, 12.0, 9.6), V(2.4, 7.6, -1.6)],
+  CTRL: [V(6.0, 8.4, 10.4), V(2.6, 6.3, -0.3)],
+  SPRAYV: [V(7.6, 11.2, 9.4), V(1.6, 7.0, -0.6)],
+  BAL: [V(11.6, 3.0, 6.6), V(5.7, 1.7, -1.0)],
+};
+const NKEYS = [[PC.B, 'PUMPW'], [88.6, 'PUMPW'], [91.0, 'PUMPC'], [95.2, 'PUMPC'], [96.8, 'PTV'], [100.6, 'PTV'], [102.6, 'PUMPW'], [107.6, 'PUMPW'],
+  [109.6, 'HOT1'], [112.8, 'HOT1'], [114.6, 'HOT2'], [116.8, 'HOT2'], [118.8, 'DSV'], [125.4, 'DSV'], [127.2, 'CTRL'], [132.4, 'CTRL'], [134.4, 'SPRAYV'], [146.4, 'SPRAYV'],
+  [148.4, 'BAL'], [PC.E, 'BAL']];
+function cam2(T) {
+  let i = 0; while (i < NKEYS.length - 2 && NKEYS[i + 1][0] <= T) i++;
+  const [ta, a] = NKEYS[i], [tb, b] = NKEYS[i + 1], u = ease(seg(T, ta, tb));
+  _pos.copy(SH2[a][0]).lerp(SH2[b][0], u); _tg.copy(SH2[a][1]).lerp(SH2[b][1], u);
+  if (a === b) { _pos.x += Math.sin(T * 0.23) * 0.25; _pos.y += Math.sin(T * 0.17 + 1) * 0.1; }
+  camera.position.copy(_pos); camera.lookAt(_tg); camera.updateMatrixWorld();
+}
+
+const gNew = el('g', null, ov);
+const HOT = '#D9480F';
+// etiquetas e cartões das seções novas (mesmo visual dos originais)
+function mkTag(tg, parent) {
+  tg.g = el('g', { opacity: 0 }, parent); tg.bg = tg.bg || H.azul;
+  tg.ln = el('line', { stroke: tg.bg, 'stroke-width': 2.5 }, tg.g);
+  tg.dot = el('circle', { r: 6, fill: H.amarelo, stroke: tg.bg, 'stroke-width': 2.5 }, tg.g);
+  tg.box = el('g', null, tg.g);
+  tg.rect = el('rect', { height: 46, rx: 23, fill: tg.bg, filter: 'url(#sh2)' }, tg.box);
+  tg.txt = tx(tg.box, 22, 30, tg.t, { 'font-size': 21, 'font-weight': 600, fill: '#fff' });
+  if (tg.live) tg.val = tx(tg.box, 0, 30, '', { 'font-size': 21, 'font-weight': 800, fill: H.amarelo });
+  return tg;
+}
+const NTAGS = [
+  { a: 87.4, b: 95.0, k: anchors.pump, dx: 130, dy: -170, t: 'Bomba de vácuo dedicada · Filtro 9', bg: '#A50E26' },
+  { a: 88.4, b: 94.8, k: anchors.vacp, dx: -120, dy: -70, t: 'Linha de vácuo do filtro' },
+  { a: 97.0, b: 106.8, k: anchors.ptv, dx: 120, dy: -130, t: 'PT · pressão de vácuo' },
+  { a: 109.8, b: 113.8, k: anchors.sep, dx: 120, dy: -170, t: 'Água aquecida que sai da bomba', bg: HOT },
+  { a: 114.0, b: 117.0, k: anchors.ptw, dx: 120, dy: -50, t: 'PT · pressão' },
+  { a: 114.5, b: 117.0, k: anchors.ft, dx: 120, dy: 60, t: 'FT · vazão' },
+  { a: 118.8, b: 125.6, k: anchors.ds, dx: -130, dy: -60, t: 'DS · alimentação de polpa' },
+  { a: 119.6, b: 125.6, k: anchors.hose, dx: -150, dy: 50, t: 'Mangote', bg: '#3C4F5D' },
+  { a: 121.6, b: 125.6, k: anchors.inj, dx: 160, dy: 120, t: 'Diluição na saída do mangote', bg: HOT },
+  { a: 127.2, b: 132.6, k: anchors.dt, dx: -130, dy: 120, t: 'DT · densidade da polpa' },
+  { a: 127.8, b: 132.6, k: anchors.fv, dx: 130, dy: -100, t: 'Válvula de controle da vazão', bg: HOT },
+  { a: 134.6, b: 146.6, k: anchors.spray, dx: -170, dy: -100, t: 'Spray', bg: HOT },
+  { a: 135.2, b: 146.6, k: anchors.inj, dx: -60, dy: -170, t: 'Mangote', bg: HOT },
+  { a: 148.8, b: 157.8, k: anchors.scale, dx: 200, dy: -150, t: 'Balança: produção do Filtro 9 (t/h)', live: true },
+].map(tg => mkTag(tg, gNew));
+const NSTEPS = [
+  { a: 86.4, b: 95.2, n: '05', t: 'Bomba de vácuo dedicada', d: ['Interligação de vácuo fechada: cada filtro espelho', 'com a sua própria bomba, isolada, logo abaixo do filtro.'] },
+  { a: 95.4, b: 107.4, n: '05', t: 'O vácuo medido só neste filtro', d: ['Medidor de pressão (PT) na linha de vácuo da bomba isolada.'] },
+  { a: 108.2, b: 117.1, n: '06', t: 'Água aquecida da bomba de vácuo', d: ['Não alimenta a torre: sobe por uma tubulação', 'com medidores de pressão (PT) e de vazão (FT).'] },
+  { a: 117.3, b: 125.9, n: '06', t: 'Diluição na saída do mangote', d: ['A polpa desce da DS por um mangote até o Filtro 9;', 'a água aquecida dilui a polpa na saída do mangote.'] },
+  { a: 126.1, b: 132.9, n: '06', t: 'Malha de controle da diluição', d: ['O medidor de densidade (DT) do filtro', 'controla a vazão de água aquecida.'] },
+  { a: 133.1, b: 147.4, n: '06', t: 'Mangote ou spray', d: ['A mesma água aquecida também pode ir para o spray.'] },
+  { a: 148.2, b: 158.2, n: '07', t: 'A balança fecha o circuito', d: ['Controle da limpeza e produtividade em função', 'da densidade e da mudança de superfície.'] },
+];
+NSTEPS.forEach(s => {
+  s.g = el('g', { opacity: 0 }, gNew);
+  const h = s.d.length > 1 ? 148 : 118;
+  s.bg = el('rect', { x: 0, y: 0, width: 1100, height: h, rx: 10, fill: '#FFFFFF', filter: 'url(#sh)' }, s.g);
+  el('rect', { x: 0, y: 0, width: 128, height: h, rx: 10, fill: H.azul }, s.g); el('rect', { x: 118, y: 0, width: 10, height: h, fill: H.azul }, s.g);
+  el('rect', { x: 0, y: h - 8, width: 128, height: 8, fill: H.amarelo }, s.g);
+  tx(s.g, 64, h / 2 + 18, s.n, { 'font-size': 52, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle' });
+  s.tt = [tx(s.g, 158, 52, s.t, { 'font-size': 34, 'font-weight': 700, fill: H.azul })];
+  s.d.forEach((d, i) => s.tt.push(tx(s.g, 158, 90 + i * 31, d, { 'font-size': 21, fill: H.texto })));
+});
+function panel(x, y, w, h, title) {
+  const g = el('g', { opacity: 0 }, gNew);
+  el('rect', { x, y, width: w, height: h, rx: 14, fill: '#FFFFFF', filter: 'url(#sh)' }, g);
+  if (title) tx(g, x + 28, y + 48, title, { 'font-size': 24, 'font-weight': 700, fill: H.azul });
+  return g;
+}
+function rowItem(parent, x, y, w, ic, t, sub, col) {
+  const g = el('g', { opacity: 0 }, parent);
+  el('rect', { x, y, width: w, height: 84, rx: 12, fill: H.fundo }, g);
+  el('circle', { cx: x + 46, cy: y + 42, r: 28, fill: '#fff', stroke: col || H.azul, 'stroke-width': 3 }, g);
+  tx(g, x + 46, y + 52, ic, { 'font-size': 26, 'font-weight': 800, fill: col || H.azul, 'text-anchor': 'middle' });
+  tx(g, x + 92, y + 38, t, { 'font-size': 22, 'font-weight': 800, fill: H.azul });
+  tx(g, x + 92, y + 66, sub, { 'font-size': 17, fill: H.texto });
+  return g;
+}
+// B1: hoje (vácuo interligado) × filtro espelho (bomba isolada)
+const pB1 = panel(1150, 590, 714, 380, 'Vácuo: hoje × filtro espelho');
+(function () {
+  const g = pB1, fx = (x, y, s, c) => { el('rect', { x: x - 34, y: y - 20, width: 68, height: 40, rx: 8, fill: c || '#E6EEF5', stroke: H.azul, 'stroke-width': 2 }, g); tx(g, x, y + 7, s, { 'font-size': 17, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' }); };
+  const pump = (x, y, c) => { el('circle', { cx: x, cy: y, r: 22, fill: c, stroke: '#7a0a1c', 'stroke-width': 2 }, g); el('path', { d: `M${x - 10},${y + 4} L${x},${y - 8} L${x + 10},${y + 4}`, fill: 'none', stroke: '#fff', 'stroke-width': 3 }, g); };
+  const L = (d, c, w, da) => el('path', { d, fill: 'none', stroke: c || H.cinza, 'stroke-width': w || 4, 'stroke-dasharray': da || '' }, g);
+  // hoje
+  tx(g, 1178, 680, 'Hoje', { 'font-size': 21, 'font-weight': 800, fill: H.texto });
+  tx(g, 1178, 704, 'vácuo interligado', { 'font-size': 16, fill: H.cinza });
+  [1222, 1322, 1422].forEach((x, i) => { L(`M${x},${760} L${x},${830}`); fx(x, 750, ['F 8', 'F 9', 'F 10'][i]); });
+  L('M1196,830 L1448,830', H.cinza, 6);
+  [1262, 1382].forEach(x => { L(`M${x},830 L${x},880`); pump(x, 902, '#C8102E'); });
+  el('line', { x1: 1490, x2: 1490, y1: 660, y2: 940, stroke: H.linha, 'stroke-width': 2 }, g);
+  // espelho
+  tx(g, 1520, 680, 'Filtro espelho', { 'font-size': 21, 'font-weight': 800, fill: H.azul });
+  tx(g, 1520, 704, 'bomba isolada', { 'font-size': 16, fill: H.cinza });
+  L('M1580,770 L1580,880', H.azul, 5); fx(1580, 750, 'F 9', '#FFF4D1'); pump(1580, 902, '#C8102E');
+  L('M1614,750 L1700,750 L1700,830 L1820,830', H.cinza, 4, '8 6'); tx(g, 1760, 856, 'demais filtros', { 'font-size': 14, fill: H.cinza, 'text-anchor': 'middle' });
+  el('path', { d: 'M1688,780 L1712,796 L1712,780 L1688,796 Z', fill: H.vermelho, stroke: '#7a0a1c', 'stroke-width': 1.5 }, g);
+  el('rect', { x: 1630, y: 802, width: 70, height: 0 }, g);
+  const t = tx(g, 1722, 794, 'fechada', { 'font-size': 16, 'font-weight': 800, fill: H.vermelho });
+  tx(g, 1610, 950, 'Filtro 9: só ele na bomba', { 'font-size': 15, 'font-weight': 700, fill: H.azul, 'text-anchor': 'middle' });
+})();
+// B2: o que a bomba isolada mostra
+const pB2 = panel(1150, 560, 714, 420, 'O que a bomba isolada mostra');
+const rB2 = [
+  rowItem(pB2, 1178, 632, 658, 'P', 'Pressão de vácuo só do Filtro 9', 'medidor de pressão (PT) na linha da bomba isolada'),
+  rowItem(pB2, 1178, 732, 658, '?', 'A superfície mudou?', 'vemos o que acontece com a pressão de vácuo', H.ambar),
+  rowItem(pB2, 1178, 832, 658, '✓', 'Eficiência da bomba', 'passa a ser rastreada', H.verde),
+];
+// C3: malha de controle DT → válvula
+const gLoop = el('g', { opacity: 0 }, gNew);
+const loopPath = el('path', { d: '', fill: 'none', stroke: H.amarelo, 'stroke-width': 4, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round', filter: 'url(#glow)' }, gLoop);
+const loopDots = [0, 1, 2].map(() => el('circle', { r: 7, fill: H.amarelo, stroke: H.azul, 'stroke-width': 2.5 }, gLoop));
+const loopLab = el('g', null, gLoop); el('rect', { x: -170, y: -24, width: 340, height: 48, rx: 24, fill: H.azul, filter: 'url(#sh2)' }, loopLab);
+tx(loopLab, 0, 8, 'densidade comanda a vazão', { 'font-size': 19, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
+// C4: mangote × spray
+const pC4 = panel(1150, 560, 714, 420, 'Água aquecida: mangote × spray');
+function colCard(parent, x, head, hc, lines) {
+  const g = el('g', { opacity: 0 }, parent);
+  el('rect', { x, y: 630, width: 318, height: 320, rx: 12, fill: H.fundo, stroke: hc, 'stroke-width': 2 }, g);
+  el('rect', { x, y: 630, width: 318, height: 56, rx: 12, fill: hc }, g); el('rect', { x, y: 670, width: 318, height: 16, fill: hc }, g);
+  tx(g, x + 159, 667, head, { 'font-size': 23, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+  lines.forEach(([t, c, b], i) => tx(g, x + 22, 730 + i * 34, t, { 'font-size': 19, 'font-weight': b ? 800 : 400, fill: c || H.texto }));
+  return g;
+}
+const cMang = colCard(pC4, 1178, 'Mangote', '#8A6B58', [['Dilui a polpa na saída', null], ['do mangote.', null], ['', null], ['▼ Reduz a', H.vermelho, 1], ['produtividade.', H.vermelho, 1]]);
+const cSpray = colCard(pC4, 1522, 'Spray', HOT, [['Sem redução de', H.verde, 1], ['produtividade.', H.verde, 1], ['', null], ['Usado principalmente', null], ['para eliminar as', null], ['trincas da torta.', null]]);
+// D: a balança responde
+const pD = panel(1150, 560, 714, 420, 'O que a balança vai responder');
+const rD = [
+  rowItem(pD, 1178, 632, 658, '1', 'Quando limpar', 'controle da limpeza pela produtividade (t/h)'),
+  rowItem(pD, 1178, 732, 658, '2', 'Produtividade × densidade', 'efeito da densidade da polpa (DT)'),
+  rowItem(pD, 1178, 832, 658, '3', 'Produtividade × superfície', 'efeito da mudança de superfície'),
+];
+// transição (corte suave entre trechos)
+const dip = el('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#E6ECF1', opacity: 0 }, ov);
+
+const OLDHUD = [gTags, gHud];
+function renderNew(T, ot) {
+  NTAGS.forEach(tg => {
+    const o = win(T, tg.a, tg.b, .45); if (o <= 0) { tg.g.setAttribute('opacity', 0); return; }
+    const [sx, sy] = proj(tg.k), bx = sx + tg.dx, by = sy + tg.dy, rx = tg.dx < 0 ? bx - tg.w : bx;
+    tg.ln.setAttribute('x1', f1(sx)); tg.ln.setAttribute('y1', f1(sy)); tg.ln.setAttribute('x2', f1(bx)); tg.ln.setAttribute('y2', f1(by));
+    tg.dot.setAttribute('cx', f1(sx)); tg.dot.setAttribute('cy', f1(sy));
+    tr(tg.box, rx, by - 23 + (1 - eo(o)) * 10); op(tg.g, o);
+    if (tg.live) tg.val.textContent = `· ${br(stateAt(ot - 4).P, 0)} t/h`;
+  });
+  NSTEPS.forEach(s => { const o = win(T, s.a, s.b, .5); op(s.g, o); tr(s.g, 56 - (1 - eo(o)) * 40, 46); });
+  const slide = (g, a, b) => { const o = win(T, a, b, .55); op(g, o); tr(g, (1 - eo(seg(T, a, a + 0.8))) * 60, 0); return o; };
+  slide(pB1, 90.4, 95.0);
+  if (slide(pB2, 95.8, 107.2) > 0) rB2.forEach((r, i) => { const t0 = [96.2, 99.9, 104.0][i]; op(r, seg(T, t0, t0 + 0.4)); tr(r, (1 - eo(seg(T, t0, t0 + 0.4))) * 24, 0); });
+  if (slide(pC4, 134.4, 146.8) > 0) { [[cMang, 137.6], [cSpray, 141.3]].forEach(([g, t0]) => { op(g, seg(T, t0, t0 + 0.45)); tr(g, 0, (1 - eo(seg(T, t0, t0 + 0.45))) * 20); }); }
+  if (slide(pD, 148.8, 157.8) > 0) rD.forEach((r, i) => { const t0 = [150.6, 153.2, 155.4][i]; op(r, seg(T, t0, t0 + 0.4)); tr(r, (1 - eo(seg(T, t0, t0 + 0.4))) * 24, 0); });
+  const lo = win(T, 128.4, 132.6, .5); op(gLoop, lo);
+  if (lo > 0) {
+    const [ax, ay] = proj(anchors.dt), [bx, by] = proj(anchors.fv), mx = (ax + bx) / 2 + 120, my = Math.min(ay, by) - 40;
+    loopPath.setAttribute('d', `M${f1(ax)},${f1(ay)} Q${f1(mx)},${f1(my)} ${f1(bx)},${f1(by)}`); loopPath.setAttribute('stroke-dashoffset', f1(-T * 40));
+    loopDots.forEach((d, j) => { const v = frac((T - 128.4) * 0.45 - j * 0.33), q = 1 - v; d.setAttribute('cx', f1(q * q * ax + 2 * q * v * mx + v * v * bx)); d.setAttribute('cy', f1(q * q * ay + 2 * q * v * my + v * v * by)); });
+    tr(loopLab, (ax + 2 * mx + bx) / 4 + 40, (ay + 2 * my + by) / 4 - 30);
+  }
+}
+function hideNew() { NTAGS.forEach(t => t.g.setAttribute('opacity', 0)); NSTEPS.forEach(s => op(s.g, 0)); [pB1, pB2, pC4, pD, gLoop].forEach(g => op(g, 0)); }
+
+function renderFinal(T) {
+  NT = T;
+  const pc = PIECES.find(p => T < p.n1) || PIECES[PIECES.length - 1];
+  if (pc.sec) {
+    const ot = 130 + (T - PC.B);              // filtro operando normalmente (fora do roteiro antigo)
+    const wash = pc.sec === 'C' ? 0.6 * win(T, 135.6, 146.2, .8) : 0;
+    render(ot, { cam: () => cam2(T), chip: pc.chip, wash });
+    OLDHUD.forEach(g => g.childNodes.forEach(c => { if (c !== badge && c !== gProg && c !== logo) c.setAttribute('opacity', 0); }));
+    op(badge, 1); op(gProg, 1); op(logo, 1);
+    renderNew(T, ot);
+  } else {
+    const ot = pc.o0 + (T - pc.n0) * (pc.o1 - pc.o0) / (pc.n1 - pc.n0);
+    render(ot, { hideOthers: pc.hideOthers });
+    hideNew();
+  }
+  let d = 0; CUTS.forEach(c => { d = Math.max(d, 1 - Math.abs(T - c) / 0.4); }); op(dip, ease(clamp(d)));
+}
+
 function imgsLoaded() { return Promise.all([...ov.querySelectorAll('image')].map(im => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = new URL(im.getAttribute('href'), location.href).href; }))); }
-window.TOTAL = TOTAL;
-window.renderAt = (t) => render(t);
-(async () => { await document.fonts.ready; await imgsLoaded(); layout(); render(0); window.__ready = true; })();
+window.TOTAL = PC.END;
+window.NARR = NARR;
+window.renderAt = (t) => renderFinal(t);
+(async () => { await document.fonts.ready; await imgsLoaded(); layout();
+  NTAGS.forEach(tg => { tg.w = tg.txt.getComputedTextLength() + 44 + (tg.live ? 92 : 0); tg.rect.setAttribute('width', f1(tg.w)); if (tg.live) tg.val.setAttribute('x', f1(tg.txt.getComputedTextLength() + 34)); });
+  NSTEPS.forEach(s => s.bg.setAttribute('width', f1(Math.max(...s.tt.map(e => e.getComputedTextLength())) + 196)));
+  renderFinal(0); window.__ready = true; })();

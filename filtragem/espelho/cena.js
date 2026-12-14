@@ -257,14 +257,99 @@ function instFace(x, y, z, col, lab) {
   anchors.dt = instFace(0.9, ty, tz + 0.28, M({ color: '#1C62A0', metalness: .3, roughness: .35 }), 'DT');
 }
 
-// alimentação de polpa (fundo) + linha de diluição (roxa)
-export const FEED = [[2.0, YC + 2.5, -4.6], [2.0, YC + 2.5, -1.35], [2.0, YC - 0.1, -1.35]];
-pipe(FEED, 0.13, mat.pulpP);
-export const DILP = [[6.6, YC + 2.5, -2.9], [2.14, YC + 2.5, -2.9]];
-pipe(DILP, 0.07, mat.dil, false);
-box(0.22, 0.22, 0.22, mat.dil, 4.2, YC + 2.5, -2.9); rod([4.2, YC + 2.62, -2.9], [4.2, YC + 2.86, -2.9], 0.02, mat.steelD); add(new THREE.TorusGeometry(0.13, 0.02, 8, 20), mat.yellow, 4.2, YC + 2.88, -2.9).rotation.x = Math.PI / 2;
-anchors.feed = [2.0, YC + 2.5, -2.2];
-anchors.dil = [4.2, YC + 2.5, -2.9];
+// alimentação de polpa: DS lá em cima → mangote → saída (carretel rígido) sobre o tanque
+export const DS = { x: 2.8, y: YC + 4.0, z: -3.1 };
+mat.hot = M({ color: '#E4572E', metalness: .35, roughness: .38 });
+mat.hose = M({ color: '#23272b', metalness: .05, roughness: .78 });
+{
+  const { x, y, z } = DS;
+  box(1.5, 1.2, 1.2, mat.tank, x, y, z); box(1.6, 0.08, 1.3, mat.steelD, x, y + 0.62, z);
+  add(new THREE.CylinderGeometry(0.2, 0.14, 0.3, 20), mat.tank, x, y - 0.74, z);
+  add(new THREE.PlaneGeometry(0.9, 0.42), M({ map: texLabel('DS', '#FFC000', '#00335A', 512, 240), roughness: .5 }), x, y + 0.05, z + 0.61, ROOT, false);
+  [[-0.65, -0.5], [0.65, -0.5], [-0.65, 0.5], [0.65, 0.5]].forEach(([dx, dz]) => box(0.12, y - 0.6 - (L1 + 0.1), 0.12, mat.struct, x + dx, (y - 0.6 + L1 + 0.1) / 2, z + dz));
+  box(1.45, 0.1, 1.1, mat.struct, x, y - 0.65, z);
+  pipe([[-6, y + 0.95, z], [x, y + 0.95, z], [x, y + 0.6, z]], 0.12, mat.pulpP, false);
+}
+const HOSE = new THREE.CatmullRomCurve3([[DS.x, DS.y - 0.88, DS.z], [DS.x, DS.y - 1.8, DS.z], [2.4, YC + 2.2, -2.5], [2.0, YC + 1.65, -1.6], [2.0, YC + 1.4, -1.35]].map(p => new THREE.Vector3(...p)));
+add(new THREE.TubeGeometry(HOSE, 64, 0.13, 16, false), mat.hose);
+const SPOOL = [[2.0, YC + 1.4, -1.35], [2.0, YC - 0.1, -1.35]];
+pipe(SPOOL, 0.13, mat.steel, false);
+add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), mat.steelD, 2.0, YC + 1.4, -1.35);
+export const FEED = [[-6, DS.y + 0.95, DS.z], [DS.x, DS.y + 0.95, DS.z], [DS.x, DS.y - 0.4, DS.z], ...HOSE.getPoints(24).slice(1).map(v => v.toArray()), SPOOL[1]];
+anchors.ds = [DS.x - 0.75, DS.y, DS.z + 0.6];
+anchors.hose = HOSE.getPoint(0.45).toArray();
+anchors.inj = [2.0, YC + 1.0, -1.35];
+anchors.feed = anchors.hose;
+
+// bomba de vácuo dedicada (anel líquido) logo abaixo do filtro + separador
+export const PX = 3.7, PZ = 5.8;
+export const VACP = [[LEN / 2 + 1.1, L1 + 0.1, 0], [PX, 3.25, 0], [PX, 3.25, PZ], [PX, 1.45, PZ]];
+pipe(VACP, 0.16, mat.vac, false);
+{
+  const X = PX, red = M({ color: '#C8102E', metalness: .35, roughness: .4 });
+  box(3.4, 0.22, 1.5, mat.steelD, X + 0.55, 0.11, PZ);
+  const bd = add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 36), red, X, 0.85, PZ); bd.rotation.z = Math.PI / 2;
+  [-0.62, 0.62].forEach(dx => { const c = add(new THREE.CylinderGeometry(0.66, 0.66, 0.1, 36), red, X + dx, 0.85, PZ); c.rotation.z = Math.PI / 2; });
+  add(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 20), mat.steelD, X, 1.47, PZ);
+  rod([X + 0.68, 0.85, PZ], [X + 1.15, 0.85, PZ], 0.12, mat.steel);
+  const mo = add(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 30), mat.motor, X + 1.7, 0.75, PZ); mo.rotation.z = Math.PI / 2;
+  for (let k = 0; k < 7; k++) { const f = add(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 30), mat.motor, X + 1.3 + k * 0.13, 0.75, PZ); f.rotation.z = Math.PI / 2; }
+  box(0.5, 0.5, 0.9, mat.motor, X + 1.7, 0.35, PZ);
+  pipe([[X - 0.3, 1.4, PZ + 0.25], [X - 0.3, 1.8, PZ + 0.25], [X - 1.5, 1.8, PZ + 0.25], [X - 1.5, 1.55, PZ + 0.25]], 0.09, mat.steel, false);
+  add(new THREE.CylinderGeometry(0.38, 0.38, 1.3, 26), mat.tank, X - 1.5, 0.87, PZ + 0.25);
+  add(new THREE.PlaneGeometry(1.15, 0.29), M({ map: texLabel('BOMBA DE VÁCUO'), roughness: .5 }), X, 0.85, PZ + 0.62, ROOT, false);
+  anchors.pump = [X, 1.25, PZ + 0.5];
+  anchors.sep = [X - 1.5, 1.2, PZ + 0.63];
+  anchors.vacp = [PX, 3.25, 2.4];
+}
+// medidores na tubulação: transmissor (corpo + mostrador + etiqueta), voltado para +z
+function gauge(x, y, z, lab, side = 'z') {
+  const d = side === 'z' ? [0, 0, 1] : [1, 0, 0];
+  rod([x, y, z], [x + d[0] * 0.3, y, z + d[2] * 0.3], 0.04, mat.steelD, 10);
+  const g = add(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 28), mat.steel, x + d[0] * 0.37, y, z + d[2] * 0.37);
+  if (side === 'z') g.rotation.x = Math.PI / 2; else g.rotation.z = Math.PI / 2;
+  const fc = add(new THREE.CircleGeometry(0.16, 28), M({ color: '#ffffff', emissive: '#22c55e', emissiveIntensity: .5 }), x + d[0] * 0.44, y, z + d[2] * 0.44, ROOT, false);
+  if (side !== 'z') fc.rotation.y = Math.PI / 2;
+  const tg = add(new THREE.PlaneGeometry(0.36, 0.15), M({ map: texLabel(lab, '#FFC000', '#00335A', 256, 108) }), x + d[0] * 0.37, y + 0.32, z + d[2] * 0.37, ROOT, false);
+  if (side !== 'z') tg.rotation.y = Math.PI / 2;
+  return [x + d[0] * 0.44, y, z + d[2] * 0.44];
+}
+anchors.ptv = gauge(PX, 2.15, PZ + 0.05, 'PT');
+
+// água aquecida da bomba: separador → sobe até o mezanino → diluição (mangote) ou spray
+export const RX = 5.4, RZ = -1.35, HY = YC + 1.0, SPY = YC + 1.95;
+export const HOT0 = [[PX - 1.5, 1.52, PZ + 0.25], [PX - 1.5, 3.3, PZ + 0.25], [PX - 1.5, 3.3, RZ], [RX, 3.3, RZ], [RX, HY, RZ]];
+export const HOTA = [[RX, HY, RZ], [2.0, HY, RZ], [2.0, YC - 0.1, RZ]];
+export const HOTB = [[RX, HY, RZ], [RX, SPY, RZ], [RX, SPY, 0.95], [3.4, SPY, 0.95], [2.55, SPY, 0.95]];
+pipe(HOT0, 0.085, mat.hot, false); pipe(HOTA.slice(0, 2), 0.085, mat.hot, false); pipe(HOTB.slice(0, 4), 0.085, mat.hot, false);
+add(new THREE.SphereGeometry(0.11, 16, 12), mat.hot, 2.0, HY, RZ);
+{
+  // medidor de vazão (FT): carretel flangeado com conversor
+  const fy = L1 + 1.0;
+  add(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 24), mat.navy, RX, fy, RZ);
+  [-0.23, 0.23].forEach(dy => add(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 24), mat.steelD, RX, fy + dy, RZ));
+  box(0.22, 0.2, 0.14, mat.steel, RX, fy, RZ + 0.25);
+  add(new THREE.PlaneGeometry(0.16, 0.1), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7 }), RX, fy, RZ + 0.325, ROOT, false);
+  add(new THREE.PlaneGeometry(0.36, 0.15), M({ map: texLabel('FT', '#FFC000', '#00335A', 256, 108) }), RX, fy + 0.3, RZ + 0.27, ROOT, false);
+  anchors.ft = [RX, fy, RZ + 0.33];
+  anchors.ptw = gauge(RX, L1 + 1.85, RZ, 'PT');
+  // válvula de controle (diluição) com atuador
+  const vx = 4.1;
+  box(0.3, 0.26, 0.26, mat.steelD, vx, HY, RZ);
+  rod([vx, HY + 0.13, RZ], [vx, HY + 0.42, RZ], 0.03, mat.steel, 10);
+  const act = add(new THREE.SphereGeometry(0.24, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat.yellow, vx, HY + 0.42, RZ);
+  add(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 24), mat.yellow, vx, HY + 0.42, RZ);
+  add(new THREE.PlaneGeometry(0.4, 0.15), M({ map: texLabel('FV', '#FFC000', '#00335A', 256, 108) }), vx, HY + 0.85, RZ, ROOT, false);
+  anchors.fv = [vx, HY + 0.3, RZ];
+  // válvula de bloqueio do ramal do spray
+  const by = SPY, bz = -0.2;
+  box(0.24, 0.24, 0.3, mat.steelD, RX, by, bz);
+  rod([RX, by + 0.12, bz], [RX, by + 0.3, bz], 0.025, mat.steel, 8);
+  add(new THREE.TorusGeometry(0.13, 0.02, 8, 20), mat.yellow, RX, by + 0.32, bz).rotation.x = Math.PI / 2;
+  anchors.xv = [RX, by, bz];
+  anchors.riser = [RX, L1 + 1.4, RZ];
+  anchors.spray = [3.0, SPY, 0.95];
+}
 
 // destaque "filtro espelho": moldura luminosa no piso + placa elevada
 export const HALO = new THREE.Group(); scene.add(HALO);

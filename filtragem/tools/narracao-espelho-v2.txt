@@ -1,0 +1,20 @@
+f00|Filtro espelho: o filtro que vai ditar o momento certo da limpeza.
+f01|Hoje, se alguém perguntar qual é o melhor momento para limpar um filtro, nós não sabemos responder.
+f02|Se a limpeza demora, a produtividade cai, e o filtro passa horas produzindo abaixo do seu potencial.
+f03|Se limpamos toda hora, cada limpeza deixa o filtro de vinte a trinta minutos parado. E isso se repete em vários filtros, todos os dias.
+f04|O filtro espelho resolve esse dilema. É um filtro instrumentado, e o tempo de limpeza definido nele será replicado para todos os outros. Serão dois: o Filtro nove, na Usina três, e o Filtro dezenove, na Usina quatro.
+f05|Logo abaixo do filtro, uma balança mede a produção em toneladas por hora. E medidores de temperatura e de densidade acompanham a polpa.
+f06|Quem dita a limpeza é a produtividade. O filtro limpo produz cem toneladas por hora. Ele é acompanhado continuamente e, quando chega a setenta, é hora de limpar.
+f07|Depois da limpeza, ele volta a produzir, e a balança mostra se a limpeza foi boa: se a produtividade voltou, ou não.
+f08|Quando a limpeza já não recupera a produtividade, o recado é claro: não adianta mais limpar. É hora da troca geral.
+f09|A decisão tomada no filtro espelho é replicada para os demais filtros. Com base em dados, e não em tentativa.
+b1|No filtro espelho, a interligação de vácuo é fechada: cada filtro espelho fica com a sua própria bomba de vácuo, isolada, logo abaixo do filtro.
+b2|Com a bomba isolada, um medidor de pressão mostra o vácuo só desse filtro. Se a superfície muda, vemos o que acontece com a pressão de vácuo. E passamos a rastrear a eficiência da bomba.
+h1|A água que sai da bomba de vácuo sai aquecida. E ela nem alimenta a torre: sobe por uma tubulação com medidores de pressão e de vazão.
+h2|Lá em cima, na D S, a polpa desce por um mangote até o Filtro nove. A água aquecida dilui a polpa na saída desse mangote.
+h3|A vazão dessa água é controlada pelo medidor de densidade do filtro: é a densidade que define quanto diluir.
+h4|A mesma água aquecida também pode ir para o spray. A diferença: no mangote, a diluição reduz a produtividade. No spray, não há redução de produtividade: ele serve, principalmente, para eliminar as trincas da torta.
+k1|E a balança fecha o circuito. Com ela, fazemos o controle da limpeza e avaliamos a produtividade em função da densidade e da mudança de superfície.
+f12|No futuro, um sensor de umidade completa o conjunto: produtividade, temperatura, densidade, vácuo, vazão e umidade. Assim, a gente cerca tudo.
+f10|Numa simulação com esses números, limpar no ponto certo rende cerca de sete por cento a mais do que limpar tarde, e oito por cento a mais do que limpar toda hora. São mais de cem toneladas por dia, em cada filtro.
+f13|Filtro espelho: limpeza no momento certo, mais produção e decisões baseadas em dados.

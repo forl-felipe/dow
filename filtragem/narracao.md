@@ -32,27 +32,17 @@ E a água que sobra não volta mais para a torre: ela segue direto para o espess
 
 ---
 
-## Vídeo 2 – Filtro Espelho (Filtro 9)
+## Vídeo 2 – Filtro Espelho (Filtros 9 e 19) · versão 2
 
-Arquivo: `filtro-espelho.mp4` (122 s). Cena: `espelho/` (`node espelho/render.js video saida.mp4 30`).
-Voz: Piper TTS, `pt_BR-faber-medium`. Entre parênteses, o início de cada fala (s).
-
-| # | Início | Fala |
-|---|---|---|
-| 00 | 1,2 | Filtro espelho: o filtro que vai ditar o momento certo da limpeza. |
-| 01 | 7,0 | Hoje, se alguém perguntar qual é o melhor momento para limpar um filtro, nós não sabemos responder. |
-| 02 | 13,0 | Se a limpeza demora, a produtividade cai, e o filtro passa horas produzindo abaixo do seu potencial. |
-| 03 | 19,2 | Se limpamos toda hora, cada limpeza deixa o filtro de vinte a trinta minutos parado. E isso se repete em vários filtros, todos os dias. |
-| 04 | 28,6 | O filtro espelho resolve esse dilema. É um filtro instrumentado, e o tempo de limpeza definido nele será replicado para todos os outros. Serão dois: um na Usina três e outro na Usina quatro. |
-| 05 | 41,2 | Logo abaixo do filtro, uma balança mede a produção em toneladas por hora. E medidores de temperatura e de densidade acompanham a polpa. |
-| 06 | 50,2 | Quem dita a limpeza é a produtividade. O filtro limpo produz cem toneladas por hora. Ele é acompanhado continuamente e, quando chega a setenta, é hora de limpar. |
-| 07 | 60,6 | Depois da limpeza, ele volta a produzir, e a balança mostra se a limpeza foi boa: se a produtividade voltou, ou não. |
-| 08 | 68,0 | Quando a limpeza já não recupera a produtividade, o recado é claro: não adianta mais limpar. É hora da troca geral. |
-| 09 | 76,2 | A decisão tomada no filtro espelho é replicada para os demais filtros. Com base em dados, e não em tentativa. |
-| 10 | 84,6 | Numa simulação com esses números, limpar no ponto certo rende cerca de sete por cento a mais do que limpar tarde, e oito por cento a mais do que limpar toda hora. São mais de cem toneladas por dia, em cada filtro. |
-| 11 | 97,4 | E, com a balança, vamos saber também o que acontece com a produtividade, diluindo ou não a polpa. |
-| 12 | 103,8 | No futuro, um sensor de umidade completa o conjunto: produtividade, temperatura, densidade e umidade. Assim, a gente cerca tudo. |
-| 13 | 113,4 | Filtro espelho: limpeza no momento certo, mais produção e decisões baseadas em dados. |
+Arquivo: `filtro-espelho.mp4` (191,8 s). Cena: `espelho/` (`node espelho/render.js video saida.mp4 30`).
+Falas: `tools/narracao-espelho-v2.txt`. Roteiro completo, análise do comentário técnico e pontos a confirmar: `espelho/roteiro-v2.md`.
+Novidades da v2:
+- bomba de vácuo dedicada e isolada, com PT de vácuo;
+- água aquecida da bomba que não vai para a torre, com PT e FT;
+- diluição na saída do mangote vindo da DS, com vazão controlada pelo DT;
+- desvio para o spray (sem redução de produtividade, contra trincas);
+- a balança fechando o circuito;
+- ganhos no final.
 
 ### Ganhos (simulação ilustrativa – `tools/ganhos_espelho.py`)
 
