@@ -10,6 +10,7 @@ PRONUNCIA = [
     (r'\bIbram\b', 'Íbram'),
     (r'\bProctor Fagerberg\b', 'Próctor Fáguerbérg'),
     (r'\bC setenta\b', 'cê setenta'),
+    (r'\bNORMAM\b', 'nórmam'),          # norma da Marinha, lida como palavra
 ]
 for l in open('tools/narracao.txt', encoding='utf-8'):
     if '|' not in l: continue

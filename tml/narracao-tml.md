@@ -43,15 +43,19 @@ node render.js video tml.mp4 30           # vídeo sem áudio
 | 202.2 | Abaixo do TML, com a folga exigida, a carga é liberada para o embarque. Acima, ela não embarca. |
 | 210.3 | Para garantir a confiabilidade, o aparato é verificado todo mês, a curva é atualizada em até seis meses, e os nossos analistas passam por prova de proficiência. |
 | 220.7 | Por trás de cada navio que parte do nosso porto com segurança, existe o trabalho rigoroso do nosso laboratório. |
-| 228.1 | Nós, do laboratório da Samarco, agradecemos a sua compreensão. Para mais esclarecimentos, procure a equipe dos nossos laboratórios. |
+| 229.2 | E esse trabalho tem reconhecimento oficial. Além dos certificados de cada embarque, a Samarco é certificada pela Marinha do Brasil em dois certificados: o de controle de umidade e o de teste de TML, com validade de cinco anos. |
+| 243.9 | Essa certificação segue requisitos rigorosos, regidos pela NORMAM trezentos e vinte e um, da Diretoria de Portos e Costas da Marinha do Brasil. |
+| 253.7 | Nós, do laboratório da Samarco, agradecemos a sua compreensão. Para mais esclarecimentos, procure a equipe dos nossos laboratórios. |
 
-Versão enxuta (3min59s): foco no ensaio de TML; o controle de umidade (pátio e embarque) fica resumido. A versão longa (7min32s) está no histórico do git (commit anterior).
+Versão enxuta (4min24s, com a certificação pela Marinha no final): foco no ensaio de TML; o controle de umidade (pátio e embarque) fica resumido. A versão longa (7min32s) está no histórico do git (commit anterior).
 
 ## Fontes
 
 - **SMIN-POP-GEA-237 rev. 06** — Procedimento Proctor Fagerberg (Laboratório de Controle de Embarque / Controle da Produção).
 - **Workshop Ibram Conim (maio/2026)** — "Controle de umidade · Finos de minério Ponta Ubu" (GEA).
 - Código IMSBC (IMO); NBR/ISO 3082 (amostragem e preparação); NBR/ISO 3087 (teor de umidade de um lote); Guia TML Ibram.
+
+- **Certificação pela Marinha do Brasil** — informação do colega do laboratório: dois certificados (controle de umidade e teste de TML), validade de 5 anos, requisitos da NORMAM-321 da Diretoria de Portos e Costas (DPC). O PDF da norma (link enviado) não pôde ser aberto neste ambiente; o texto do vídeo segue exatamente a informação recebida.
 
 ## Números usados (todos das fontes acima)
 
@@ -78,6 +82,8 @@ Versão enxuta (3min59s): foco no ensaio de TML; o controle de umidade (pátio e
 | Sensor infravermelho e medição robotizada em campo (em desenvolvimento/validação) | Workshop, slide 14 |
 
 ## Pontos a confirmar
+
+- **Certificação Marinha:** o vídeo diz que os **dois** certificados (umidade e TML) têm validade de 5 anos. Se os 5 anos valerem só para o de TML, ajustar a fala. A validade de 5 anos é da certificação da Samarco pela Marinha; não confundir com o certificado de TML de cada embarque (6 meses), que o vídeo continua citando — por isso a fala diz "além dos certificados de cada embarque".
 
 - **Correção em relação à v2:** a v2 citava o Proctor-Fagerberg *modificado* (martelo de 150 g, 80% de saturação). O procedimento da Samarco usa o **C70** (350 g, 70%) — corrigido nesta versão.
 - "No mínimo oito análises": o slide não diz se é por porão ou por embarque; o vídeo não especifica.

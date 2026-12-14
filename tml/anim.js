@@ -409,6 +409,34 @@ const RIGR = ['Ensaios feitos com rigor', 'Código IMSBC · Guia TML Ibram · IS
   tx(g, 1106, y, s, { 'font-size': 25, 'font-weight': 700, fill: '#fff' }); return g;
 });
 
+/* ---- 14b. certificação pela Marinha do Brasil (NORMAM-321/DPC) ---- */
+const gMB = el('g', { opacity: 0 }, gPan);
+el('rect', { width: 1920, height: 1080, fill: 'url(#gVig)' }, gMB);
+el('rect', { x: 1000, y: 220, width: 860, height: 650, rx: 16, fill: H.azul, filter: 'url(#sh)' }, gMB);
+tx(gMB, 1050, 290, 'RECONHECIMENTO OFICIAL', { 'font-size': 20, 'font-weight': 800, fill: H.amarelo, 'letter-spacing': 3 });
+tx(gMB, 1050, 348, 'Certificada pela Marinha do Brasil', { 'font-size': 38, 'font-weight': 800, fill: '#fff' });
+tx(gMB, 1050, 388, 'além dos certificados de cada embarque', { 'font-size': 22, fill: '#CFE3F1' });
+const MBC = [['Controle de umidade', 'drop'], ['Teste de TML', 'lab']].map(([a, ic], i) => {
+  const g = el('g', { opacity: 0 }, gMB), x = 1050 + i * 400, y = 430;
+  el('rect', { x, y, width: 370, height: 250, rx: 14, fill: '#fff' }, g);
+  el('path', { d: `M${x + 40},${y + 34} h70 l30,30 v100 h-100 Z`, fill: '#F4F7FA', stroke: H.azul, 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, g);
+  el('path', { d: `M${x + 110},${y + 34} v30 h30`, fill: 'none', stroke: H.azul, 'stroke-width': 3.5 }, g);
+  for (let k = 0; k < 3; k++) el('line', { x1: x + 58, x2: x + 122 - (k % 2) * 22, y1: y + 86 + k * 22, y2: y + 86 + k * 22, stroke: H.linha, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+  const seal = el('g', { opacity: 0 }, g); el('circle', { cx: x + 138, cy: y + 158, r: 26, fill: H.amarelo, stroke: H.azul, 'stroke-width': 3.5 }, seal);
+  el('path', { d: `M${x + 126},${y + 159} l8,9 l17,-19`, fill: 'none', stroke: H.azul, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, seal);
+  tx(g, x + 190, y + 80, 'Certificado', { 'font-size': 20, fill: H.cinza });
+  tx(g, x + 190, y + 112, a.split(' ').slice(0, 2).join(' '), { 'font-size': 26, 'font-weight': 800, fill: H.azul });
+  if (a.split(' ').length > 2) tx(g, x + 190, y + 142, a.split(' ').slice(2).join(' '), { 'font-size': 26, 'font-weight': 800, fill: H.azul });
+  const val = el('g', { opacity: 0 }, g);
+  el('rect', { x: x + 24, y: y + 196, width: 322, height: 38, rx: 19, fill: '#E6EEF5' }, val);
+  tx(val, x + 185, y + 222, 'validade de 5 anos', { 'font-size': 21, 'font-weight': 800, fill: H.azul, 'text-anchor': 'middle' });
+  return { g, seal, val };
+});
+const mbN = el('g', { opacity: 0 }, gMB);
+el('rect', { x: 1050, y: 720, width: 770, height: 110, rx: 18, fill: 'none', stroke: H.amarelo, 'stroke-width': 2.5 }, mbN);
+tx(mbN, 1435, 766, 'Requisitos rigorosos da NORMAM-321', { 'font-size': 30, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
+tx(mbN, 1435, 806, 'Diretoria de Portos e Costas · Marinha do Brasil', { 'font-size': 22, fill: '#CFE3F1', 'text-anchor': 'middle' });
+
 /* ---- 15. de Germano a Ubu (minerodutos) ---- */
 const gMap = panel(1040, 240, 820, 640, 'De Germano a Ubu', 'o caminho do nosso concentrado');
 el('rect', { x: 1072, y: 350, width: 756, height: 290, rx: 12, fill: '#EAF2E6' }, gMap);
@@ -703,11 +731,12 @@ el('image', { href: './logo-branca.svg', x: 820, y: 210, width: 280, height: 61 
 tx(gEnd, 960, 380, 'NÓS, DO LABORATÓRIO DA SAMARCO', { 'font-size': 26, 'font-weight': 800, fill: H.amarelo, 'text-anchor': 'middle', 'letter-spacing': 3 });
 tx(gEnd, 960, 500, 'Agradecemos a sua compreensão', { 'font-size': 72, 'font-weight': 800, fill: '#fff', 'text-anchor': 'middle' });
 const endP = el('g', null, gEnd);
-['Proctor-Fagerberg C70', 'IMSBC · ISO 3082 · ISO 3087', 'Segurança do porto ao destino'].forEach((s, i) => {
-  const w = [400, 440, 460][i], x = [280, 710, 1180][i]; const g = el('g', null, endP);
+{ const ws = [330, 380, 500, 410], gap = 24; let x = (1920 - ws.reduce((a, b) => a + b) - gap * 3) / 2;
+['Proctor-Fagerberg C70', 'IMSBC · ISO 3082 · ISO 3087', 'Certificada pela Marinha · NORMAM-321', 'Segurança do porto ao destino'].forEach((s, i) => {
+  const w = ws[i]; const g = el('g', null, endP);
   el('rect', { x, y: 640, width: w, height: 62, rx: 31, fill: 'none', stroke: H.amarelo, 'stroke-width': 2.5 }, g);
-  tx(g, x + w / 2, 680, s, { 'font-size': 23, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' });
-});
+  tx(g, x + w / 2, 680, s, { 'font-size': 22, 'font-weight': 600, fill: '#fff', 'text-anchor': 'middle' }); x += w + gap;
+}); }
 const endT = el('g', null, gEnd);
 tx(endT, 960, 805, 'Para mais esclarecimentos,', { 'font-size': 38, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
 tx(endT, 960, 858, 'procure a equipe dos nossos laboratórios', { 'font-size': 38, 'font-weight': 700, fill: H.amarelo, 'text-anchor': 'middle' });
@@ -984,8 +1013,12 @@ function render(t) {
   // método
   const meO = win(t, N['13'] + 0.3, N['13'] + 3.7, .5); op(gMet, meO); tr(gMet, (1 - eo(meO)) * 40, 0); METR.forEach((g, i) => op(g, seg(t, N['13'] + [0.8, 1.5, 2.2][i], N['13'] + [1.2, 1.9, 2.6][i])));
   // trabalho do laboratório
-  op(gRig, win(t, N['rig'] + 0.3, N['fim'] - 0.2, .6)); RIGR.forEach((g, i) => { const a = N['rig'] + [0.8, 1.8, 2.8, 3.8][i]; op(g, seg(t, a, a + 0.4)); });
+  op(gRig, win(t, N['rig'] + 0.3, N['mb'] - 0.2, .6)); RIGR.forEach((g, i) => { const a = N['rig'] + [0.8, 1.8, 2.8, 3.8][i]; op(g, seg(t, a, a + 0.4)); });
 
+  // certificação Marinha
+  { const mO = win(t, N['mb'] + 0.3, N['fim'] - 0.2, .6); op(gMB, mO); tr(gMB, (1 - eo(mO)) * 40, 0);
+    MBC.forEach((c, i) => { const b = N['mb'] + 3.4 + i * 0.5, a = N['mb'] + [9.4, 10.7][i]; op(c.g, seg(t, b, b + 0.5)); tr(c.g, 0, (1 - eo(seg(t, b, b + 0.5))) * 20); op(c.seal, seg(t, a, a + 0.4)); op(c.val, seg(t, N['mb'] + 12.0, N['mb'] + 12.5)); });
+    op(mbN, seg(t, N['mb2'] + 0.6, N['mb2'] + 1.2)); }
   // --- pátio ---
   op(gMap, 0); op(gInc, 0);
   const paO = win(t, N['y4'] + 0.4, WIPE[2] - 0.1, .5); op(gPat, paO); tr(gPat, (1 - eo(paO)) * 40, 0);
