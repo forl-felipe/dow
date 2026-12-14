@@ -59,7 +59,8 @@ Em negrito estão as seções novas, que saíram do comentário.
 ## 4. Itens novos na cena 3D (`espelho/cena.js`)
 
 - **DS** no alto, com **mangote** até o carretel de saída sobre o tanque do Filtro 9.
-- **Bomba de vácuo dedicada** (anel líquido, motor e separador) no térreo, ligada ao cabeçote de vácuo do filtro, com **PT de vácuo**.
+- **Três andares**: filtros no mezanino (y = 4), correia na laje intermediária (y = 0) e bombas de vácuo no andar de baixo (y = −4,4).
+- **Bomba de vácuo dedicada** (anel líquido, motor e separador) no andar de baixo, sob a correia, ligada ao cabeçote de vácuo do filtro, com **PT de vácuo**.
 - **Linha de água aquecida** (laranja) saindo do separador. Ela sobe com **FT** e **PT** e depois se divide em dois ramais:
   - **diluição**, com válvula de controle **FV** comandada pelo DT, até a saída do mangote;
   - **spray**, com válvula de bloqueio, até o barrilete de lavagem.

@@ -115,9 +115,26 @@ export const screenMat = () => M({ color: '#0E1E2A', emissive: '#18c25a', emissi
 /* ============================================================
    Geometria geral: piso térreo, mezanino (y = L1), correia
    ============================================================ */
-export const L1 = 4.0, BELT_Y = 1.25, BZ = 0.0;
+// três andares: filtros (y = L1) · correia (y = 0) · bombas de vácuo (y = LB)
+export const L1 = 4.0, BELT_Y = 1.25, BZ = 0.0, LB = -4.4;
 export const anchors = {};
-const ground = add(new THREE.PlaneGeometry(240, 240), mat.concrete, 0, 0, 0); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+const ground = add(new THREE.PlaneGeometry(240, 240), mat.concrete, 0, LB, 0); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+// laje do andar da correia (y = 0) + vigas, pilares até o andar das bombas
+{
+  const SZ0 = -4.4, SZ1 = 7.0, sz = (SZ0 + SZ1) / 2;
+  box(48, 0.24, SZ1 - SZ0, mat.concrete, 0, -0.12, sz);
+  box(48.1, 0.3, 0.12, mat.yellow, 0, -0.08, SZ1 + 0.03);
+  for (let x = -24; x <= 24; x += 6) {
+    box(0.3, 0.5, SZ1 - SZ0, mat.struct, x, -0.49, sz);
+    [-4.0, 4.0, 6.7].forEach(z => box(0.4, -LB - 0.24, 0.4, mat.struct, x, (LB - 0.24) / 2, z));
+  }
+  [-4.0, 4.0, 6.7].forEach(z => box(48, 0.45, 0.26, mat.struct, 0, -0.47, z));
+  // guarda-corpo frontal do andar da correia
+  for (let x = -24; x <= 24; x += 1.5) rod([x, 0, SZ1 - 0.1], [x, 1.1, SZ1 - 0.1], 0.035, mat.yellow, 8);
+  rod([-24, 1.1, SZ1 - 0.1], [24, 1.1, SZ1 - 0.1], 0.04, mat.yellow, 10); rod([-24, 0.55, SZ1 - 0.1], [24, 0.55, SZ1 - 0.1], 0.03, mat.yellow, 8);
+  const lamp = new THREE.PointLight('#fff4e0', 28, 22, 1.6); lamp.position.set(3.5, LB + 3.4, 3.0); scene.add(lamp);
+  const lamp2 = new THREE.PointLight('#fff4e0', 14, 20, 1.6); lamp2.position.set(-6, LB + 3.4, 2.0); scene.add(lamp2);
+}
 
 // mezanino em grade
 const MX0 = -24, MX1 = 24, MZ0 = -4.0, MZ1 = 4.0;
@@ -282,10 +299,11 @@ anchors.inj = [2.0, YC + 1.0, -1.35];
 anchors.feed = anchors.hose;
 
 // bomba de vácuo dedicada (anel líquido) logo abaixo do filtro + separador
-export const PX = 3.7, PZ = 5.8;
-export const VACP = [[LEN / 2 + 1.1, L1 + 0.1, 0], [PX, 3.25, 0], [PX, 3.25, PZ], [PX, 1.45, PZ]];
+export const PX = 3.7, PZ = 1.6;
+export const VACP = [[LEN / 2 + 1.1, L1 + 0.1, 0], [PX, 3.25, 0], [PX, 3.25, PZ], [PX, LB + 1.45, PZ]];
 pipe(VACP, 0.16, mat.vac, false);
 {
+  const PG = new THREE.Group(); PG.position.y = LB; scene.add(PG); ROOT = PG;   // andar das bombas
   const X = PX, red = M({ color: '#C8102E', metalness: .35, roughness: .4 });
   box(3.4, 0.22, 1.5, mat.steelD, X + 0.55, 0.11, PZ);
   const bd = add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 36), red, X, 0.85, PZ); bd.rotation.z = Math.PI / 2;
@@ -298,9 +316,10 @@ pipe(VACP, 0.16, mat.vac, false);
   pipe([[X - 0.3, 1.4, PZ + 0.25], [X - 0.3, 1.8, PZ + 0.25], [X - 1.5, 1.8, PZ + 0.25], [X - 1.5, 1.55, PZ + 0.25]], 0.09, mat.steel, false);
   add(new THREE.CylinderGeometry(0.38, 0.38, 1.3, 26), mat.tank, X - 1.5, 0.87, PZ + 0.25);
   add(new THREE.PlaneGeometry(1.15, 0.29), M({ map: texLabel('BOMBA DE VÁCUO'), roughness: .5 }), X, 0.85, PZ + 0.62, ROOT, false);
-  anchors.pump = [X, 1.25, PZ + 0.5];
-  anchors.sep = [X - 1.5, 1.2, PZ + 0.63];
-  anchors.vacp = [PX, 3.25, 2.4];
+  anchors.pump = [X, LB + 1.25, PZ + 0.5];
+  anchors.sep = [X - 1.5, LB + 1.2, PZ + 0.63];
+  anchors.vacp = [PX, LB + 2.9, PZ];
+  ROOT = scene;
 }
 // medidores na tubulação: transmissor (corpo + mostrador + etiqueta), voltado para +z
 function gauge(x, y, z, lab, side = 'z') {
@@ -314,11 +333,12 @@ function gauge(x, y, z, lab, side = 'z') {
   if (side !== 'z') tg.rotation.y = Math.PI / 2;
   return [x + d[0] * 0.44, y, z + d[2] * 0.44];
 }
-anchors.ptv = gauge(PX, 2.15, PZ + 0.05, 'PT');
+anchors.lvF = [-3.6, L1 + 0.15, 3.6]; anchors.lvC = [-3.6, 0.05, 5.4]; anchors.lvB = [-0.5, LB + 0.05, 4.2];
+anchors.ptv = gauge(PX, LB + 2.15, PZ + 0.05, 'PT');
 
 // água aquecida da bomba: separador → sobe até o mezanino → diluição (mangote) ou spray
 export const RX = 5.4, RZ = -1.35, HY = YC + 1.0, SPY = YC + 1.95;
-export const HOT0 = [[PX - 1.5, 1.52, PZ + 0.25], [PX - 1.5, 3.3, PZ + 0.25], [PX - 1.5, 3.3, RZ], [RX, 3.3, RZ], [RX, HY, RZ]];
+export const HOT0 = [[PX - 1.5, LB + 1.52, PZ + 0.25], [PX - 1.5, 3.3, PZ + 0.25], [PX - 1.5, 3.3, RZ], [RX, 3.3, RZ], [RX, HY, RZ]];
 export const HOTA = [[RX, HY, RZ], [2.0, HY, RZ], [2.0, YC - 0.1, RZ]];
 export const HOTB = [[RX, HY, RZ], [RX, SPY, RZ], [RX, SPY, 0.95], [3.4, SPY, 0.95], [2.55, SPY, 0.95]];
 pipe(HOT0, 0.085, mat.hot, false); pipe(HOTA.slice(0, 2), 0.085, mat.hot, false); pipe(HOTB.slice(0, 4), 0.085, mat.hot, false);

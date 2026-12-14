@@ -641,10 +641,10 @@ const CUTS = [PC.B, PC.E, PC.F, PC.G];
 const NARR = { f00: 1.2, f01: 7.0, f02: 13.0, f03: 19.2, f04: 28.6, f05: 42.5, f06: 51.5, f07: 61.9, f08: 69.3, f09: 77.5, b1: 86.7, b2: 95.6, h1: 108.7, h2: 117.5, h3: 126.3, h4: 133.2, k1: 148.5, f12: 159.0, f10: 170.5, f13: 183.6 };
 
 const SH2 = {
-  PUMPW: [V(-7.0, 7.2, 22.0), V(2.0, 3.9, 2.0)],
-  PUMPC: [V(9.6, 3.7, 12.8), V(3.4, 1.5, 5.4)],
-  PTV: [V(6.9, 2.9, 10.0), V(3.2, 1.9, 5.6)],
-  HOT1: [V(11.6, 4.6, 13.6), V(4.2, 2.6, 2.6)],
+  PUMPW: [V(-5.0, 4.6, 27.0), V(1.4, 0.9, 1.0)],
+  PUMPC: [V(9.2, -1.3, 11.2), V(3.4, -3.3, 1.6)],
+  PTV: [V(6.8, -1.8, 6.6), V(3.3, -2.5, 1.6)],
+  HOT1: [V(10.6, -0.4, 13.8), V(3.2, -1.6, 1.6)],
   HOT2: [V(11.4, 6.6, 7.4), V(4.6, 5.6, -1.2)],
   DSV: [V(10.2, 12.0, 9.6), V(2.4, 7.6, -1.6)],
   CTRL: [V(6.0, 8.4, 10.4), V(2.6, 6.3, -0.3)],
@@ -676,8 +676,11 @@ function mkTag(tg, parent) {
   return tg;
 }
 const NTAGS = [
-  { a: 87.4, b: 95.0, k: anchors.pump, dx: 130, dy: -170, t: 'Bomba de vácuo dedicada · Filtro 9', bg: '#A50E26' },
-  { a: 88.4, b: 94.8, k: anchors.vacp, dx: -120, dy: -70, t: 'Linha de vácuo do filtro' },
+  { a: 86.2, b: 90.4, k: anchors.lvF, dx: -150, dy: -60, t: 'Andar dos filtros' },
+  { a: 86.6, b: 90.4, k: anchors.lvC, dx: -150, dy: -40, t: 'Andar da correia' },
+  { a: 87.0, b: 90.4, k: anchors.lvB, dx: -150, dy: -50, t: 'Andar das bombas de vácuo', bg: '#A50E26' },
+  { a: 90.6, b: 95.0, k: anchors.pump, dx: 130, dy: -170, t: 'Bomba de vácuo dedicada · Filtro 9', bg: '#A50E26' },
+  { a: 91.0, b: 94.8, k: anchors.vacp, dx: -120, dy: -70, t: 'Linha de vácuo do filtro' },
   { a: 97.0, b: 106.8, k: anchors.ptv, dx: 120, dy: -130, t: 'PT · pressão de vácuo' },
   { a: 109.8, b: 113.8, k: anchors.sep, dx: 120, dy: -170, t: 'Água aquecida que sai da bomba', bg: HOT },
   { a: 114.0, b: 117.0, k: anchors.ptw, dx: 120, dy: -50, t: 'PT · pressão' },
@@ -689,7 +692,7 @@ const NTAGS = [
   { a: 127.8, b: 132.6, k: anchors.fv, dx: 130, dy: -100, t: 'Válvula de controle da vazão', bg: HOT },
   { a: 134.6, b: 146.6, k: anchors.spray, dx: -170, dy: -100, t: 'Spray', bg: HOT },
   { a: 135.2, b: 146.6, k: anchors.inj, dx: -60, dy: -170, t: 'Mangote', bg: HOT },
-  { a: 148.8, b: 157.8, k: anchors.scale, dx: 200, dy: -150, t: 'Balança: produção do Filtro 9 (t/h)', live: true },
+  { a: 148.8, b: 157.8, k: anchors.scale, dx: -60, dy: -250, t: 'Balança: produção do Filtro 9 (t/h)', live: true },
 ].map(tg => mkTag(tg, gNew));
 const NSTEPS = [
   { a: 86.4, b: 95.2, n: '05', t: 'Bomba de vácuo dedicada', d: ['Interligação de vácuo fechada: cada filtro espelho', 'com a sua própria bomba, isolada, logo abaixo do filtro.'] },
