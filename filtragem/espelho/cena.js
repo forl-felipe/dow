@@ -20,7 +20,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color('#E6ECF1');
-scene.fog = new THREE.Fog('#E6ECF1', 38, 95);
+scene.fog = new THREE.Fog('#E6ECF1', 70, 170);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.34;
@@ -151,7 +151,7 @@ rod([MX0, L1 + 1.2, MZ0 + 0.05], [MX1, L1 + 1.2, MZ0 + 0.05], 0.04, mat.yellow, 
 rod([MX0, L1 + 0.65, MZ0 + 0.05], [MX1, L1 + 0.65, MZ0 + 0.05], 0.03, mat.yellow, 8);
 
 /* ---------- correia + balança (térreo) ---------- */
-export const BELT = { x0: -3.4, x1: 11.5 };
+export const BELT = { x0: -0.8, x1: 6.6 };
 (function () {
   const { x0, x1 } = BELT, L = x1 - x0, cx = (x0 + x1) / 2;
   box(L, 0.07, 1.0, mat.belt, cx, BELT_Y, BZ);
@@ -160,10 +160,10 @@ export const BELT = { x0: -3.4, x1: 11.5 };
   for (let x = x0 + 0.3; x < x1; x += 0.8) rod([x, BELT_Y - 0.09, BZ - 0.55], [x, BELT_Y - 0.09, BZ + 0.55], 0.055, mat.steel, 10);
   [x0, x1].forEach(x => rod([x, BELT_Y - 0.05, BZ - 0.55], [x, BELT_Y - 0.05, BZ + 0.55], 0.19, mat.steelD, 20));
   // guias laterais (saias) na zona de carregamento
-  [-0.47, 0.47].forEach(dz => box(3.2, 0.32, 0.04, mat.steelD, -0.2, BELT_Y + 0.2, BZ + dz));
+  [-0.47, 0.47].forEach(dz => box(2.4, 0.32, 0.04, mat.steelD, 0.6, BELT_Y + 0.2, BZ + dz));
 })();
 // balança integradora: quadro amarelo com células de carga + rolos pesadores + indicador
-export const SCALE_X = 4.8;
+export const SCALE_X = 3.8;
 (function () {
   const x = SCALE_X;
   box(2.2, 0.12, 1.5, mat.yellow, x, BELT_Y - 0.32, BZ);
@@ -285,7 +285,7 @@ mat.hose = M({ color: '#23272b', metalness: .05, roughness: .78 });
   add(new THREE.PlaneGeometry(0.9, 0.42), M({ map: texLabel('DS', '#FFC000', '#00335A', 512, 240), roughness: .5 }), x, y + 0.05, z + 0.61, ROOT, false);
   [[-0.65, -0.5], [0.65, -0.5], [-0.65, 0.5], [0.65, 0.5]].forEach(([dx, dz]) => box(0.12, y - 0.6 - (L1 + 0.1), 0.12, mat.struct, x + dx, (y - 0.6 + L1 + 0.1) / 2, z + dz));
   box(1.45, 0.1, 1.1, mat.struct, x, y - 0.65, z);
-  pipe([[-6, y + 0.95, z], [x, y + 0.95, z], [x, y + 0.6, z]], 0.12, mat.pulpP, false);
+  pipe([[-23.6, y + 0.95, z], [x, y + 0.95, z], [x, y + 0.6, z]], 0.12, mat.pulpP, false);
 }
 const HOSE = new THREE.CatmullRomCurve3([[DS.x, DS.y - 0.88, DS.z], [DS.x, DS.y - 1.8, DS.z], [2.4, YC + 2.2, -2.5], [2.0, YC + 1.65, -1.6], [2.0, YC + 1.4, -1.35]].map(p => new THREE.Vector3(...p)));
 add(new THREE.TubeGeometry(HOSE, 64, 0.13, 16, false), mat.hose);
@@ -302,25 +302,43 @@ anchors.feed = anchors.hose;
 export const PX = 3.7, PZ = 1.6;
 export const VACP = [[LEN / 2 + 1.1, L1 + 0.1, 0], [PX, 3.25, 0], [PX, 3.25, PZ], [PX, LB + 1.45, PZ]];
 pipe(VACP, 0.16, mat.vac, false);
-{
+function buildPump(X, Z, main) {
   const PG = new THREE.Group(); PG.position.y = LB; scene.add(PG); ROOT = PG;   // andar das bombas
-  const X = PX, red = M({ color: '#C8102E', metalness: .35, roughness: .4 });
-  box(3.4, 0.22, 1.5, mat.steelD, X + 0.55, 0.11, PZ);
-  const bd = add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 36), red, X, 0.85, PZ); bd.rotation.z = Math.PI / 2;
-  [-0.62, 0.62].forEach(dx => { const c = add(new THREE.CylinderGeometry(0.66, 0.66, 0.1, 36), red, X + dx, 0.85, PZ); c.rotation.z = Math.PI / 2; });
-  add(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 20), mat.steelD, X, 1.47, PZ);
-  rod([X + 0.68, 0.85, PZ], [X + 1.15, 0.85, PZ], 0.12, mat.steel);
-  const mo = add(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 30), mat.motor, X + 1.7, 0.75, PZ); mo.rotation.z = Math.PI / 2;
-  for (let k = 0; k < 7; k++) { const f = add(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 30), mat.motor, X + 1.3 + k * 0.13, 0.75, PZ); f.rotation.z = Math.PI / 2; }
-  box(0.5, 0.5, 0.9, mat.motor, X + 1.7, 0.35, PZ);
-  pipe([[X - 0.3, 1.4, PZ + 0.25], [X - 0.3, 1.8, PZ + 0.25], [X - 1.5, 1.8, PZ + 0.25], [X - 1.5, 1.55, PZ + 0.25]], 0.09, mat.steel, false);
-  add(new THREE.CylinderGeometry(0.38, 0.38, 1.3, 26), mat.tank, X - 1.5, 0.87, PZ + 0.25);
-  add(new THREE.PlaneGeometry(1.15, 0.29), M({ map: texLabel('BOMBA DE VÁCUO'), roughness: .5 }), X, 0.85, PZ + 0.62, ROOT, false);
-  anchors.pump = [X, LB + 1.25, PZ + 0.5];
-  anchors.sep = [X - 1.5, LB + 1.2, PZ + 0.63];
-  anchors.vacp = [PX, LB + 2.9, PZ];
+  const red = M({ color: '#C8102E', metalness: .35, roughness: .4 });
+  box(3.4, 0.22, 1.5, mat.steelD, X + 0.55, 0.11, Z);
+  const bd = add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 36), red, X, 0.85, Z); bd.rotation.z = Math.PI / 2;
+  [-0.62, 0.62].forEach(dx => { const c = add(new THREE.CylinderGeometry(0.66, 0.66, 0.1, 36), red, X + dx, 0.85, Z); c.rotation.z = Math.PI / 2; });
+  add(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 20), mat.steelD, X, 1.47, Z);
+  rod([X + 0.68, 0.85, Z], [X + 1.15, 0.85, Z], 0.12, mat.steel);
+  const mo = add(new THREE.CylinderGeometry(0.45, 0.45, 1.0, 30), mat.motor, X + 1.7, 0.75, Z); mo.rotation.z = Math.PI / 2;
+  for (let k = 0; k < 7; k++) { const f = add(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 30), mat.motor, X + 1.3 + k * 0.13, 0.75, Z); f.rotation.z = Math.PI / 2; }
+  box(0.5, 0.5, 0.9, mat.motor, X + 1.7, 0.35, Z);
+  pipe([[X - 0.3, 1.4, Z + 0.25], [X - 0.3, 1.8, Z + 0.25], [X - 1.5, 1.8, Z + 0.25], [X - 1.5, 1.55, Z + 0.25]], 0.09, mat.steel, false);
+  add(new THREE.CylinderGeometry(0.38, 0.38, 1.3, 26), mat.tank, X - 1.5, 0.87, Z + 0.25);
+  if (main) add(new THREE.PlaneGeometry(1.15, 0.29), M({ map: texLabel('BOMBA DE VÁCUO'), roughness: .5 }), X, 0.85, Z + 0.62, ROOT, false);
   ROOT = scene;
 }
+buildPump(PX, PZ, true);
+anchors.pump = [PX, LB + 1.25, PZ + 0.5];
+anchors.sep = [PX - 1.5, LB + 1.2, PZ + 0.63];
+anchors.vacp = [PX, -0.35, PZ];
+// demais filtros (hoje): vácuo interligado num coletor comum, com bombas compartilhadas
+export const HDY = LB + 2.9, HDZ = -1.6, OCX = [-16, -8, 8, 16];
+OCX.forEach(cx => pipe([[cx + LEN / 2 + 1.1, L1 + 0.1, 0], [cx + LEN / 2 + 1.1, 3.25, 0], [cx + LEN / 2 + 1.1, 3.25, HDZ], [cx + LEN / 2 + 1.1, HDY, HDZ]], 0.16, mat.vac, false));
+pipe([[-16 + LEN / 2 + 1.1, HDY, HDZ], [16 + LEN / 2 + 1.1, HDY, HDZ]], 0.2, mat.vac, false);
+[-8.6, 12.6].forEach(x => { buildPump(x, HDZ, false); pipe([[x, HDY, HDZ], [x, LB + 1.45, HDZ]], 0.16, mat.vac, false); });
+anchors.hdr = [-4.3, HDY, HDZ]; anchors.opump = [-8.6, LB + 1.3, HDZ + 0.6]; anchors.opump2 = [12.6, LB + 1.3, HDZ + 0.6];
+// interligação do Filtro 9 com o coletor: fechada (válvula vermelha)
+pipe([[PX, HDY, PZ], [PX, HDY, HDZ]], 0.13, mat.vac, false);
+{
+  const vz = 0.0, red = M({ color: '#D23C3C', metalness: .3, roughness: .4 });
+  box(0.36, 0.36, 0.4, red, PX, HDY, vz);
+  rod([PX, HDY + 0.18, vz], [PX, HDY + 0.48, vz], 0.03, mat.steel, 8);
+  add(new THREE.TorusGeometry(0.2, 0.03, 8, 22), red, PX, HDY + 0.5, vz).rotation.x = Math.PI / 2;
+  anchors.xvac = [PX, HDY, vz + 0.2];
+}
+// luzes do andar das bombas
+[-12, 12].forEach(x => { const l = new THREE.PointLight('#fff4e0', 22, 22, 1.6); l.position.set(x, LB + 3.4, 1.5); scene.add(l); });
 // medidores na tubulação: transmissor (corpo + mostrador + etiqueta), voltado para +z
 function gauge(x, y, z, lab, side = 'z') {
   const d = side === 'z' ? [0, 0, 1] : [1, 0, 0];
@@ -333,8 +351,17 @@ function gauge(x, y, z, lab, side = 'z') {
   if (side !== 'z') tg.rotation.y = Math.PI / 2;
   return [x + d[0] * 0.44, y, z + d[2] * 0.44];
 }
-anchors.lvF = [-3.6, L1 + 0.15, 3.6]; anchors.lvC = [-3.6, 0.05, 5.4]; anchors.lvB = [-0.5, LB + 0.05, 4.2];
 anchors.ptv = gauge(PX, LB + 2.15, PZ + 0.05, 'PT');
+{
+  // medidor de vazão (FT) na linha de vácuo do Filtro 9
+  const fy = LB + 3.55, R0 = 0.21;
+  add(new THREE.CylinderGeometry(R0, R0, 0.46, 24), mat.navy, PX, fy, PZ);
+  [-0.25, 0.25].forEach(dy => add(new THREE.CylinderGeometry(R0 + 0.06, R0 + 0.06, 0.05, 24), mat.steelD, PX, fy + dy, PZ));
+  box(0.24, 0.22, 0.16, mat.steel, PX, fy, PZ + 0.3);
+  add(new THREE.PlaneGeometry(0.17, 0.11), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7 }), PX, fy, PZ + 0.385, ROOT, false);
+  add(new THREE.PlaneGeometry(0.36, 0.15), M({ map: texLabel('FT', '#FFC000', '#00335A', 256, 108) }), PX, fy + 0.31, PZ + 0.33, ROOT, false);
+  anchors.ftv = [PX, fy, PZ + 0.39];
+}
 
 // água aquecida da bomba: separador → sobe até o mezanino → diluição (mangote) ou spray
 export const RX = 5.4, RZ = -1.35, HY = YC + 1.0, SPY = YC + 1.95;
@@ -344,15 +371,6 @@ export const HOTB = [[RX, HY, RZ], [RX, SPY, RZ], [RX, SPY, 0.95], [3.4, SPY, 0.
 pipe(HOT0, 0.085, mat.hot, false); pipe(HOTA.slice(0, 2), 0.085, mat.hot, false); pipe(HOTB.slice(0, 4), 0.085, mat.hot, false);
 add(new THREE.SphereGeometry(0.11, 16, 12), mat.hot, 2.0, HY, RZ);
 {
-  // medidor de vazão (FT): carretel flangeado com conversor
-  const fy = L1 + 1.0;
-  add(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 24), mat.navy, RX, fy, RZ);
-  [-0.23, 0.23].forEach(dy => add(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 24), mat.steelD, RX, fy + dy, RZ));
-  box(0.22, 0.2, 0.14, mat.steel, RX, fy, RZ + 0.25);
-  add(new THREE.PlaneGeometry(0.16, 0.1), M({ color: '#0E1E2A', emissive: '#18c25a', emissiveIntensity: .7 }), RX, fy, RZ + 0.325, ROOT, false);
-  add(new THREE.PlaneGeometry(0.36, 0.15), M({ map: texLabel('FT', '#FFC000', '#00335A', 256, 108) }), RX, fy + 0.3, RZ + 0.27, ROOT, false);
-  anchors.ft = [RX, fy, RZ + 0.33];
-  anchors.ptw = gauge(RX, L1 + 1.85, RZ, 'PT');
   // válvula de controle (diluição) com atuador
   const vx = 4.1;
   box(0.3, 0.26, 0.26, mat.steelD, vx, HY, RZ);
@@ -386,7 +404,7 @@ export const HALO = new THREE.Group(); scene.add(HALO);
 
 // sensor de umidade (futuro) sobre a correia — holográfico
 export const MOIST = new THREE.Group(); scene.add(MOIST);
-export const MOIST_X = 7.6;
+export const MOIST_X = 5.9;
 (function () {
   const x = MOIST_X, hm = mat.holo;
   [-0.85, 0.85].forEach(dz => add(new THREE.BoxGeometry(0.09, 1.55, 0.09), hm, x, BELT_Y + 0.78, BZ + dz, MOIST, false));
@@ -415,10 +433,43 @@ OTHERS.forEach(o => {
 anchors.f8 = [-8, YC + 1.7, 0]; anchors.f10 = [8, YC + 1.7, 0];
 anchors.o2 = [-16, YC + 1.7, 0]; anchors.o3 = [16, YC + 1.7, 0];
 
+/* ---------- prédio: parede do fundo, laterais e cobertura (corte frontal aberto) ---------- */
+export const ROOF = 13.2;
+{
+  const texClad = canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#d3dbe1'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 16) { g.fillStyle = 'rgba(70,90,105,.16)'; g.fillRect(i, 0, 3, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(i + 4, 0, 2, h); } }, [24, 4]);
+  const clad = M({ color: '#ffffff', map: texClad, roughness: .8, metalness: .1 });
+  const WZ = -4.7, H0 = LB, H1 = ROOF;
+  const wb = box(48.6, H1 - H0, 0.12, clad, 0, (H0 + H1) / 2, WZ); wb.castShadow = false;
+  [-24.3, 24.3].forEach(x => { const w = box(0.12, H1 - H0, 11.9, clad, x, (H0 + H1) / 2, WZ + 5.95); w.castShadow = false; });
+  // faixa de janelas no andar dos filtros
+  const glass = M({ color: '#bfe0f2', emissive: '#9fd0ee', emissiveIntensity: .35, roughness: .15, metalness: .2 });
+  for (let x = -21; x <= 21; x += 6) { const g = box(4.6, 1.3, 0.05, glass, x, L1 + 6.9, WZ + 0.08); g.castShadow = false; }
+  // cobertura: treliças + telhado (não projeta sombra para manter a luz do sol)
+  const rf = box(48.6, 0.16, 12.2, M({ color: '#b9c4cc', roughness: .7, metalness: .3 }), 0, H1 + 0.4, WZ + 6.0); rf.castShadow = false;
+  for (let x = -24; x <= 24; x += 6) {
+    const a = rod([x, H1 - 0.6, WZ], [x, H1 - 0.6, 7.2], 0.07, mat.struct, 8), b2 = rod([x, H1 + 0.3, WZ], [x, H1 + 0.3, 7.2], 0.07, mat.struct, 8);
+    a.castShadow = b2.castShadow = false;
+    for (let z = WZ; z < 7.2; z += 1.48) { const d = rod([x, H1 - 0.6, z], [x, H1 + 0.3, z + 0.74], 0.04, mat.struct, 6); const e = rod([x, H1 + 0.3, z + 0.74], [x, H1 - 0.6, Math.min(7.2, z + 1.48)], 0.04, mat.struct, 6); d.castShadow = e.castShadow = false; }
+    { const c = box(0.36, H1 - L1, 0.36, mat.struct, x, (L1 + H1) / 2, -4.0); c.castShadow = false; }
+  }
+  anchors.roof = [0, H1, 0];
+}
+// correias dos demais filtros (cada filtro descarrega na sua correia)
+export const OBELT = OCX.map(cx => ({ x0: cx - 0.8, x1: cx + 6.6 }));
+OBELT.forEach(({ x0, x1 }) => {
+  const L = x1 - x0, cx = (x0 + x1) / 2;
+  box(L, 0.07, 1.0, mat.belt, cx, BELT_Y, BZ);
+  [-0.58, 0.58].forEach(dz => box(L, 0.26, 0.08, mat.beltFrame, cx, BELT_Y - 0.12, BZ + dz));
+  for (let x = x0 + 0.6; x < x1; x += 2.4) [-0.58, 0.58].forEach(dz => box(0.1, BELT_Y - 0.25, 0.1, mat.beltFrame, x, (BELT_Y - 0.25) / 2, BZ + dz));
+  [x0, x1].forEach(x => rod([x, BELT_Y - 0.05, BZ - 0.55], [x, BELT_Y - 0.05, BZ + 0.55], 0.19, mat.steelD, 20));
+});
+anchors.lvF = [-15.4, L1 + 0.15, 3.6]; anchors.lvC = [-15.4, 0.05, 6.4]; anchors.lvB = [-15.4, LB + 0.05, 5.6];
+
 /* ---------- partículas: torta caindo dos discos e torta na correia ---------- */
 const cakeGeo = new THREE.DodecahedronGeometry(0.07, 0);
 export const FALL = new THREE.InstancedMesh(cakeGeo, mat.cake, 360); FALL.castShadow = true; scene.add(FALL);
-export const BELTCAKE = new THREE.InstancedMesh(cakeGeo, mat.cake, 3200); BELTCAKE.castShadow = true; BELTCAKE.receiveShadow = true; scene.add(BELTCAKE);
+export const BELTCAKE = new THREE.InstancedMesh(cakeGeo, mat.cake, 2400); BELTCAKE.castShadow = true; BELTCAKE.receiveShadow = true; scene.add(BELTCAKE);
+export const OCAKE = new THREE.InstancedMesh(cakeGeo, mat.cake, 4 * 1400); OCAKE.castShadow = true; OCAKE.receiveShadow = true; scene.add(OCAKE);
 
 /* ---------- projeção para o HUD ---------- */
 export function proj(p) { const v = new THREE.Vector3(...p).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh]; }

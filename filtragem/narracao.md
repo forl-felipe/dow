@@ -32,16 +32,21 @@ E a água que sobra não volta mais para a torre: ela segue direto para o espess
 
 ---
 
-## Vídeo 2 – Filtro Espelho (Filtros 9 e 19) · versão 2
+## Vídeo 2 – Filtro Espelho (Filtros 9 e 19) · versão 3
 
-Arquivo: `filtro-espelho.mp4` (191,8 s). Cena: `espelho/` (`node espelho/render.js video saida.mp4 30`).
-Falas: `tools/narracao-espelho-v2.txt`. Roteiro completo, análise do comentário técnico e pontos a confirmar: `espelho/roteiro-v2.md`.
-Novidades da v2:
-- bomba de vácuo dedicada e isolada, com PT de vácuo;
-- água aquecida da bomba que não vai para a torre, com PT e FT;
-- diluição na saída do mangote vindo da DS, com vazão controlada pelo DT;
-- desvio para o spray (sem redução de produtividade, contra trincas);
-- a balança fechando o circuito;
+Arquivo: `filtro-espelho.mp4` (219,4 s). Cena: `espelho/` (`node espelho/render.js video saida.mp4 30`).
+Falas: `tools/narracao-espelho-v3.txt`. Mudanças da v3 e pontos a confirmar: `espelho/roteiro-v3.md`. A análise do primeiro comentário e o roteiro v2 estão em `espelho/roteiro-v2.md`.
+Novidades da v3:
+- visão do prédio inteiro, em corte: filtros em cima, correias no meio, bombas de vácuo embaixo;
+- PT e FT na linha de vácuo que sobe da bomba até o filtro (e não na água aquecida);
+- pressão × vazão no vácuo: situações que hoje ninguém sabe e que vão ser simuladas.
+
+Itens que vêm da v2:
+- bomba de vácuo dedicada e isolada;
+- água aquecida da bomba que não vai para a torre;
+- diluição na saída do mangote, com vazão controlada pelo DT;
+- spray;
+- balança fechando o circuito;
 - ganhos no final.
 
 ### Ganhos (simulação ilustrativa – `tools/ganhos_espelho.py`)
