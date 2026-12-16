@@ -1,0 +1,22 @@
+00|Filtro prensa MATEC. Vamos mostrar como uma rota de limpeza e uma parada para troca geral dos tecidos trouxeram mais produção e menos umidade.
+u1|Os materiais ultrafinos são difíceis de desaguar: as partículas são tão finas que a água fica presa entre elas.
+u2|Por isso, para os ultrafinos, nós usamos o filtro prensa. Nele, a filtração é feita sob alta pressão, em ciclos.
+c1|O filtro é formado por um pacote de placas, cada uma revestida por um tecido filtrante. Um cilindro hidráulico fecha e aperta esse pacote.
+c2|A bomba envia a polpa para as câmaras entre as placas. Sob pressão, a água atravessa os tecidos e sai pelas saídas de filtrado.
+c3|Os sólidos ficam retidos e formam a torta. Com as câmaras cheias, o filtro abre, as placas se separam, e as tortas caem.
+c4|Cada ciclo completo é uma batelada. E é o tecido que decide quanta água passa: com o tecido limpo, a água sai com mais facilidade.
+p1|Este filtro veio para produzir com umidade de quinze por cento ou menos.
+p2|Mas ele chegou até nós depois de muito tempo trabalhando sem parada de manutenção preventiva, com tecidos velhos e sem constância de limpeza.
+p3|O resultado foi uma umidade muito alta: sempre acima de dezessete por cento.
+a1|A primeira ação foi criar uma rota de limpeza, que não existia. Agora, o filtro é limpo uma vez por semana.
+a2|Com a rota de limpeza, a umidade, que estava em dezessete vírgula cinco, dezessete vírgula seis, caiu para a faixa de dezesseis a dezesseis e meio por cento.
+a3|No acompanhamento mensal, a umidade ficou acima de dezessete por cento de janeiro a maio, e abaixo de dezessete em todos os meses de junho a novembro.
+m1|A segunda ação foi a manutenção preventiva. No dia trinta de novembro, paramos o filtro e retiramos todas as placas.
+m2|Saíram todos os tecidos velhos, e todas as placas foram lavadas. Em dois dias, sessenta placas já estavam lavadas, e quarenta com tecido novo.
+m3|No dia dois de dezembro, as cem placas estavam com tecido novo. O filtro foi montado, testado, comissionado e liberado para operar.
+m4|Logo nas primeiras tortas, a torta saiu mais bem formada. E a umidade, que estava em dezesseis, passou para quinze vírgula dois a quinze vírgula seis por cento, chegando a quatorze.
+g1|E veio um aumento expressivo de produtividade. Antes, o filtro fazia quatro bateladas a cada duas horas.
+g2|Com os tecidos novos e as placas lavadas, ele passou a fazer de seis a sete bateladas a cada duas horas, com pico de até oito.
+g3|Na produção diária de dezembro, a meta é de mil toneladas. A partir do dia dez, o filtro ficou acima de mil e trezentas toneladas por dia.
+r1|Resumindo: com a rota de limpeza e a troca geral dos tecidos, a umidade saiu de mais de dezessete para a faixa de quinze por cento, e as bateladas passaram de quatro para até sete a cada duas horas.
+fim|Limpeza em dia e tecidos em bom estado: é assim que o filtro prensa MATEC produz mais, com menos umidade.
