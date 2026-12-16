@@ -4,3 +4,5 @@ filtragem/*.mp4
 filtragem/espelho/node_modules
 tml/node_modules
 tml/*.mp4
+prensa/node_modules
+prensa/*.mp4
